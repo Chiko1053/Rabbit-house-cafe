@@ -599,6 +599,8 @@
     .modal-card {
       width: 100%;
       max-width: 500px;
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
       background: linear-gradient(180deg, var(--walnut-mid) 0%, var(--walnut-dark) 100%);
       border: 3px solid var(--walnut-ink);
       box-shadow: inset 0 2px 0 var(--walnut-light), 0 14px 36px rgba(0, 0, 0, 0.78);
@@ -1568,6 +1570,14 @@
         reward: 10
       },
       {
+        id: 'sell_100',
+        title: 'Sell 100 Cups of Coffee',
+        desc: 'Serve 100 cups of coffee (any type) today.',
+        type: 'sell',
+        target: 100,
+        reward: 20
+      },
+      {
         id: 'play_15m',
         title: 'Play for 15 Minutes',
         desc: 'Keep the café open for 15 minutes today.',
@@ -1582,6 +1592,14 @@
         type: 'time',
         target: 30 * 60,
         reward: 20
+      },
+      {
+        id: 'complete_all',
+        title: 'Complete All Daily Quests',
+        desc: 'Finish all 4 daily quests above today.',
+        type: 'meta',
+        target: 4,
+        reward: 50
       }
     ];
 
@@ -3493,6 +3511,16 @@
       if (!state.dailyQuests) return 0;
       if (q.type === 'sell') return Math.max(0, Math.floor(state.dailyQuests.coffeesSold || 0));
       if (q.type === 'time') return Math.max(0, Math.floor(state.dailyQuests.playSeconds || 0));
+      if (q.type === 'meta') {
+        let done = 0;
+        for (let i = 0; i < DAILY_QUESTS.length; i++) {
+          const other = DAILY_QUESTS[i];
+          if (other.type !== 'meta' && getDailyQuestProgress(other) >= other.target) {
+            done++;
+          }
+        }
+        return done;
+      }
       return 0;
     }
 
@@ -3531,12 +3559,19 @@
 
       ensureDailyQuestDate();
       const prevSold = state.dailyQuests.coffeesSold;
+      const metaQuest = DAILY_QUESTS.find((q) => q.type === 'meta');
+      const prevMeta = metaQuest ? getDailyQuestProgress(metaQuest) : 0;
       state.dailyQuests.coffeesSold += 1;
-      const sellQuest = DAILY_QUESTS[0];
-      const sellJustReady = sellQuest
-        && prevSold < sellQuest.target
-        && state.dailyQuests.coffeesSold >= sellQuest.target
-        && !state.dailyQuests.claimed[sellQuest.id];
+      const newlyCompletedQuests = [];
+      for (let qi = 0; qi < DAILY_QUESTS.length; qi++) {
+        const q = DAILY_QUESTS[qi];
+        if (q.type === 'sell' && prevSold < q.target && state.dailyQuests.coffeesSold >= q.target && !state.dailyQuests.claimed[q.id]) {
+          newlyCompletedQuests.push(q);
+        }
+      }
+      if (metaQuest && prevMeta < metaQuest.target && getDailyQuestProgress(metaQuest) >= metaQuest.target && !state.dailyQuests.claimed[metaQuest.id]) {
+        newlyCompletedQuests.push(metaQuest);
+      }
 
       c.carryingDrink = c.order;
       c.state = 'drinking';
@@ -3562,8 +3597,9 @@
           showComboBanner(state.combo);
         }
 
-        if (sellJustReady) {
-          showToast(`📋 Daily Quest Complete: ${sellQuest.title} (+${sellQuest.reward}💎)!`, true);
+        if (newlyCompletedQuests.length > 0) {
+          const topQ = newlyCompletedQuests[newlyCompletedQuests.length - 1];
+          showToast(`📋 Daily Quest Complete: ${topQ.title} (+${topQ.reward}💎)!`, true);
         }
 
         const moneyPill = document.getElementById('moneyPill');
@@ -3767,20 +3803,29 @@
       // Daily quest playtime & midnight reset tracking (continues while running in background tab)
       const didDateReset = ensureDailyQuestDate();
       const prevPlaySec = state.dailyQuests.playSeconds;
+      const metaQuest = DAILY_QUESTS.find((q) => q.type === 'meta');
+      const prevMetaDone = metaQuest ? getDailyQuestProgress(metaQuest) : 0;
       state.dailyQuests.playSeconds += dt;
       state.dailyQuestSaveAccum += dt;
       if (didDateReset) {
         updateHUD();
         CloudSave.markDirty(false);
       } else {
+        let completedToastQuest = null;
         for (let qi = 0; qi < DAILY_QUESTS.length; qi++) {
           const q = DAILY_QUESTS[qi];
           if (q.type === 'time' && prevPlaySec < q.target && state.dailyQuests.playSeconds >= q.target && !state.dailyQuests.claimed[q.id]) {
-            updateHUD();
-            CloudSave.markDirty(false);
-            if (!isHidden) {
-              showToast(`📋 Daily Quest Complete: ${q.title} (+${q.reward}💎)!`, true);
-            }
+            completedToastQuest = q;
+          }
+        }
+        if (metaQuest && prevMetaDone < metaQuest.target && getDailyQuestProgress(metaQuest) >= metaQuest.target && !state.dailyQuests.claimed[metaQuest.id]) {
+          completedToastQuest = metaQuest;
+        }
+        if (completedToastQuest) {
+          updateHUD();
+          CloudSave.markDirty(false);
+          if (!isHidden) {
+            showToast(`📋 Daily Quest Complete: ${completedToastQuest.title} (+${completedToastQuest.reward}💎)!`, true);
           }
         }
         if (state.dailyQuestSaveAccum >= 15) {
@@ -4433,7 +4478,9 @@
 
         const progressLabel = q.type === 'time'
           ? `${formatQuestTime(capped)} / ${formatQuestTime(q.target)}`
-          : `${capped} / ${q.target} cups`;
+          : (q.type === 'meta'
+            ? `${capped} / ${q.target} quests`
+            : `${capped} / ${q.target} cups`);
 
         let btnHTML = '<button class="quest-claim-btn" disabled>In Progress</button>';
         if (isClaimed) {
