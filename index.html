@@ -1,0 +1,4608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rabbit House Café — 64-Bit HD Chibi Pixel Art Edition</title>
+  <meta name="description" content="Cozy 64-bit HD pixel art café management game set inside the authentic Rabbit House Café from Is the Order a Rabbit?, with rounded chibi anime sprites, Perspective & 2D Top-Down views, and dynamic lighting moods." />
+  <style>
+    /* =========================================================================
+       RABBIT HOUSE CAFÉ — 64-BIT HD CHIBI PIXEL ART UI
+       Crafted Vintage Walnut, Cream, Parchment & Burnished Brass Aesthetic
+       ========================================================================= */
+    :root {
+      --walnut-ink: #140b07;
+      --walnut-deep: #1e110b;
+      --walnut-dark: #2e1b12;
+      --walnut-mid: #4a2e1f;
+      --walnut-light: #7c5136;
+      --walnut-hi: #a4704c;
+      --cream: #faf1e2;
+      --cream-dim: #d8c4a8;
+      --parchment: #f0e1c6;
+      --brass-dark: #a67829;
+      --brass: #e5b75a;
+      --brass-hi: #ffecaa;
+      --crimson: #cc4e54;
+      --crimson-hi: #f27c82;
+      --leaf: #4e8759;
+      --leaf-dark: #335c3b;
+      --leaf-hi: #83c28f;
+      --sky: #4c7ea8;
+      --sky-dark: #325575;
+      --sky-hi: #8ec0eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #140b07;
+      font-family: 'Courier New', Courier, monospace;
+      color: var(--cream);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    /* ==================== FULL-VIEWPORT PIXEL DISPLAY CANVAS ==================== */
+    canvas#screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: block;
+      z-index: 1;
+      background: #140b07;
+      touch-action: none;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+    }
+
+    /* ==================== FLOATING TOP HUD BAR ==================== */
+    #hud-bar {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      padding: 6px 10px;
+      background: linear-gradient(180deg, rgba(56, 34, 22, 0.94) 0%, rgba(32, 19, 12, 0.96) 100%);
+      border: 2px solid var(--walnut-ink);
+      box-shadow:
+        inset 0 1px 0 var(--walnut-hi),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+        0 6px 18px rgba(0, 0, 0, 0.6);
+      border-radius: 8px;
+      pointer-events: auto;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 900;
+      font-size: 0.84rem;
+      letter-spacing: 0.04em;
+      color: var(--cream);
+      text-shadow: 1px 2px 0 var(--walnut-ink);
+      margin-right: 4px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(180deg, var(--brass-hi) 0%, var(--brass) 100%);
+      color: var(--walnut-ink);
+      font-size: 0.58rem;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-weight: 900;
+      border: 1px solid var(--walnut-ink);
+      text-shadow: none;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      background: var(--walnut-deep);
+      border: 1px solid #63402b;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+      border-radius: 5px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .hud-pill .val {
+      color: var(--brass-hi);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-pill.bump {
+      transform: scale(1.08);
+      border-color: var(--brass-hi);
+    }
+
+    .hud-pill.combo-hot {
+      border-color: var(--brass);
+      background: linear-gradient(180deg, #5c2d14 0%, #381809 100%);
+      box-shadow: 0 0 8px rgba(229, 183, 90, 0.35), inset 0 1px 0 rgba(255, 236, 170, 0.25);
+    }
+
+    .hud-pill.hearts-shake {
+      animation: btnShake 0.35s ease;
+      border-color: var(--crimson-hi);
+    }
+
+    .cafe-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px 8px;
+      background: linear-gradient(180deg, #754c32 0%, #4d2f1d 100%);
+      border: 2px solid var(--walnut-ink);
+      box-shadow: inset 0 1px 0 var(--walnut-hi), 0 2px 0 var(--walnut-ink);
+      border-radius: 6px;
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.71rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: filter 0.12s ease, transform 0.08s ease;
+    }
+
+    .cafe-btn:hover { filter: brightness(1.13); }
+    .cafe-btn:active { transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5); }
+
+    .cafe-btn.primary {
+      background: linear-gradient(180deg, var(--leaf) 0%, var(--leaf-dark) 100%);
+      box-shadow: inset 0 1px 0 var(--leaf-hi), 0 2px 0 var(--walnut-ink);
+    }
+
+    .cafe-btn.view-btn {
+      background: linear-gradient(180deg, var(--sky) 0%, var(--sky-dark) 100%);
+      box-shadow: inset 0 1px 0 var(--sky-hi), 0 2px 0 var(--walnut-ink);
+    }
+
+    .cafe-btn.mood-btn {
+      background: linear-gradient(180deg, #8c5c2e 0%, #593718 100%);
+      box-shadow: inset 0 1px 0 var(--brass-hi), 0 2px 0 var(--walnut-ink);
+    }
+
+    .cafe-btn.active-mode {
+      border-color: var(--brass-hi);
+      background: linear-gradient(180deg, #99642c 0%, #633c18 100%);
+      box-shadow: inset 0 1px 0 var(--brass-hi), 0 0 6px rgba(255, 236, 170, 0.25);
+    }
+
+    .mobile-only { display: none; }
+    body.mode-mobile .mobile-only { display: inline-flex; }
+
+    /* ==================== TOAST, COMBO BANNER & PAUSE OVERLAY ==================== */
+    #toast-msg {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      padding: 6px 14px;
+      background: rgba(24, 13, 9, 0.96);
+      border: 2px solid var(--crimson);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      border-radius: 6px;
+      color: #ffd8d8;
+      font-size: 0.76rem;
+      font-weight: 900;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 30;
+      white-space: nowrap;
+    }
+
+    #toast-msg.info {
+      border-color: var(--brass);
+      color: var(--brass-hi);
+    }
+
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #combo-banner {
+      position: fixed;
+      top: 102px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.8);
+      padding: 4px 12px;
+      background: linear-gradient(180deg, #8c3d19 0%, #4d1d0a 100%);
+      border: 2px solid var(--brass-hi);
+      border-radius: 999px;
+      color: var(--brass-hi);
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-shadow: 1px 1px 0 var(--walnut-ink);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 29;
+      white-space: nowrap;
+    }
+
+    #combo-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    #pause-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 9, 5, 0.78);
+      backdrop-filter: blur(2px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 40;
+    }
+
+    #pause-overlay.show { display: flex; }
+
+    .pause-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 28px;
+      background: linear-gradient(180deg, var(--walnut-mid) 0%, var(--walnut-dark) 100%);
+      border: 3px solid var(--walnut-ink);
+      box-shadow: inset 0 2px 0 var(--walnut-light), 0 12px 30px rgba(0, 0, 0, 0.75);
+      border-radius: 10px;
+    }
+
+    .pause-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--brass-hi);
+      text-shadow: 2px 2px 0 var(--walnut-ink);
+      letter-spacing: 0.12em;
+    }
+
+    .pause-sub {
+      font-size: 0.74rem;
+      color: var(--cream-dim);
+      text-align: center;
+    }
+
+    /* ==================== PC HINT STRIP ==================== */
+    .hint-strip {
+      position: fixed;
+      bottom: 106px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 18;
+      font-size: 0.67rem;
+      color: var(--cream-dim);
+      background: rgba(24, 14, 9, 0.85);
+      border: 1px solid rgba(124, 81, 54, 0.55);
+      padding: 3px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    body.mode-mobile .hint-strip { display: none; }
+
+    .hint-strip kbd {
+      background: var(--walnut-deep);
+      border: 1px solid var(--walnut-light);
+      border-radius: 3px;
+      padding: 0 4px;
+      font-weight: 900;
+      color: var(--brass-hi);
+    }
+
+    /* ==================== FLOATING BOTTOM COFFEE MENU BAR ==================== */
+    #coffee-bar {
+      position: fixed;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(600px, calc(100vw - 16px));
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      padding: 6px;
+      background: linear-gradient(180deg, rgba(44, 26, 17, 0.94) 0%, rgba(24, 14, 9, 0.96) 100%);
+      border: 2px solid var(--walnut-ink);
+      box-shadow: inset 0 1px 0 var(--walnut-light), 0 6px 18px rgba(0, 0, 0, 0.62);
+      border-radius: 10px;
+    }
+
+    body.mode-mobile #coffee-bar {
+      left: 6px;
+      right: 6px;
+      bottom: 6px;
+      transform: none;
+      width: auto;
+      gap: 4px;
+      padding: 5px;
+    }
+
+    .drink-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 3px 6px;
+      background: linear-gradient(180deg, #633d27 0%, #3a2215 100%);
+      border: 2px solid var(--walnut-ink);
+      box-shadow: inset 0 1px 0 #916143, 0 3px 0 var(--walnut-ink);
+      border-radius: 7px;
+      color: var(--cream);
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, filter 0.12s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .drink-btn:hover {
+      filter: brightness(1.13);
+      border-color: var(--brass);
+      transform: translateY(-1px);
+    }
+
+    .drink-btn:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+
+    .drink-btn.has-demand {
+      border-color: var(--brass);
+      background: linear-gradient(180deg, #74482d 0%, #442818 100%);
+    }
+
+    .drink-btn.urgent-target {
+      border-color: var(--brass-hi);
+      box-shadow:
+        inset 0 1px 0 var(--brass-hi),
+        0 0 0 1px rgba(255, 236, 170, 0.45),
+        0 0 12px rgba(229, 183, 90, 0.45),
+        0 3px 0 var(--walnut-ink);
+      animation: urgentPulse 1.15s ease-in-out infinite;
+    }
+
+    .drink-btn.shake { animation: btnShake 0.28s ease; border-color: var(--crimson-hi); }
+    .drink-btn.pop { animation: btnPop 0.22s ease; border-color: var(--leaf-hi); }
+
+    @keyframes urgentPulse {
+      0%, 100% { filter: brightness(1.0); }
+      50% { filter: brightness(1.16); }
+    }
+
+    @keyframes btnShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      55% { transform: translateX(4px); }
+      80% { transform: translateX(-2px); }
+    }
+
+    @keyframes btnPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .key-tag {
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      font-size: 0.6rem;
+      font-weight: 900;
+      color: var(--cream-dim);
+      background: var(--walnut-deep);
+      border: 1px solid var(--walnut-light);
+      padding: 0 4px;
+      border-radius: 3px;
+    }
+
+    body.mode-mobile .key-tag { display: none; }
+
+    .price-tag {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: var(--brass-hi);
+      text-shadow: 1px 1px 0 var(--walnut-ink);
+    }
+
+    .demand-badge {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%) scale(0);
+      background: linear-gradient(180deg, var(--brass-hi) 0%, var(--brass) 100%);
+      color: var(--walnut-ink);
+      border: 2px solid var(--walnut-ink);
+      border-radius: 999px;
+      padding: 0 6px;
+      font-size: 0.62rem;
+      font-weight: 900;
+      line-height: 1.35;
+      pointer-events: none;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .demand-badge.visible {
+      transform: translateX(-50%) scale(1);
+    }
+
+    .drink-icon-canvas {
+      width: 36px;
+      height: 36px;
+      margin-top: 6px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .drink-label {
+      font-size: 0.68rem;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.1;
+      text-shadow: 1px 1px 0 var(--walnut-ink);
+    }
+
+    body.mode-mobile .drink-btn {
+      padding: 10px 2px 5px;
+      min-height: 70px;
+    }
+
+    body.mode-mobile .drink-label {
+      font-size: 0.62rem;
+    }
+
+    /* ==================== MOBILE TOUCH D-PAD ==================== */
+    #touch-dpad {
+      position: fixed;
+      bottom: 88px;
+      left: 8px;
+      z-index: 25;
+      display: none;
+      grid-template-columns: repeat(3, 40px);
+      grid-template-rows: repeat(3, 40px);
+      gap: 4px;
+      padding: 6px;
+      background: rgba(24, 14, 9, 0.86);
+      border: 2px solid var(--walnut-light);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      border-radius: 10px;
+    }
+
+    body.mode-mobile #touch-dpad.open {
+      display: grid;
+    }
+
+    .dpad-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #69412a 0%, #442818 100%);
+      border: 2px solid var(--walnut-ink);
+      border-radius: 6px;
+      color: var(--cream);
+      font-weight: 900;
+      font-size: 0.88rem;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .dpad-btn:active,
+    .dpad-btn.held {
+      background: var(--brass);
+      color: var(--walnut-ink);
+    }
+
+    /* ==================== MODALS ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 6, 3, 0.78);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      background: linear-gradient(180deg, var(--walnut-mid) 0%, var(--walnut-dark) 100%);
+      border: 3px solid var(--walnut-ink);
+      box-shadow: inset 0 2px 0 var(--walnut-light), 0 14px 36px rgba(0, 0, 0, 0.78);
+      border-radius: 10px;
+      padding: 15px;
+      color: var(--cream);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--walnut-ink);
+      padding-bottom: 9px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--brass-hi);
+      text-shadow: 1px 1px 0 var(--walnut-ink);
+      margin: 0;
+    }
+
+    .staff-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .staff-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      background: var(--walnut-deep);
+      border: 2px solid #5e3d29;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
+      border-radius: 7px;
+    }
+
+    .staff-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .staff-portrait {
+      width: 58px;
+      height: 66px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #3c261b 0%, #24150e 100%);
+      border: 2px solid #6b462f;
+      border-radius: 7px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .staff-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .staff-name { font-size: 0.86rem; font-weight: 900; color: var(--cream); }
+    .staff-desc { font-size: 0.7rem; color: var(--cream-dim); line-height: 1.25; }
+    .staff-count { font-size: 0.7rem; color: var(--leaf-hi); font-weight: 900; }
+
+    .staff-meters {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+      font-size: 0.62rem;
+      color: var(--cream-dim);
+    }
+
+    .meter-bar {
+      display: inline-flex;
+      gap: 2px;
+      vertical-align: middle;
+      margin-left: 3px;
+    }
+
+    .meter-pip {
+      width: 6px;
+      height: 6px;
+      background: #3d281c;
+      border: 1px solid var(--walnut-ink);
+    }
+
+    .meter-pip.on { background: var(--brass); }
+
+    .hire-btn {
+      flex-shrink: 0;
+      padding: 7px 12px;
+      background: linear-gradient(180deg, var(--leaf) 0%, var(--leaf-dark) 100%);
+      border: 2px solid var(--walnut-ink);
+      box-shadow: inset 0 1px 0 var(--leaf-hi), 0 2px 0 var(--walnut-ink);
+      border-radius: 6px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: filter 0.12s ease, transform 0.08s ease;
+    }
+
+    .hire-btn:hover:not(:disabled) { filter: brightness(1.12); }
+    .hire-btn:active:not(:disabled) { transform: translateY(1px); }
+
+    .hire-btn:disabled {
+      background: #42332b;
+      box-shadow: none;
+      color: #968375;
+      cursor: not-allowed;
+    }
+
+    .gameover-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .go-stat {
+      background: var(--walnut-deep);
+      border: 2px solid #5e3d29;
+      border-radius: 7px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+
+    .go-stat .lbl { font-size: 0.66rem; color: var(--cream-dim); }
+    .go-stat .num { font-size: 1.15rem; font-weight: 900; color: var(--brass-hi); margin-top: 2px; }
+
+    /* ==================== CLOUD ACCOUNT & GOOGLE LOGIN UI ==================== */
+    .cafe-btn.account-btn {
+      background: linear-gradient(180deg, #4b5d85 0%, #2f3c59 100%);
+      box-shadow: inset 0 1px 0 #7e97cf, 0 2px 0 var(--walnut-ink);
+      gap: 5px;
+    }
+
+    .cafe-btn.account-btn.signed-in {
+      background: linear-gradient(180deg, #3c6e55 0%, #244736 100%);
+      box-shadow: inset 0 1px 0 #7ec9a2, 0 2px 0 var(--walnut-ink);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brass);
+      border: 1px solid var(--walnut-ink);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .sync-dot.synced { background: #6ee88a; box-shadow: 0 0 5px rgba(110, 232, 138, 0.7); }
+    .sync-dot.syncing { background: #ffdf78; animation: urgentPulse 0.7s infinite; }
+
+    .account-avatar {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid var(--brass-hi);
+      object-fit: cover;
+      display: none;
+    }
+
+    .account-profile-box {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      background: var(--walnut-deep);
+      border: 2px solid #5e3d29;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .account-avatar-lg {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--brass);
+      background: #3d2418;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .account-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+
+    .google-signin-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 10px 14px;
+      background: #ffffff;
+      color: #262626;
+      border: 2px solid var(--walnut-ink);
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--walnut-ink);
+      transition: filter 0.12s ease, transform 0.08s ease;
+    }
+
+    .google-signin-btn:hover { filter: brightness(0.95); }
+    .google-signin-btn:active { transform: translateY(1px); }
+
+    .cloud-note {
+      font-size: 0.69rem;
+      color: var(--cream-dim);
+      line-height: 1.45;
+      background: rgba(20, 11, 7, 0.65);
+      border: 1px solid #5e3d29;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-top: 10px;
+    }
+
+    .cloud-note code {
+      color: var(--brass-hi);
+      background: rgba(0, 0, 0, 0.35);
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    .save-code-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .save-code-input {
+      flex: 1;
+      min-width: 0;
+      padding: 5px 8px;
+      background: #140b07;
+      border: 1px solid #6b462f;
+      border-radius: 5px;
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.68rem;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    @media (max-width: 780px) {
+      #hud-bar { padding: 4px 6px; gap: 4px; top: 5px; left: 5px; right: 5px; }
+      .brand-title { font-size: 0.7rem; }
+      .brand-badge { display: none; }
+      .hud-pill { font-size: 0.66rem; padding: 2px 5px; }
+      .cafe-btn { font-size: 0.65rem; padding: 3px 6px; }
+      .drink-icon-canvas { width: 30px; height: 30px; }
+      .hint-strip { font-size: 0.6rem; bottom: 98px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== FIXED FULL-VIEWPORT CANVAS ==================== -->
+  <canvas id="screen" aria-label="Rabbit House Café Game Canvas"></canvas>
+
+  <!-- ==================== FLOATING TOP HUD BAR ==================== -->
+  <header id="hud-bar">
+    <div class="hud-row">
+      <span class="brand-title">
+        <span>☕</span>
+        <span>RABBIT HOUSE CAFÉ</span>
+        <span class="brand-badge">64-BIT HD</span>
+      </span>
+      <div class="hud-pill" id="moneyPill" title="Earnings">💰<span class="val" id="hudMoney">$0</span></div>
+      <div class="hud-pill" title="Orders Served">☕<span class="val" id="hudServed">0</span></div>
+      <div class="hud-pill" id="comboPill" title="Combo Streak">🔥<span class="val" id="hudCombo">x0</span></div>
+      <div class="hud-pill" id="heartsPill" title="Shop Hearts"><span id="hudHearts">❤️❤️❤️❤️❤️</span></div>
+    </div>
+
+    <div class="hud-row">
+      <button class="cafe-btn mood-btn" id="moodToggleBtn" title="Switch Café Lighting Mood (L)">☀️ <span id="moodLabel">Morning</span></button>
+      <button class="cafe-btn view-btn" id="viewToggleBtn" title="Switch View (V)">🎥 <span id="viewModeLabel">Perspective</span></button>
+      <button class="cafe-btn" id="pcModeBtn" title="PC Fullscreen Mode">🖥️ PC</button>
+      <button class="cafe-btn" id="mobileModeBtn" title="Mobile Fullscreen Mode">📱 Mobile</button>
+      <button class="cafe-btn mobile-only" id="zoomToggleBtn" title="Toggle Big Zoom / Full Fit">🎯 Fit</button>
+      <button class="cafe-btn mobile-only" id="dpadToggleBtn" title="Toggle Touch D-Pad">🕹️</button>
+      <button class="cafe-btn" id="fullscreenBtn" title="Toggle Browser Fullscreen (F)">⛶</button>
+      <button class="cafe-btn primary" id="openStaffBtn">👥 Staff (<span id="hudStaffCount">0</span>)</button>
+      <button class="cafe-btn account-btn" id="accountBtn" title="Google Account & Cloud Save">
+        <span class="sync-dot" id="syncDot"></span>
+        <img class="account-avatar" id="hudAvatar" alt="" />
+        <span id="hudAccountLabel">Sign In</span>
+      </button>
+      <button class="cafe-btn" id="pauseBtn" title="Pause (P)">⏸</button>
+      <button class="cafe-btn" id="soundBtn" title="Mute / Unmute SFX"><span id="soundIcon">🔊</span></button>
+    </div>
+  </header>
+
+  <!-- ==================== TOAST, COMBO & PAUSE OVERLAY ==================== -->
+  <div id="toast-msg">Wrong order!</div>
+  <div id="combo-banner">🔥 x3 COMBO!</div>
+
+  <div id="pause-overlay">
+    <div class="pause-card">
+      <div class="pause-title">☕ CAFÉ PAUSED</div>
+      <div class="pause-sub">Take a breather — the espresso machine is kept warm.</div>
+      <div style="display:flex; gap:8px;">
+        <button class="cafe-btn primary" id="resumeBtn">▶ Resume</button>
+        <button class="cafe-btn" id="pauseRestartBtn">🔄 Restart Shift</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MOBILE TOUCH D-PAD ==================== -->
+  <div id="touch-dpad" aria-label="Owner Movement Controls">
+    <div></div>
+    <button class="dpad-btn" data-dir="up">▲</button>
+    <div></div>
+    <button class="dpad-btn" data-dir="left">◀</button>
+    <button class="dpad-btn" data-dir="shift" title="Hold to Run">⚡</button>
+    <button class="dpad-btn" data-dir="right">▶</button>
+    <div></div>
+    <button class="dpad-btn" data-dir="down">▼</button>
+    <div></div>
+  </div>
+
+  <!-- ==================== PC CONTROLS HINT ==================== -->
+  <div class="hint-strip">
+    Serve <kbd>1</kbd>–<kbd>5</kbd> or click order bubble • Pet the rabbit! • <kbd>L</kbd> Lighting • <kbd>V</kbd> View • <kbd>WASD</kbd>+<kbd>Shift</kbd>
+  </div>
+
+  <!-- ==================== FLOATING BOTTOM COFFEE MENU ==================== -->
+  <section id="coffee-bar" aria-label="Coffee Menu">
+    <button class="drink-btn" data-drink="espresso" id="btn-espresso">
+      <span class="demand-badge" id="badge-espresso"></span>
+      <span class="key-tag">1</span>
+      <span class="price-tag">$5</span>
+      <canvas class="drink-icon-canvas" data-icon="espresso" width="20" height="20"></canvas>
+      <span class="drink-label">Espresso</span>
+    </button>
+
+    <button class="drink-btn" data-drink="iced_coffee" id="btn-iced_coffee">
+      <span class="demand-badge" id="badge-iced_coffee"></span>
+      <span class="key-tag">2</span>
+      <span class="price-tag">$6</span>
+      <canvas class="drink-icon-canvas" data-icon="iced_coffee" width="20" height="20"></canvas>
+      <span class="drink-label">Iced Coffee</span>
+    </button>
+
+    <button class="drink-btn" data-drink="latte" id="btn-latte">
+      <span class="demand-badge" id="badge-latte"></span>
+      <span class="key-tag">3</span>
+      <span class="price-tag">$7</span>
+      <canvas class="drink-icon-canvas" data-icon="latte" width="20" height="20"></canvas>
+      <span class="drink-label">Latte</span>
+    </button>
+
+    <button class="drink-btn" data-drink="matcha" id="btn-matcha">
+      <span class="demand-badge" id="badge-matcha"></span>
+      <span class="key-tag">4</span>
+      <span class="price-tag">$8</span>
+      <canvas class="drink-icon-canvas" data-icon="matcha" width="20" height="20"></canvas>
+      <span class="drink-label">Matcha Latte</span>
+    </button>
+
+    <button class="drink-btn" data-drink="cappuccino" id="btn-cappuccino">
+      <span class="demand-badge" id="badge-cappuccino"></span>
+      <span class="key-tag">5</span>
+      <span class="price-tag">$7</span>
+      <canvas class="drink-icon-canvas" data-icon="cappuccino" width="20" height="20"></canvas>
+      <span class="drink-label">Cappuccino</span>
+    </button>
+  </section>
+
+  <!-- ==================== STAFF HIRING MODAL ==================== -->
+  <div class="modal-backdrop" id="staffModal" role="dialog" aria-modal="true" aria-labelledby="staffModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="staffModalTitle">👥 Hire Café Staff</h2>
+        <button class="cafe-btn" id="closeStaffBtn">✕ Close</button>
+      </div>
+      <div class="staff-list" id="staffList"></div>
+    </div>
+  </div>
+
+  <!-- ==================== CLOUD ACCOUNT & GOOGLE SIGN-IN MODAL ==================== -->
+  <div class="modal-backdrop" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="accountModalTitle">☁️ Account & Cloud Save</h2>
+        <button class="cafe-btn" id="closeAccountBtn">✕ Close</button>
+      </div>
+
+      <div class="account-profile-box">
+        <div class="account-avatar-lg" id="modalAvatarBox">☕</div>
+        <div class="staff-info" style="flex:1;">
+          <div class="staff-name" id="modalUserName">Guest Barista</div>
+          <div class="staff-desc" id="modalUserSub">Auto-saving locally on this browser</div>
+          <div class="staff-count" id="modalSyncStatus">💾 Local Auto-Save Active</div>
+        </div>
+      </div>
+
+      <div class="gameover-stats" style="margin: 8px 0 10px;">
+        <div class="go-stat">
+          <div class="lbl">Wallet Cash</div>
+          <div class="num" id="accMoney">$0</div>
+        </div>
+        <div class="go-stat">
+          <div class="lbl">Orders Served</div>
+          <div class="num" id="accServed">0</div>
+        </div>
+        <div class="go-stat">
+          <div class="lbl">Hired Staff</div>
+          <div class="num" id="accStaff">0</div>
+        </div>
+      </div>
+
+      <div id="signedOutActions">
+        <button class="google-signin-btn" id="googleSignInBtn">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 0 1 0-9.18l-7.98-6.19a24.0 24.0 0 0 0 0 21.56l7.98-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Sign in with Google (Cloud Save)</span>
+        </button>
+      </div>
+
+      <div id="signedInActions" style="display:none; gap:8px; flex-wrap:wrap; justify-content:space-between;">
+        <button class="cafe-btn primary" id="cloudSyncNowBtn" style="flex:1; padding:7px 10px;">☁️ Save to Cloud Now</button>
+        <button class="cafe-btn" id="googleSignOutBtn" style="padding:7px 12px;">🚪 Sign Out</button>
+      </div>
+
+      <div class="cloud-note" id="firebaseSetupHint" style="display:none;">
+        <strong>Firebase Cloud Setup:</strong> Paste your free Firebase web config into <code>firebase-config.js</code> in your GitHub repo and enable <strong>Google Sign-In</strong> + <strong>Firestore</strong> in Firebase Console so every player gets automatic cross-device cloud saves!
+      </div>
+
+      <div class="cloud-note">
+        <strong>Portable Backup Code</strong> (optional offline transfer):
+        <div class="save-code-row">
+          <input class="save-code-input" id="saveCodeInput" type="text" placeholder="Paste save code here or click Copy..." />
+          <button class="cafe-btn" id="copySaveCodeBtn">📋 Copy</button>
+          <button class="cafe-btn primary" id="importSaveCodeBtn">📥 Load</button>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+        <button class="cafe-btn" id="resetSaveBtn" style="background:linear-gradient(180deg,#8f2d34,#5c1b20);">🗑️ Reset Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GAME OVER / SHIFT COMPLETE MODAL ==================== -->
+  <div class="modal-backdrop" id="gameOverModal" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="gameOverTitle">☕ Shift Complete</h2>
+      </div>
+      <p style="font-size: 0.8rem; color: var(--cream-dim); margin: 0; line-height: 1.4;">
+        The rush got intense! Your cash, lifetime orders, and hired Rabbit House staff are safely saved — reopen with fresh hearts to keep grinding!
+      </p>
+      <div class="gameover-stats">
+        <div class="go-stat">
+          <div class="lbl">Wallet Cash</div>
+          <div class="num" id="goMoney">$0</div>
+        </div>
+        <div class="go-stat">
+          <div class="lbl">Orders Served</div>
+          <div class="num" id="goServed">0</div>
+        </div>
+        <div class="go-stat">
+          <div class="lbl">Best Combo</div>
+          <div class="num" id="goBestCombo">x0</div>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
+        <button class="cafe-btn primary" id="continueGrindBtn" style="padding: 8px 18px; font-size: 0.84rem;">
+          ▶ Continue Grinding (Keep Cash & Staff)
+        </button>
+        <button class="cafe-btn" id="restartBtn" style="padding: 8px 14px; font-size: 0.76rem;">
+          🔄 Fresh New Save
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional external Firebase config for GitHub Pages hosting (edit firebase-config.js in repo!) -->
+  <script src="firebase-config.js" onerror="window.__NO_EXTERNAL_FIREBASE_CFG = true"></script>
+  <script>
+    /* =========================================================================
+       RABBIT HOUSE CAFÉ — 64-BIT HD CHIBI PIXEL ART ENGINE (1280 x 720 Native)
+       - True 64-Bit 1280x720 HD Native Pixel Canvas (2x sub-grid precision)
+       - Organic Non-Square Rounded Chibi Characters with 1px Curved Ink Contours
+       - Authentic Is the Order a Rabbit? Interior, Tippy-on-Chino, Cocoa & Rize
+       ========================================================================= */
+
+    const LW = 640;
+    const LH = 360;
+    const HD = 2;
+    const W = LW * HD; // 1280 native 64-bit HD width
+    const H = LH * HD; // 720 native 64-bit HD height
+    const OUTLINE = '#1b0f0a';
+    const OUTLINE_SOFT = '#2b1910';
+
+    const screen = document.getElementById('screen');
+    const screenCtx = screen.getContext('2d');
+    screenCtx.imageSmoothingEnabled = false;
+
+    const sceneCanvas = document.createElement('canvas');
+    sceneCanvas.width = W;
+    sceneCanvas.height = H;
+    const ctx = sceneCanvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    // Reusable 2-Pass Organic Chibi Sprite Compositor Canvases (Zero GC per frame)
+    const SPR_W = 88;
+    const SPR_H = 104;
+    const chibiCanvas = document.createElement('canvas');
+    chibiCanvas.width = SPR_W; chibiCanvas.height = SPR_H;
+    const cctx = chibiCanvas.getContext('2d');
+    cctx.imageSmoothingEnabled = false;
+
+    const chibiOutCanvas = document.createElement('canvas');
+    chibiOutCanvas.width = SPR_W; chibiOutCanvas.height = SPR_H;
+    const octx = chibiOutCanvas.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+
+    const chibiCompCanvas = document.createElement('canvas');
+    chibiCompCanvas.width = SPR_W; chibiCompCanvas.height = SPR_H;
+    const mctx = chibiCompCanvas.getContext('2d');
+    mctx.imageSmoothingEnabled = false;
+
+    const cam = {
+      vw: 0, vh: 0, dpr: 0,
+      scale: 1, offsetX: 0, offsetY: 0,
+      panX: 0, panY: 0
+    };
+
+    // -------------------------------------------------------------------------
+    // 1. LIGHTING MOOD PALETTES
+    // -------------------------------------------------------------------------
+    const MOODS = {
+      morning: {
+        id: 'morning', label: 'Morning', icon: '☀️',
+        skyTop: '#8ecae6', skyBot: '#e8f5fa', cloud: '#ffffff',
+        roof: '#b35b44', building: '#f5ead6', tree: '#558c59',
+        beamCol: 'rgba(255, 245, 198, 0.36)',
+        lampInner: 'rgba(255, 236, 165, 0.28)', lampOuter: 'rgba(255, 214, 120, 0.16)',
+        ambientTint: null, candles: false, stars: false
+      },
+      golden: {
+        id: 'golden', label: 'Golden', icon: '🌅',
+        skyTop: '#d97648', skyBot: '#ffd28a', cloud: '#ffe8bf',
+        roof: '#8f3f30', building: '#edd2ae', tree: '#6a7a3e',
+        beamCol: 'rgba(255, 194, 102, 0.44)',
+        lampInner: 'rgba(255, 214, 120, 0.42)', lampOuter: 'rgba(255, 178, 82, 0.26)',
+        ambientTint: 'rgba(255, 155, 70, 0.09)', candles: false, stars: false
+      },
+      evening: {
+        id: 'evening', label: 'Evening', icon: '🌙',
+        skyTop: '#192242', skyBot: '#354470', cloud: '#4a5b8c',
+        roof: '#3b252c', building: '#524b5c', tree: '#243b36',
+        beamCol: 'rgba(130, 168, 235, 0.22)',
+        lampInner: 'rgba(255, 215, 112, 0.56)', lampOuter: 'rgba(255, 172, 68, 0.34)',
+        ambientTint: 'rgba(20, 26, 56, 0.20)', candles: true, stars: true
+      }
+    };
+    const MOOD_ORDER = ['morning', 'golden', 'evening'];
+
+    // -------------------------------------------------------------------------
+    // 2. MODULAR CHARACTER PRESETS
+    // -------------------------------------------------------------------------
+    const CHARACTER_PRESETS = {
+      owner: {
+        outfitType: 'black_suit',
+        hairStyle: 'parted', hairBase: '#3b2c26', hairDark: '#1f1612', hairHi: '#6b5349',
+        eyeColor: '#2d221e', eyeHi: '#634d45', skinBase: '#fae0c8', skinShade: '#dfb694', accessory: 'none',
+        outfit: {
+          jacket: '#1a1b22', jacketHi: '#373947', jacketDark: '#0c0c10',
+          shirt: '#ffffff', tie: '#8f1f2b', tieHi: '#c43544', pocketSquare: '#f7f7fa',
+          pants: '#14141a', shoes: '#0b0b0f'
+        }
+      },
+      trainee: {
+        // Cocoa Hoto — Pastel pink Rabbit House vest, red bow-tie, long black skirt, floral clip
+        outfitType: 'staff_trainee',
+        hairStyle: 'bob', hairBase: '#d48d72', hairDark: '#995c47', hairHi: '#f5bba6',
+        eyeColor: '#8c4b6e', eyeHi: '#c77aa3', skinBase: '#fce4d2', skinShade: '#e3bca0', accessory: 'flowerclip',
+        outfit: {
+          shirt: '#ffffff', vest: '#f2a2b0', vestHi: '#ffc2cd', vestDark: '#c97585',
+          apron: '#211f26', apronShade: '#141318', bow: '#c92e3e', pants: '#1e1d24', shoes: '#3b2218'
+        }
+      },
+      employee: {
+        // Chino Kafū — Pale cobalt-blue Rabbit House vest, dark blue bow-tie, periwinkle hair, X-clips & Tippy on head!
+        outfitType: 'staff_employee',
+        hairStyle: 'long', hairBase: '#95b2e3', hairDark: '#5e7ab5', hairHi: '#d4e4ff',
+        eyeColor: '#3560a8', eyeHi: '#78abf5', skinBase: '#fdf0e6', skinShade: '#e3cbb8',
+        accessory: 'xclips', tippyHat: true,
+        outfit: {
+          shirt: '#ffffff', vest: '#79a8de', vestHi: '#a9cef7', vestDark: '#4d79b0',
+          apron: '#1e2029', apronShade: '#12131a', bow: '#244585', pants: '#1c1e26', shoes: '#2b1b14'
+        }
+      },
+      manager: {
+        // Rize Tedeza — Lavender Rabbit House vest, dark violet bow-tie, sweeping purple twintails
+        outfitType: 'staff_manager',
+        hairStyle: 'twintails', hairBase: '#634494', hairDark: '#382261', hairHi: '#a382db',
+        eyeColor: '#56368a', eyeHi: '#9b78db', skinBase: '#fce5d4', skinShade: '#e0bda4', accessory: 'none',
+        outfit: {
+          shirt: '#ffffff', vest: '#a98fd4', vestHi: '#d1bef5', vestDark: '#785ca6',
+          apron: '#1e1c24', apronShade: '#121017', bow: '#4d2b80', gold: '#ffe699',
+          pants: '#1c1a24', shoes: '#261712'
+        }
+      }
+    };
+
+    const CUSTOMER_PRESETS = [
+      // Syaro-inspired Café Regular (Golden wavy bob + floppy lop-ear ribbon headband + ruffled café dress)
+      {
+        outfitType: 'maid_cafe',
+        hairStyle: 'bob', hairBase: '#f0b156', hairDark: '#ba7729', hairHi: '#ffe099',
+        eyeColor: '#4a7cc7', eyeHi: '#8ec0fa', skinBase: '#fdf0e6', skinShade: '#e3cbb8', accessory: 'bunny_headband',
+        outfit: { main: '#24232c', hi: '#434152', shade: '#14131a', apron: '#ffffff', bow: '#4d6ea8', pants: '#fdf0e6', shoes: '#291c18' }
+      },
+      // Chiya-inspired Café Regular (Long dark espresso wavy hair + white floral hairpin + sage kimono-apron dress)
+      {
+        outfitType: 'kimono_cafe',
+        hairStyle: 'wavy', hairBase: '#332824', hairDark: '#17110f', hairHi: '#6b5850',
+        eyeColor: '#3f7349', eyeHi: '#7dbd88', skinBase: '#fce8dc', skinShade: '#dfc2b0', accessory: 'white_flower',
+        outfit: { main: '#4f8558', hi: '#74ad7d', shade: '#315938', apron: '#fffdf7', sash: '#c4525e', pants: '#fce8dc', shoes: '#362219' }
+      },
+      {
+        outfitType: 'sweater',
+        hairStyle: 'short', hairBase: '#453126', hairDark: '#241711', hairHi: '#7a5a47',
+        eyeColor: '#33271f', eyeHi: '#6b5545', skinBase: '#f7dac0', skinShade: '#dcb390', accessory: 'none',
+        outfit: { main: '#6c9475', hi: '#91bd9a', shade: '#486950', trim: '#f2e8d8', pants: '#3b5370', shoes: '#473022' }
+      },
+      {
+        outfitType: 'hoodie',
+        hairStyle: 'parted', hairBase: '#82613b', hairDark: '#4f3920', hairHi: '#bd9666',
+        eyeColor: '#3d3326', eyeHi: '#78664e', skinBase: '#f0caa8', skinShade: '#d1a47d', accessory: 'none',
+        outfit: { main: '#557399', hi: '#7ba0cc', shade: '#374e6b', trim: '#f7f4ed', pants: '#2a2f3a', shoes: '#ded8ca' }
+      },
+      {
+        outfitType: 'coat',
+        hairStyle: 'bob', hairBase: '#ad7147', hairDark: '#704427', hairHi: '#e3a678',
+        eyeColor: '#4a3525', eyeHi: '#8a664a', skinBase: '#fce3ce', skinShade: '#e0ba9b', accessory: 'glasses',
+        outfit: { main: '#bd8f5d', hi: '#deb17e', shade: '#876038', scarf: '#b03844', scarfHi: '#e36470', pants: '#382e29', shoes: '#2e1a12' }
+      },
+      {
+        outfitType: 'dress',
+        hairStyle: 'twintails', hairBase: '#d99e5b', hairDark: '#9c6832', hairHi: '#ffd399',
+        eyeColor: '#385c80', eyeHi: '#6e9ac4', skinBase: '#fce5d4', skinShade: '#e0bca2', accessory: 'ribbon',
+        outfit: { main: '#79a5cc', hi: '#a3cbf0', shade: '#527ba3', collar: '#fffaf0', sash: '#f5d489', pants: '#fce5d4', shoes: '#4a2e20' }
+      },
+      {
+        outfitType: 'jacket',
+        hairStyle: 'ponytail', hairBase: '#784239', hairDark: '#47221d', hairHi: '#b36b60',
+        eyeColor: '#4a2b25', eyeHi: '#875249', skinBase: '#fce2cc', skinShade: '#e0b998', accessory: 'none',
+        outfit: { main: '#46668c', hi: '#688cb8', shade: '#2c4461', tee: '#fffaf0', stripe: '#cc5252', pants: '#8f7b5d', shoes: '#36231c' }
+      },
+      {
+        outfitType: 'cardigan',
+        hairStyle: 'wavy', hairBase: '#4f475c', hairDark: '#2a2433', hairHi: '#857a99',
+        eyeColor: '#3d364d', eyeHi: '#73688c', skinBase: '#fae4d4', skinShade: '#e0bda4', accessory: 'beret',
+        outfit: { main: '#927da8', hi: '#b8a2cf', shade: '#66547a', shirt: '#fffbf2', skirt: '#3d3547', pants: '#fae4d4', shoes: '#2e2226' }
+      },
+      {
+        outfitType: 'sweater',
+        hairStyle: 'long', hairBase: '#33292d', hairDark: '#171214', hairHi: '#635258',
+        eyeColor: '#3d3036', eyeHi: '#735e67', skinBase: '#fae0cc', skinShade: '#dcb698', accessory: 'none',
+        outfit: { main: '#c97e85', hi: '#e8a2a9', shade: '#96555c', trim: '#f7ede6', pants: '#363840', shoes: '#291e1c' }
+      },
+      {
+        outfitType: 'hoodie',
+        hairStyle: 'short', hairBase: '#61452e', hairDark: '#362415', hairHi: '#967152',
+        eyeColor: '#3d2c1e', eyeHi: '#785a40', skinBase: '#f0caa8', skinShade: '#cfa37e', accessory: 'none',
+        outfit: { main: '#d4a44a', hi: '#f2c872', shade: '#9e7428', trim: '#fffaf0', pants: '#33455c', shoes: '#30241c' }
+      },
+      {
+        outfitType: 'dress',
+        hairStyle: 'wavy', hairBase: '#91573a', hairDark: '#5c321e', hairHi: '#c98563',
+        eyeColor: '#523526', eyeHi: '#8f6047', skinBase: '#fce3cf', skinShade: '#deb99b', accessory: 'ribbon',
+        outfit: { main: '#bd5e6e', hi: '#e38192', shade: '#8a3b49', collar: '#fffaf0', sash: '#f7eedc', pants: '#fce3cf', shoes: '#3b211b' }
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 3. MENU & STAFF DEFINITIONS
+    // -------------------------------------------------------------------------
+    const DRINKS = {
+      espresso:    { id: 'espresso',    name: 'Espresso',     short: 'Espresso', price: 5, hot: true  },
+      iced_coffee: { id: 'iced_coffee', name: 'Iced Coffee',  short: 'Iced',     price: 6, hot: false },
+      latte:       { id: 'latte',       name: 'Latte',        short: 'Latte',    price: 7, hot: true  },
+      matcha:      { id: 'matcha',      name: 'Matcha Latte', short: 'Matcha',   price: 8, hot: false },
+      cappuccino:  { id: 'cappuccino',  name: 'Cappuccino',   short: 'Capp.',    price: 7, hot: true  }
+    };
+    const DRINK_KEYS = Object.keys(DRINKS);
+
+    const STAFF_CATALOG = {
+      trainee:  { role: 'trainee',  name: 'Cocoa (Trainee)',  cost: 25,  speed: 86,  brewTime: 1.35, spdBars: 3, brewBars: 2, desc: 'Cheerful pink-vest barista who warmly serves guests.' },
+      employee: { role: 'employee', name: 'Chino (Barista)',  cost: 60,  speed: 118, brewTime: 0.80, spdBars: 4, brewBars: 5, desc: 'Master siphon brewer in pale-blue vest & X-hairclips.' },
+      manager:  { role: 'manager',  name: 'Rize (Senior)',    cost: 120, speed: 148, brewTime: 0.55, spdBars: 5, brewBars: 5, desc: 'Disciplined lavender-vest ace — slows patience drain 20%!' }
+    };
+
+    // -------------------------------------------------------------------------
+    // 4. WORLD COORDINATES, PROJECTION & WAYPOINTS
+    // -------------------------------------------------------------------------
+    const AISLE_X = 368;
+    const DOOR_POS = { x: 368, y: 348 };
+    const BAR_BREWING_POS = { x: 185, y: 142 };
+
+    const COUNTER_SPOTS = [
+      { id: 0, x: 96,  y: 176, cupX: 96,  cupY: 148, occupiedBy: null },
+      { id: 1, x: 152, y: 176, cupX: 152, cupY: 148, occupiedBy: null },
+      { id: 2, x: 208, y: 176, cupX: 208, cupY: 148, occupiedBy: null },
+      { id: 3, x: 264, y: 176, cupX: 264, cupY: 148, occupiedBy: null }
+    ];
+
+    const TABLES = [
+      { id: 0, x: 162, y: 214, side: 'left'  },
+      { id: 1, x: 162, y: 268, side: 'left'  },
+      { id: 2, x: 162, y: 322, side: 'left'  },
+      { id: 3, x: 522, y: 204, side: 'right' },
+      { id: 4, x: 522, y: 260, side: 'right' },
+      { id: 5, x: 522, y: 316, side: 'right' }
+    ];
+
+    const TABLE_SEATS = [
+      { id: 0, side: 'left',  x: 112, y: 214, facing: 'right', tableX: 162, tableY: 214, cupX: 146, cupY: 208, entryX: 278, entryY: 214, occupiedBy: null },
+      { id: 1, side: 'left',  x: 112, y: 268, facing: 'right', tableX: 162, tableY: 268, cupX: 146, cupY: 262, entryX: 278, entryY: 268, occupiedBy: null },
+      { id: 2, side: 'left',  x: 112, y: 322, facing: 'right', tableX: 162, tableY: 322, cupX: 146, cupY: 316, entryX: 278, entryY: 322, occupiedBy: null },
+
+      { id: 3, side: 'right', x: 472, y: 204, facing: 'right', tableX: 522, tableY: 204, cupX: 506, cupY: 198, entryX: 432, entryY: 204, occupiedBy: null },
+      { id: 4, side: 'right', x: 572, y: 204, facing: 'left',  tableX: 522, tableY: 204, cupX: 538, cupY: 198, entryX: 432, entryY: 204, occupiedBy: null },
+      { id: 5, side: 'right', x: 472, y: 260, facing: 'right', tableX: 522, tableY: 260, cupX: 506, cupY: 254, entryX: 432, entryY: 260, occupiedBy: null },
+      { id: 6, side: 'right', x: 572, y: 260, facing: 'left',  tableX: 522, tableY: 260, cupX: 538, cupY: 254, entryX: 432, entryY: 260, occupiedBy: null },
+      { id: 7, side: 'right', x: 472, y: 316, facing: 'right', tableX: 522, tableY: 316, cupX: 506, cupY: 310, entryX: 432, entryY: 316, occupiedBy: null },
+      { id: 8, side: 'right', x: 572, y: 316, facing: 'left',  tableX: 522, tableY: 316, cupX: 538, cupY: 310, entryX: 432, entryY: 316, occupiedBy: null }
+    ];
+
+    const WORLD_COLLIDERS = [
+      { x: 0,   y: 0,   w: LW,  h: 118 },
+      { x: 0,   y: 0,   w: 24,  h: LH  },
+      { x: 616, y: 0,   w: 24,  h: LH  },
+      { x: 0,   y: 346, w: LW,  h: 18  },
+      { x: 42,  y: 138, w: 256, h: 24  },
+      { x: 286, y: 192, w: 12,  h: 150 },
+      { x: 130, y: 196, w: 64,  h: 32  },
+      { x: 130, y: 250, w: 64,  h: 32  },
+      { x: 130, y: 304, w: 64,  h: 32  },
+      { x: 490, y: 186, w: 64,  h: 32  },
+      { x: 490, y: 242, w: 64,  h: 32  },
+      { x: 490, y: 298, w: 64,  h: 32  }
+    ];
+
+    function project(wx, wy) {
+      if (state.viewMode === '2d') {
+        return { x: wx, y: wy, s: 1.0 };
+      }
+      const vpX = 368;
+      const t = Math.max(0, Math.min(1, (wy - 118) / (356 - 118)));
+      const depthCurve = Math.pow(t, 1.12);
+      const sy = 152 + depthCurve * 204;
+      const scale = 0.62 + depthCurve * 0.56;
+      const sx = vpX + (wx - vpX) * (0.66 + depthCurve * 0.44);
+      return { x: sx, y: sy, s: scale };
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. WEB AUDIO SYNTHESIZER (Warm Café Chimes, Steam Hiss, Clink & Rabbit)
+    // -------------------------------------------------------------------------
+    const AudioSFX = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        if (!this.ctx) {
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          } catch (e) { this.enabled = false; }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+
+      tone(freq, type, dur, vol = 0.08, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const t = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        } catch (e) {}
+      },
+
+      steam() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const dur = 0.22;
+          const len = Math.floor(this.ctx.sampleRate * dur);
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 2400;
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.035, this.ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+          src.connect(filter);
+          filter.connect(g);
+          g.connect(this.ctx.destination);
+          src.start();
+        } catch (e) {}
+      },
+
+      door()   { this.tone(659, 'sine', 0.24, 0.06, 0); this.tone(880, 'sine', 0.32, 0.06, 0.09); this.tone(1318, 'sine', 0.22, 0.03, 0.16); },
+      bell()   { this.tone(1174, 'sine', 0.22, 0.055, 0); this.tone(1568, 'sine', 0.28, 0.045, 0.06); },
+      clink()  { this.tone(1980, 'sine', 0.07, 0.035, 0); this.tone(2460, 'sine', 0.09, 0.025, 0.04); },
+      serve(c) {
+        const b = Math.min(c * 24, 180);
+        this.steam();
+        this.tone(523 + b, 'triangle', 0.14, 0.075, 0);
+        this.tone(659 + b, 'triangle', 0.16, 0.075, 0.06);
+        this.tone(1046 + b, 'sine', 0.22, 0.07, 0.12);
+      },
+      rabbit() { this.tone(880, 'sine', 0.10, 0.05, 0); this.tone(1174, 'sine', 0.14, 0.055, 0.07); this.tone(1396, 'sine', 0.18, 0.045, 0.14); },
+      wrong()  { this.tone(200, 'sawtooth', 0.12, 0.05, 0); this.tone(160, 'sawtooth', 0.16, 0.05, 0.08); },
+      hire()   { this.tone(440, 'triangle', 0.12, 0.08, 0); this.tone(554, 'triangle', 0.12, 0.08, 0.07); this.tone(659, 'triangle', 0.20, 0.09, 0.14); },
+      sad()    { this.tone(330, 'sine', 0.16, 0.06, 0); this.tone(247, 'sine', 0.24, 0.06, 0.12); }
+    };
+
+    // -------------------------------------------------------------------------
+    // 6. GAME STATE
+    // -------------------------------------------------------------------------
+    const state = {
+      time: 0,
+      paused: false,
+      staffModalOpen: false,
+      accountModalOpen: false,
+      gameOver: false,
+      viewMode: 'perspective',
+      mood: 'morning',
+      layoutMode: 'pc',
+      mobileZoom: true,
+      money: 0,
+      displayMoney: 0,
+      totalEarned: 0,
+      served: 0,
+      combo: 0,
+      bestCombo: 0,
+      hearts: 5,
+      maxHearts: 5,
+      nextId: 1,
+      spawnTimer: 0.9,
+      selectedCustomerId: null,
+      hoveredCustomerId: null,
+      espressoShake: 0,
+      steamTimer: 0,
+      musicNoteTimer: 0,
+      doorChimeTimer: 0,
+      rabbitHopTimer: 0,
+      rabbitPetCooldown: 0,
+      rabbitScreenRect: { x: 0, y: 0, w: 0, h: 0 },
+
+      owner: {
+        x: 346, y: 196,
+        facing: 'down',
+        walkCycle: 0,
+        happyTimer: 0,
+        stepDustTimer: 0
+      },
+
+      input: { up: false, down: false, left: false, right: false, shift: false },
+
+      customers: [],
+      staff: [],
+      flyingCups: [],
+      particles: [],
+      musicNotes: [],
+      floatingTexts: [],
+      dustMotes: []
+    };
+
+    for (let i = 0; i < 26; i++) {
+      state.dustMotes.push({
+        x: 340 + Math.random() * 270,
+        y: 75 + Math.random() * 255,
+        vx: -4 - Math.random() * 5,
+        vy: 2 + Math.random() * 4,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. PIXEL-ART UTILITY HELPERS (Bayer Dithering & Crisp 1px Outlines)
+    // -------------------------------------------------------------------------
+    function drawDitherGlow(g, cx, cy, rInner, rOuter, colInner, colOuter) {
+      const x0 = Math.floor(cx - rOuter);
+      const y0 = Math.floor(cy - rOuter);
+      const x1 = Math.ceil(cx + rOuter);
+      const y1 = Math.ceil(cy + rOuter);
+      for (let y = y0; y <= y1; y += 2) {
+        for (let x = x0; x <= x1; x += 2) {
+          const d = Math.hypot(x - cx, y - cy);
+          if (d <= rInner) {
+            if (((x >> 1) + (y >> 1)) % 2 === 0) {
+              g.fillStyle = colInner;
+              g.fillRect(x, y, 2, 2);
+            }
+          } else if (d <= rOuter) {
+            if (((x >> 1) % 2 === 0) && ((y >> 1) % 2 === 0)) {
+              g.fillStyle = colOuter;
+              g.fillRect(x, y, 2, 2);
+            }
+          }
+        }
+      }
+    }
+
+    function drawDitherSunbeam(g, xTopL, xTopR, yTop, xBotL, xBotR, yBot, col) {
+      g.fillStyle = col;
+      for (let y = yTop; y <= yBot; y += 2) {
+        const t = (y - yTop) / Math.max(1, yBot - yTop);
+        const xl = Math.round(xTopL + (xBotL - xTopL) * t);
+        const xr = Math.round(xTopR + (xBotR - xTopR) * t);
+        const step = t < 0.45 ? 2 : (t < 0.78 ? 4 : 6);
+        for (let x = xl; x <= xr; x += step) {
+          if (((x + y) & 2) === 0 || t < 0.34) {
+            g.fillRect(x, y, 2, 2);
+          }
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. UPGRADED 20x20 PIXEL-ART DRINK ICONS (5-Tone Shading & Crisp Detail)
+    // -------------------------------------------------------------------------
+    function drawDrinkPixel(targetCtx, drinkId, x, y, scale = 1, animateSteam = false) {
+      targetCtx.save();
+      targetCtx.translate(Math.round(x), Math.round(y));
+      targetCtx.scale(scale, scale);
+      const p = (px, py, pw, ph, col) => { targetCtx.fillStyle = col; targetCtx.fillRect(px, py, pw, ph); };
+
+      if (drinkId === 'espresso') {
+        p(-8, 4, 16, 3, OUTLINE);
+        p(-7, 4, 14, 2, '#f0e4d0'); // saucer
+        p(-5, 5, 10, 1, '#c9b89d'); // saucer inner shadow
+        p(-6, -3, 12, 7, OUTLINE);
+        p(-5, -2, 10, 5, '#fffdf7'); // porcelain cup
+        p(-5, -2, 2, 5, '#e8dbc8');  // left shade
+        p(-5, 1, 10, 2, '#d9cab4');  // bottom shade
+        p(2, -1, 2, 2, '#ffffff');   // glaze specular
+        p(5, -1, 3, 4, OUTLINE);
+        p(5, 0, 2, 2, '#fffaf0');    // handle
+        p(-5, -3, 10, 2, '#3d1c0a'); // dark espresso
+        p(-4, -3, 8, 1, '#b56e3a');  // rich golden crema
+        p(-2, -3, 3, 1, '#e0a267');  // crema glint
+      } else if (drinkId === 'iced_coffee') {
+        p(-6, -7, 12, 14, OUTLINE);
+        p(-5, -6, 10, 12, '#d9eef7'); // tall glass
+        p(-4, 1, 8, 4, '#faf0dc');    // swirled milk base
+        p(-4, 3, 8, 2, '#dfd0b8');    // base shade
+        p(-4, -5, 8, 6, '#5c3015');   // cold brew body
+        p(-4, -5, 2, 6, '#3a1b0a');   // shadow edge
+        p(-3, -4, 3, 2, '#ffffff');   // ice cube 1
+        p(-2, -3, 1, 1, '#bfe6f5');
+        p(1, -2, 3, 2, '#e6f6fc');    // ice cube 2
+        p(3, -5, 1, 9, 'rgba(255,255,255,0.65)'); // glass shine
+        p(1, -9, 2, 8, OUTLINE);
+        p(1, -9, 1, 8, '#db4848');    // red-white striped straw
+        p(1, -7, 1, 1, '#ffffff');
+        p(1, -4, 1, 1, '#ffffff');
+      } else if (drinkId === 'latte') {
+        p(-7, -5, 13, 12, OUTLINE);
+        p(-6, -4, 11, 10, '#e8b389'); // ceramic café mug
+        p(-6, -4, 2, 10, '#bd855b');  // left shadow
+        p(2, -3, 2, 7, '#f7cda8');    // highlight
+        p(5, -2, 3, 6, OUTLINE);
+        p(5, -1, 2, 4, '#e8b389');    // handle
+        p(-6, -5, 11, 3, '#9c5f35');  // espresso-milk top
+        p(-3, -5, 5, 2, '#fffaf0');   // latte art heart
+        p(-2, -3, 3, 1, '#fffaf0');
+        p(-1, -5, 1, 1, '#9c5f35');   // heart cleft
+      } else if (drinkId === 'matcha') {
+        p(-6, -7, 12, 14, OUTLINE);
+        p(-5, -6, 10, 12, '#e8f5e8'); // glass
+        p(-4, 1, 8, 4, '#fffaf0');    // oat milk layer
+        p(-4, 3, 8, 2, '#e3d9c8');
+        p(-4, -4, 8, 5, '#599447');   // ceremonial matcha
+        p(-4, -4, 2, 5, '#3b6b2d');   // dark edge
+        p(-4, -6, 8, 2, '#99cf82');   // whisked foam
+        p(-2, -6, 4, 1, '#d3f2bd');   // highlight
+        p(3, -5, 1, 9, 'rgba(255,255,255,0.6)'); // glass glint
+      } else if (drinkId === 'cappuccino') {
+        p(-7, -4, 13, 11, OUTLINE);
+        p(-6, -3, 11, 9, '#cc6a3f');  // terracotta cup
+        p(-6, -3, 2, 9, '#944322');   // shade
+        p(2, -2, 2, 6, '#e68b60');    // highlight
+        p(5, -1, 3, 5, OUTLINE);
+        p(5, 0, 2, 3, '#cc6a3f');     // handle
+        p(-6, -6, 11, 4, '#fff8ed');  // velvety foam dome
+        p(-5, -7, 9, 2, '#ffffff');   // dome peak
+        p(-3, -6, 2, 1, '#a3572a');   // cocoa/cinnamon speckles
+        p(0, -5, 2, 1, '#a3572a');
+        p(2, -6, 1, 1, '#a3572a');
+      }
+
+      if (animateSteam && DRINKS[drinkId] && DRINKS[drinkId].hot) {
+        const w = Math.round(Math.sin(state.time * 4 + x) * 1.2);
+        p(-2 + w, -10, 1, 2, 'rgba(255, 250, 240, 0.7)');
+        p(1 - w,  -12, 1, 2, 'rgba(255, 250, 240, 0.5)');
+      }
+
+      targetCtx.restore();
+    }
+
+    function paintDrinkCardIcons() {
+      document.querySelectorAll('.drink-icon-canvas').forEach((c) => {
+        const ic = c.getContext('2d');
+        ic.imageSmoothingEnabled = false;
+        ic.clearRect(0, 0, 20, 20);
+        drawDrinkPixel(ic, c.dataset.icon, 10, 11, 1);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. BAKED 52-BIT RABBIT HOUSE INTERIORS (Cached Per View + Lighting Mood)
+    // -------------------------------------------------------------------------
+    const bgCache = {};
+
+    function getBackgroundCanvas(viewMode, moodId) {
+      const key = `${viewMode}_${moodId}`;
+      if (bgCache[key]) return bgCache[key];
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const g = canvas.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      g.save();
+      g.scale(HD, HD);
+      if (viewMode === 'perspective') {
+        bakePerspectiveBackground(canvas, MOODS[moodId]);
+      } else {
+        bake2DBackground(canvas, MOODS[moodId]);
+      }
+      g.restore();
+      bgCache[key] = canvas;
+      return canvas;
+    }
+
+    function drawWindowStreetscape(g, wx, wy, ww, wh, m) {
+      const r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+      const ix = wx + 4, iy = wy + 4, iw = ww - 8, ih = wh - 8;
+
+      // Colmar-inspired European sky
+      r(ix, iy, iw, Math.round(ih * 0.44), m.skyTop);
+      r(ix, iy + Math.round(ih * 0.44), iw, Math.ceil(ih * 0.56), m.skyBot);
+
+      if (m.stars) {
+        r(ix + 6, iy + 8, 2, 2, '#fff5cc');
+        r(ix + iw - 10, iy + 14, 1, 1, '#ffffff');
+        r(ix + 14, iy + 20, 1, 1, '#dbe8ff');
+        r(ix + iw - 12, iy + 6, 5, 5, '#fff3bf');
+        r(ix + iw - 10, iy + 6, 3, 3, m.skyTop);
+      } else {
+        r(ix + 4, iy + 9, 14, 4, m.cloud);
+        r(ix + 7, iy + 7, 8, 2, m.cloud);
+        r(ix + iw - 16, iy + 17, 12, 3, m.cloud);
+      }
+
+      // Alsatian Half-Timbered Town Houses across the cobblestone lane
+      const bTop = iy + Math.round(ih * 0.44);
+      r(ix, bTop, iw, ih - (bTop - iy), m.building);
+      // Steep Alsatian pitched terracotta roof
+      r(ix, bTop - 10, iw, 11, m.roof);
+      r(ix, bTop - 7, iw, 2, 'rgba(0,0,0,0.18)');
+      r(ix, bTop - 3, iw, 1, 'rgba(255,255,255,0.14)');
+      // Dark brown half-timber beams & diagonal braces
+      r(ix + 5, bTop, 2, ih - (bTop - iy), '#4a2c1c');
+      r(ix + iw - 7, bTop, 2, ih - (bTop - iy), '#4a2c1c');
+      r(ix, bTop + 13, iw, 2, '#4a2c1c');
+      r(ix + 7, bTop + 2, 2, 2, '#4a2c1c'); r(ix + 9, bTop + 4, 2, 2, '#4a2c1c');
+      // Warm glowing town windows at night, quaint shuttered panes by day
+      const nWin = m.stars ? '#ffd573' : '#6c8aa0';
+      r(ix + 11, bTop + 4, 6, 7, nWin);
+      if (iw > 28) r(ix + iw - 17, bTop + 4, 6, 7, nWin);
+
+      // Exterior green foliage & iconic Rabbit House red/pink geranium window box
+      r(ix, iy + ih - 14, 12, 14, m.tree);
+      r(ix, iy + ih - 7, iw, 7, '#593420');
+      r(ix + 3, iy + ih - 10, 6, 4, '#44784a');
+      r(ix + 13, iy + ih - 10, 7, 4, '#44784a');
+      r(ix + iw - 11, iy + ih - 10, 7, 4, '#44784a');
+      r(ix + 5, iy + ih - 11, 2, 2, '#eb6577');
+      r(ix + 15, iy + ih - 11, 2, 2, '#ffdf78');
+      r(ix + iw - 9, iy + ih - 11, 2, 2, '#fff5e0');
+
+      // Signature Rabbit House sheer cream lace café half-curtains across lower third!
+      const cTop = iy + Math.round(ih * 0.66);
+      const cH = (iy + ih) - cTop;
+      r(ix, cTop - 1, iw, 2, '#b8893a'); // thin brass curtain rod
+      r(ix, cTop + 1, iw, cH - 1, 'rgba(255, 249, 236, 0.78)');
+      for (let px = ix + 2; px < ix + iw - 2; px += 4) {
+        r(px, cTop + 1, 1, cH - 2, 'rgba(214, 198, 174, 0.65)'); // soft curtain pleats
+        r(px + 1, cTop + 3, 2, 1, 'rgba(255, 255, 255, 0.85)');  // lace scallop eyelet
+      }
+    }
+
+    function bakePerspectiveBackground(canvas, m) {
+      const g = canvas.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      const r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+
+      // 1. Authentic Rabbit House Timber-Beamed Ceiling (Warm Ivory Plaster + Dark Espresso Beams)
+      r(0, 0, LW, 56, '#2a170e');
+      for (let x = 10; x < LW; x += 58) {
+        r(x, 6, 48, 42, '#efe3cb');       // warm cream Alsatian plaster
+        r(x, 6, 48, 4,  '#c7b597');       // cornice shadow
+        r(x, 6, 3,  42, '#c7b597');       // beam cast shadow
+        r(x + 4, 10, 40, 34, '#f5ebd6');  // bright ivory plaster panel
+        r(x + 48, 0, 10, 56, '#3d2215');  // heavy dark timber beam
+        r(x + 50, 0, 3,  56, '#5e3823');  // bevel highlight
+        r(x + 57, 0, 1,  56, OUTLINE);
+      }
+      r(0, 50, LW, 6, '#361e12');
+      r(0, 50, LW, 2, '#633c26');
+      r(0, 55, LW, 1, OUTLINE);
+
+      // 2. Iconic Warm Cream Plaster Upper Walls with Dark Walnut Half-Timbering!
+      r(0, 56, LW, 62, '#efe2ca');        // signature warm ivory-cream plaster
+      r(0, 56, LW, 9,  '#d6c4a5');        // shadow beneath ceiling beam
+      r(0, 65, LW, 4,  '#e3d4b8');
+      r(314, 56, 118, 62, '#e3d3b6');     // recessed rear alcove cream plaster
+      r(314, 56, 118, 10, '#c7b393');
+      // Authentic Alsatian dark-walnut half-timber vertical studs & diagonal braces
+      [318, 428, 482, 514, 570, 632].forEach((tx) => {
+        r(tx, 56, 6, 62, '#3d2215');
+        r(tx + 1, 56, 2, 62, '#5e3823');
+        r(tx, 56, 1, 62, OUTLINE);
+      });
+      // Horizontal timber dado & upper cross-rail
+      r(314, 82, 326, 4, '#3d2215');
+      r(314, 82, 326, 1, '#633c26');
+      // Classic diagonal corner timber braces on upper cream wall
+      for (let d = 0; d < 14; d++) {
+        r(324 + d, 56 + d, 3, 2, '#472819');
+        r(427 - d, 56 + d, 3, 2, '#472819');
+        r(488 + d, 56 + d, 3, 2, '#472819');
+      }
+
+      // 3. Rich Dark Espresso-Mahogany Wainscoting (Lower Wall Panels)
+      r(0, 116, LW, 38, '#3d2214');
+      r(0, 114, LW, 2,  OUTLINE);
+      r(0, 116, LW, 3,  '#6e432a');       // chair-rail highlight
+      r(0, 119, LW, 1,  '#24130b');
+      for (let x = 2; x < LW; x += 18) {
+        r(x,     122, 14, 26, '#2b160d');
+        r(x + 1, 123, 12, 24, '#4f2e1d');
+        r(x + 2, 124, 10, 22, '#381f13');
+        r(x + 2, 124, 10, 1,  '#24130b');
+      }
+
+      // 4. Authentic Dark Antique Chestnut-Oak Plank Floorboards (Bare Polished Wood — No Runner Rug!)
+      const plankTones = ['#6e4126', '#613820', '#78482b', '#59321b'];
+      r(0, 152, LW, LH - 152, '#633a21');
+      const vpX = 368;
+      let prevY = 152;
+      for (let row = 1; row <= 18; row++) {
+        const t = row / 18;
+        const y = Math.round(152 + Math.pow(t, 1.32) * 208);
+        const h = Math.max(1, y - prevY);
+        r(0, prevY, LW, h, plankTones[row % plankTones.length]);
+        r(0, y, LW, 1, '#361c0e');
+        for (let gx = 14; gx < LW; gx += 42) {
+          r(gx + (row * 19) % 26, prevY + Math.floor(h * 0.45), 16, 1, 'rgba(36, 18, 9, 0.34)');
+          r(gx + (row * 13) % 24, prevY + 1, 10, 1, 'rgba(186, 130, 84, 0.14)'); // warm wood sheen
+          r(gx + (row * 29) % 30, prevY + 2, 1, 1, '#261309'); // antique floor nail
+        }
+        prevY = y;
+      }
+      g.strokeStyle = '#361c0e';
+      g.lineWidth = 1;
+      for (let bx = -220; bx <= LW + 220; bx += 36) {
+        g.beginPath();
+        g.moveTo(Math.round(vpX + (bx - vpX) * 0.45), 152);
+        g.lineTo(bx, LH);
+        g.stroke();
+      }
+
+      // 5. Authentic Rabbit House Back-Left Mahogany Bar Cabinet (Day Café / Night Bar!)
+      r(26, 56, 274, 96, '#331c11');
+      for (let wx = 28; wx < 298; wx += 14) {
+        r(wx, 56, 12, 96, '#3d2215');
+        r(wx + 12, 56, 2, 96, '#24130b');
+      }
+
+      // Twin Walnut-Framed Chalkboard Menus with Real Episode 1 Rabbit House Menu!
+      const drawMenuBoard = (bx, title, items) => {
+        r(bx - 1, 59, 114, 34, OUTLINE);
+        r(bx,     60, 112, 32, '#5c3620');
+        r(bx + 1, 61, 110, 30, '#855336');
+        r(bx + 3, 63, 106, 26, '#1e2824'); // dark slate chalkboard
+        g.fillStyle = '#fae8c8';
+        g.font = 'bold 7px Courier New, monospace';
+        g.textAlign = 'center';
+        g.fillText(title, bx + 56, 70);
+        r(bx + 14, 72, 84, 1, '#758c82');
+        g.font = '6px Courier New, monospace';
+        g.textAlign = 'left';
+        items.forEach(([name, price], i) => {
+          const ly = 79 + i * 5;
+          g.fillStyle = '#d9e3dc';
+          g.fillText(name, bx + 7, ly);
+          g.fillStyle = '#e5b75a';
+          g.fillText(price, bx + 86, ly);
+        });
+      };
+      drawMenuBoard(38, 'RABBIT HOUSE', [
+        ['ORIGINAL BLEND', '¥400'],
+        ['BLUE MOUNTAIN',  '¥500']
+      ]);
+      drawMenuBoard(168, 'ARRANGE COFFEE', [
+        ['CAFE LATTE',     '¥420'],
+        ['CAPPUCCINO',     '¥500']
+      ]);
+
+      // Lit Mahogany Back-Bar Cup & Night-Bar Liquor Bottle Cabinet
+      r(34, 95, 260, 57, OUTLINE);
+      r(35, 96, 258, 55, '#2b170e');
+      // Warm cream-lit glass backing behind upper cup shelf
+      r(38, 98, 252, 16, '#4d2f1d');
+      r(38, 116, 252, 16, '#3d2314');
+      [96, 114, 132].forEach((sy) => {
+        r(35, sy,     258, 4, '#633b24');
+        r(35, sy,     258, 1, '#946040');
+        r(35, sy + 3, 258, 1, OUTLINE);
+      });
+      // Takahiro's Evening Bar Bottles (left half of shelves)
+      const bottles = ['#d49235', '#3d8250', '#ad3442', '#4778ad', '#d49235', '#783b5c'];
+      bottles.forEach((col, i) => {
+        const bx = 42 + i * 11;
+        r(bx,     102, 7, 12, OUTLINE);
+        r(bx + 1, 103, 5, 10, col);
+        r(bx + 2, 104, 1, 7,  '#ffffff');
+        r(bx + 2, 99,  3, 3,  '#b8895a');
+      });
+      // Rows of White & Blue-Floral Fine Porcelain Teacups, Saucers & Bean Canisters
+      for (let i = 0; i < 8; i++) {
+        const cx = 114 + i * 21;
+        r(cx,     105, 9, 9, OUTLINE);
+        r(cx + 1, 106, 7, 7, '#fffdf7');
+        r(cx + 2, 108, 5, 2, i % 2 === 0 ? '#7fa6d4' : '#e098a2'); // delicate cup band
+        r(cx - 1, 112, 11, 2, '#f0e4d0'); // saucer
+        // Lower shelf glass coffee bean jars & antique tins
+        r(cx,     121, 11, 11, OUTLINE);
+        r(cx + 1, 122, 9,  9,  i % 3 === 0 ? '#5c3219' : (i % 3 === 1 ? '#d9eef5' : '#8f5232'));
+        if (i % 3 === 1) r(cx + 2, 125, 7, 5, '#472512'); // roasted beans inside glass jar
+        r(cx + 3, 120, 5,  2,  '#e5b75a');
+      }
+
+      // Vintage Brass Gramophone on Far-Left Shelf End
+      r(38, 135, 22, 14, OUTLINE);
+      r(39, 136, 20, 12, '#59331e');
+      r(41, 138, 16, 8,  '#78482c');
+      r(47, 126, 4,  10, '#c99738');
+      g.fillStyle = OUTLINE;
+      g.beginPath(); g.moveTo(48, 131); g.lineTo(35, 113); g.lineTo(62, 118); g.closePath(); g.fill();
+      g.fillStyle = '#e5b75a';
+      g.beginPath(); g.moveTo(48, 129); g.lineTo(37, 115); g.lineTo(60, 119); g.closePath(); g.fill();
+      g.fillStyle = '#ffe699'; g.fillRect(42, 117, 10, 2);
+
+      // Heavy Carved Walnut Structural Column separating Bar & Rear Alcove
+      r(296, 40, 22, 128, OUTLINE);
+      r(297, 41, 20, 126, '#422618');
+      r(298, 41, 4,  126, '#6e442c');
+      r(303, 41, 2,  126, '#573421');
+      r(313, 41, 4,  126, '#26140c');
+
+      // 6. Center-Back Paneled Kitchen/Residence Door with Frosted Leaded Glass & Rabbit Crest
+      r(339, 70, 58, 85, OUTLINE);
+      r(341, 72, 54, 82, '#3d2214');     // heavy walnut doorframe
+      r(345, 76, 46, 77, '#573320');     // warm mahogany door leaf
+      // Frosted leaded glass upper door panes (signature European café door!)
+      r(349, 80, 38, 28, OUTLINE);
+      r(350, 81, 36, 26, '#f5ebd3');
+      r(350, 81, 36, 26, 'rgba(255, 240, 200, 0.55)');
+      r(367, 81, 2,  26, '#472919');     // vertical mullion
+      r(350, 93, 36, 2,  '#472919');     // horizontal mullion
+      // Lower recessed wood panels
+      [[350, 114, 15, 32], [371, 114, 15, 32]].forEach(([px, py, pw, ph]) => {
+        r(px, py, pw, ph, '#331c10');
+        r(px + 1, py + 1, pw - 2, ph - 2, '#4a2b1a');
+      });
+      r(384, 112, 5, 3, '#e5b75a');      // brass door handle
+      // Iconic Oval Wooden "Rabbit House" Rabbit-Emblem Plaque above Back Door
+      r(354, 58, 28, 11, OUTLINE);
+      r(355, 59, 26, 9,  '#4a2a19');
+      r(357, 60, 22, 7,  '#f2e3c2');
+      r(365, 62, 6, 4,   '#5c3620');     // tiny rabbit silhouette emblem
+      r(365, 60, 2, 2,   '#5c3620');
+      r(369, 60, 2, 2,   '#5c3620');
+
+      // 7. Right Wall: Iconic Framed Rabbit Meadow Jigsaw Puzzle Painting (S1E7!), Shelf & Windows!
+      // Ornate Gold-Framed Rabbit Jigsaw Puzzle Painting
+      r(436, 62, 42, 34, OUTLINE);
+      r(437, 63, 40, 32, '#c99738');     // ornate gold frame
+      r(438, 64, 38, 30, '#ffe699');     // inner bevel
+      r(440, 66, 34, 26, '#8fc4e8');     // painted blue sky
+      r(440, 78, 34, 14, '#70ab63');     // sunlit green meadow
+      r(444, 70, 8,  3,  '#ffffff');     // tiny cloud
+      // Painted white rabbits in the meadow!
+      r(448, 80, 6, 5, '#ffffff'); r(448, 77, 2, 3, '#ffffff'); r(452, 77, 2, 3, '#ffffff');
+      r(460, 81, 5, 4, '#fff5e6'); r(460, 79, 1, 2, '#fff5e6'); r(463, 79, 1, 2, '#fff5e6');
+      r(445, 86, 2, 2, '#f2808b'); r(456, 87, 2, 2, '#ffe680'); r(467, 86, 2, 2, '#ffffff');
+
+      // Small Wooden Wall Shelf with Ceramic Bunny Figurines under the painting
+      r(438, 106, 38, 4, OUTLINE);
+      r(439, 107, 36, 2, '#6e432a');
+      r(444, 100, 5, 6, '#ffffff'); r(444, 98, 2, 2, '#ffffff'); r(447, 98, 2, 2, '#ffffff'); // bunny figurine 1
+      r(455, 101, 6, 5, '#c98732'); // coffee canister
+      r(466, 100, 5, 6, '#f5e4d7'); r(466, 98, 2, 2, '#f5e4d7'); // bunny figurine 2
+
+      // Potted Corner Fern in Aged Terracotta Pot
+      r(486, 128, 20, 20, OUTLINE);
+      r(487, 129, 18, 18, '#a65336');
+      r(487, 129, 18, 4,  '#cf7250');
+      r(489, 133, 4,  14, '#7a3822');
+      [[-8,-14,10,8,'#37613d'],[4,-16,10,8,'#37613d'],[-12,-8,12,8,'#4c7d53'],[2,-10,12,8,'#4c7d53'],[-6,-12,12,8,'#70a876']].forEach(([ox,oy,lw,lh,col]) => {
+        r(496 + ox - 1, 128 + oy - 1, lw + 2, lh + 2, OUTLINE);
+        r(496 + ox,     128 + oy,     lw,     lh,     col);
+      });
+
+      // Tall Multi-Paned European Right Windows with Cream Lace Half-Curtains
+      const drawRightWindow = (wx, wy, ww, wh) => {
+        r(wx,     wy,     ww,     wh,     OUTLINE);
+        r(wx + 1, wy + 1, ww - 2, wh - 2, '#422618');
+        drawWindowStreetscape(g, wx, wy, ww, wh, m);
+        g.fillStyle = 'rgba(255,255,255,0.13)';
+        g.fillRect(wx + 6, wy + 6, 4, wh - 22);
+        // Window mullions
+        r(wx + ww / 2 - 1, wy + 4, 2, wh - 8, '#422618');
+        r(wx + 4, wy + Math.round(wh * 0.34), ww - 8, 2, '#422618');
+        r(wx + 4, wy + Math.round(wh * 0.65), ww - 8, 2, '#422618');
+        r(wx - 2, wy + wh - 2, ww + 4, 4, OUTLINE);
+        r(wx - 1, wy + wh - 1, ww + 2, 2, '#784c30');
+      };
+      drawRightWindow(520, 60, 44, 88);
+      drawRightWindow(580, 52, 50, 106);
+
+      // 8. Crisp Diagonal Pixel-Dithered Sunbeams / Moonbeams from Right Windows
+      drawDitherSunbeam(g, 520, 564, 148, 295, 425, 316, m.beamCol);
+      drawDitherSunbeam(g, 580, 632, 158, 378, 522, 352, m.beamCol);
+
+      // 9. Vintage Scalloped Milk-Glass Brass Bell Lamps & Center Rabbit House Chandelier!
+      const drawBellLamp = (lx, ly) => {
+        r(lx - 1, 0, 2, ly, OUTLINE);
+        r(lx - 4, ly - 2, 8, 3, '#b8862e');
+        r(lx - 9, ly + 1, 18, 6, OUTLINE);
+        r(lx - 8, ly + 2, 16, 4, '#fff2c2');   // milk-glass flared bell shade
+        r(lx - 6, ly + 2, 12, 2, '#e5b75a');   // brass upper cap
+        r(lx - 7, ly + 6, 14, 3, '#fff9db');   // warm glowing inner rim
+        drawDitherGlow(g, lx, ly + 7, m.candles ? 22 : 16, m.candles ? 38 : 28, m.lampInner, m.lampOuter);
+      };
+      drawBellLamp(104, 34);
+      drawBellLamp(222, 34);
+      drawBellLamp(508, 32);
+
+      // Central Brass 3-Arm European Café Chandelier above Aisle!
+      const chX = 368, chY = 26;
+      r(chX - 1, 0, 2, chY + 6, OUTLINE);
+      r(chX - 3, chY + 2, 6, 6, '#c99738');
+      r(chX - 22, chY + 6, 44, 2, '#b8862e'); // curved brass arms
+      r(chX - 22, chY + 4, 2, 4, '#c99738');
+      r(chX + 20, chY + 4, 2, 4, '#c99738');
+      [-21, 0, 21].forEach((ox) => {
+        r(chX + ox - 5, chY + 7, 10, 6, OUTLINE);
+        r(chX + ox - 4, chY + 8, 8,  4, '#fff5c8');
+        r(chX + ox - 3, chY + 7, 6,  2, '#e5b75a');
+      });
+      drawDitherGlow(g, chX, chY + 10, m.candles ? 26 : 18, m.candles ? 46 : 32, m.lampInner, m.lampOuter);
+    }
+
+    function bake2DBackground(canvas, m) {
+      const g = canvas.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      const r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+
+      // 1. Dark Antique Chestnut-Oak Plank Floorboards (Matches Anime Bare Wood Floor!)
+      const tones = ['#6e4126', '#613820', '#78482b', '#59321b'];
+      for (let x = 24, idx = 0; x < 616; x += 24, idx++) {
+        r(x, 118, 24, 228, tones[idx % tones.length]);
+        r(x, 118, 1,  228, '#361c0e');
+        for (let y = 136 + (idx % 2) * 18; y < 344; y += 38) {
+          r(x, y, 24, 1, '#361c0e');
+          r(x + 4, y + 3, 1, 1, '#261309');
+          r(x + 19, y + 3, 1, 1, '#261309');
+        }
+      }
+
+      // 2. Top Warm Cream Plaster Wall with Half-Timbering & Dark Wainscoting
+      r(0, 0, LW, 118, '#efe2ca');
+      r(0, 0, LW, 16,  '#2a170e');
+      r(0, 96, LW, 22, '#3d2214');
+      r(0, 96, LW, 2,  '#6e432a');
+      [318, 428, 488, 558].forEach((tx) => r(tx, 16, 6, 80, '#3d2215'));
+
+      // 3. Back-Left Mahogany Bar Cabinet & Authentic Menu Chalkboards
+      r(28, 16, 268, 98, '#331c11');
+      const drawMenu2D = (bx, label) => {
+        r(bx - 1, 20, 110, 34, OUTLINE);
+        r(bx,     21, 108, 32, '#633c24');
+        r(bx + 3, 24, 102, 26, '#1e2824');
+        g.fillStyle = '#fae8c8';
+        g.font = 'bold 7px Courier New, monospace';
+        g.textAlign = 'center';
+        g.fillText(label, bx + 54, 35);
+        r(bx + 14, 38, 80, 1, '#758c82');
+        r(bx + 14, 43, 56, 1, '#c8d6cc'); r(bx + 78, 43, 16, 1, '#e5b75a');
+      };
+      drawMenu2D(38, 'RABBIT HOUSE');
+      drawMenu2D(166, 'COFFEE MENU');
+
+      r(36, 62, 254, 46, '#2b170e');
+      r(36, 78, 254, 3,  '#633b24');
+      r(36, 94, 254, 3,  '#633b24');
+      ['#d49235', '#3d8250', '#ad3442', '#4778ad'].forEach((c, i) => r(44 + i * 12, 66, 6, 11, c));
+      for (let i = 0; i < 8; i++) r(110 + i * 20, 68, 8, 9, '#fffdf7');
+      r(42, 86, 22, 18, '#59331e');
+      g.fillStyle = '#e5b75a'; g.beginPath(); g.arc(53, 82, 9, 0, Math.PI * 2); g.fill();
+
+      // Pillar, Frosted-Glass Back Door & Framed Rabbit Jigsaw Puzzle
+      r(296, 16, 22, 114, '#422618');
+      r(338, 38, 60, 80, '#3d2214');
+      r(344, 44, 48, 74, '#573320');
+      r(349, 49, 38, 24, '#f5ebd3');
+      r(367, 49, 2,  24, '#472919');
+      // Framed Rabbit Puzzle on back wall
+      r(440, 32, 40, 30, OUTLINE);
+      r(442, 34, 36, 26, '#c99738');
+      r(444, 36, 32, 22, '#8fc4e8');
+      r(444, 48, 32, 10, '#70ab63');
+      r(452, 49, 5,  4,  '#ffffff');
+
+      r(0, 0, 24, LH, '#2a170e');
+      r(616, 0, 24, LH, '#2a170e');
+      r(0, 344, LW, 16, '#2a170e');
+      r(336, 344, 64, 16, '#6e432a');
+
+      // Right wall windows with lace curtain accent & sunbeams
+      const winCol = m.stars ? '#3b4f82' : m.skyBot;
+      r(616, 174, 16, 68, winCol);
+      r(616, 260, 16, 68, winCol);
+      r(616, 174, 4,  68, 'rgba(255, 249, 236, 0.8)');
+      r(616, 260, 4,  68, 'rgba(255, 249, 236, 0.8)');
+      drawDitherSunbeam(g, 470, 614, 174, 440, 614, 242, m.beamCol);
+      drawDitherSunbeam(g, 470, 614, 260, 440, 614, 328, m.beamCol);
+
+      r(576, 124, 24, 24, OUTLINE);
+      r(578, 126, 20, 20, '#37613d');
+      r(582, 130, 12, 12, '#70a876');
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. ANIMATED ARCHITECTURAL DETAILS (Regulator Clock, Gramophone & Bar)
+    // -------------------------------------------------------------------------
+    function drawAnimatedWallDetails() {
+      // 1. Live Ticking Antique Wood Regulator Wall Clock
+      const cx = state.viewMode === 'perspective' ? 412 : 416;
+      const cy = state.viewMode === 'perspective' ? 76 : 56;
+      const r = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+
+      r(cx - 5, cy + 7, 10, 18, OUTLINE);
+      r(cx - 4, cy + 8, 8, 16, '#381f12');
+      const swing = Math.round(Math.sin(state.time * 3.1) * 2.2);
+      r(cx + swing, cy + 10, 1, 10, '#c99738');
+      r(cx - 1 + swing, cy + 19, 3, 3, '#ffe699');
+
+      ctx.fillStyle = OUTLINE;
+      ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#5c3620';
+      ctx.beginPath(); ctx.arc(cx, cy, 8.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#faf0dc';
+      ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2); ctx.fill();
+
+      const minAng = (state.time * 0.35) - Math.PI / 2;
+      const hrAng = (state.time * 0.04) - Math.PI / 2;
+      ctx.strokeStyle = OUTLINE;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(minAng) * 5, cy + Math.sin(minAng) * 5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(hrAng) * 3.5, cy + Math.sin(hrAng) * 3.5); ctx.stroke();
+      r(cx - 1, cy - 1, 2, 2, '#b8862e');
+
+      // 2. Spinning Vinyl Glint on Gramophone
+      const gx = state.viewMode === 'perspective' ? 49 : 53;
+      const gy = state.viewMode === 'perspective' ? 136 : 94;
+      r(gx - 7, gy, 14, 2, '#141418');
+      const glintX = gx - 5 + Math.round(((Math.sin(state.time * 8) + 1) / 2) * 8);
+      r(glintX, gy, 2, 1, '#78788a');
+
+      // 3. Door Chime Jingle Indicator when guest enters
+      if (state.doorChimeTimer > 0) {
+        const jx = 368 + Math.round(Math.sin(state.time * 40) * 1.5);
+        const jy = state.viewMode === 'perspective' ? 76 : 340;
+        r(jx - 3, jy, 6, 4, OUTLINE);
+        r(jx - 2, jy + 1, 4, 2, '#ffe699');
+      }
+    }
+
+    function drawBarCounterAndProps() {
+      const pL = project(42, 150);
+      const pR = project(298, 150);
+      const barX = Math.round(pL.x);
+      const barY = Math.round(pL.y) - 18;
+      const barW = Math.round(pR.x - pL.x);
+      const barH = 26;
+
+      // Rich Dark Mahogany Panelled Bar Counter Front + Brass Footrail
+      ctx.fillStyle = OUTLINE; ctx.fillRect(barX - 1, barY + 5, barW + 2, barH + 2);
+      ctx.fillStyle = '#331c11'; ctx.fillRect(barX, barY + 6, barW, barH);
+      for (let px = barX + 6; px < barX + barW - 14; px += 28) {
+        ctx.fillStyle = '#24130b'; ctx.fillRect(px, barY + 10, 22, barH - 9);
+        ctx.fillStyle = '#4d2d1c'; ctx.fillRect(px + 2, barY + 12, 18, barH - 13);
+        ctx.fillStyle = '#663e28'; ctx.fillRect(px + 2, barY + 12, 18, 1);
+      }
+      // Polished brass bar footrail at bottom
+      ctx.fillStyle = OUTLINE; ctx.fillRect(barX, barY + barH + 2, barW, 3);
+      ctx.fillStyle = '#d4a342'; ctx.fillRect(barX + 2, barY + barH + 3, barW - 4, 1);
+
+      // Deep Walnut Bevelled Bar Countertop
+      ctx.fillStyle = OUTLINE; ctx.fillRect(barX - 5, barY - 1, barW + 10, 10);
+      ctx.fillStyle = '#4f2e1c'; ctx.fillRect(barX - 4, barY, barW + 8, 8);
+      ctx.fillStyle = '#855233'; ctx.fillRect(barX - 3, barY + 1, barW + 6, 5);
+      ctx.fillStyle = '#a86e48'; ctx.fillRect(barX - 2, barY + 1, barW + 4, 2);
+
+      // 1. Polished Brass Espresso Machine (Far-Left Bar)
+      const emX = Math.round(barX + 18 + (state.espressoShake > 0 ? Math.sin(state.time * 65) * 1.5 : 0));
+      const emY = barY - 17;
+      ctx.fillStyle = OUTLINE; ctx.fillRect(emX + 3, emY - 5, 7, 5); ctx.fillRect(emX + 12, emY - 5, 7, 5);
+      ctx.fillStyle = '#fffdf7'; ctx.fillRect(emX + 4, emY - 4, 5, 3); ctx.fillRect(emX + 13, emY - 4, 5, 3);
+      ctx.fillStyle = OUTLINE; ctx.fillRect(emX - 1, emY - 1, 30, 20);
+      ctx.fillStyle = '#996920'; ctx.fillRect(emX, emY, 28, 18);
+      ctx.fillStyle = '#d9a642'; ctx.fillRect(emX + 2, emY + 1, 24, 10);
+      ctx.fillStyle = '#ffeb9e'; ctx.fillRect(emX + 3, emY + 2, 20, 3);
+      ctx.fillStyle = '#faf0dc'; ctx.fillRect(emX + 20, emY + 5, 5, 5);
+      ctx.fillStyle = '#b83232'; ctx.fillRect(emX + 22, emY + 6, 1, 3);
+      ctx.fillStyle = '#241a15'; ctx.fillRect(emX + 5, emY + 10, 14, 8);
+      if (state.espressoShake > 0) {
+        ctx.fillStyle = '#5c2c12';
+        ctx.fillRect(emX + 7, emY + 12, 2, 5);
+        ctx.fillRect(emX + 14, emY + 12, 2, 5);
+      }
+      ctx.fillStyle = state.espressoShake > 0 ? '#ffae42' : '#5cb868';
+      ctx.fillRect(emX + 22, emY + 13, 3, 3);
+
+      // 2. Signature Rabbit House 2-Burner Glass Coffee Siphon Rack (Chino's specialty!)
+      const syBaseX = barX + 56;
+      ctx.fillStyle = OUTLINE; ctx.fillRect(syBaseX - 1, barY - 17, 30, 18);
+      ctx.fillStyle = '#472919'; ctx.fillRect(syBaseX, barY - 3, 28, 3);
+      ctx.fillStyle = '#b8862e'; ctx.fillRect(syBaseX + 1, barY - 16, 26, 2);
+      [0, 14].forEach((ox, idx) => {
+        const sx = syBaseX + 2 + ox;
+        // Upper & lower glass siphon bulbs
+        ctx.fillStyle = '#d9eef7'; ctx.fillRect(sx + 1, barY - 15, 8, 6);
+        ctx.fillStyle = '#5c2d13'; ctx.fillRect(sx + 2, barY - 12, 6, 3); // rich brewed coffee
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(sx + 2, barY - 14, 2, 2);
+        ctx.fillStyle = '#c4e4f2'; ctx.fillRect(sx + 2, barY - 8,  6, 4);
+        ctx.fillStyle = '#47210d'; ctx.fillRect(sx + 2, barY - 6,  6, 2);
+        // Tiny flickering amber/blue spirit burner flame
+        ctx.fillStyle = Math.sin(state.time * 16 + idx) > 0 ? '#ffbe4f' : '#6ec6ff';
+        ctx.fillRect(sx + 4, barY - 4, 2, 2);
+      });
+
+      // 3. Vintage Hand-Crank Wooden Coffee Grinder
+      const grX = barX + 94;
+      ctx.fillStyle = OUTLINE; ctx.fillRect(grX, barY - 10, 11, 11);
+      ctx.fillStyle = '#6e4125'; ctx.fillRect(grX + 1, barY - 9, 9, 9);
+      ctx.fillStyle = '#c99738'; ctx.fillRect(grX + 2, barY - 13, 7, 3);
+      ctx.fillStyle = '#ffe699'; ctx.fillRect(grX + 8, barY - 15, 4, 2);
+
+      // 4. Super-Fluffy Round Tippy (Mochi-ball Angora Rabbit Mascot!) on Counter!
+      const rbX = barX + Math.round(barW * 0.60);
+      const rbY = barY - 1;
+      const hop = state.rabbitHopTimer > 0 ? -Math.round(Math.abs(Math.sin(state.rabbitHopTimer * Math.PI * 4)) * 7) : 0;
+      const breath = (hop === 0 && Math.sin(state.time * 2.6) > 0.65) ? -1 : 0;
+      const earTwitch = Math.sin(state.time * 5.0) > 0.86 ? -1 : 0;
+      const blink = Math.sin(state.time * 1.3) > 0.96 || state.rabbitHopTimer > 0;
+
+      state.rabbitScreenRect = { x: rbX - 15, y: rbY - 22, w: 30, h: 25 };
+
+      // Soft round cream lace doily mat under Tippy
+      ctx.fillStyle = OUTLINE;
+      ctx.beginPath(); ctx.ellipse(rbX, rbY, 12.5, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f5ead6';
+      ctx.beginPath(); ctx.ellipse(rbX, rbY, 11.2, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Iconic super-round, cloud-like Tippy mochi silhouette (Zero square corners!)
+      const by = rbY - 6 + breath + hop;
+      // Outer dark warm-ink contour
+      ctx.fillStyle = OUTLINE;
+      ctx.beginPath(); ctx.ellipse(rbX, by, 11.2, 8.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(rbX - 5.2, by - 7 + earTwitch, 2.8, 3.6, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(rbX + 5.2, by - 7, 2.8, 3.6, 0.2, 0, Math.PI * 2); ctx.fill();
+      // Fluffy pure-white angora body & ears
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.ellipse(rbX, by, 10, 7.1, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(rbX - 5.2, by - 7 + earTwitch, 1.8, 2.6, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(rbX + 5.2, by - 7, 1.8, 2.6, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f5bfc4';
+      ctx.beginPath(); ctx.ellipse(rbX - 5.2, by - 6.8 + earTwitch, 0.9, 1.5, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(rbX + 5.2, by - 6.8, 0.9, 1.5, 0.2, 0, Math.PI * 2); ctx.fill();
+      // Soft underside shadow
+      ctx.fillStyle = '#ebe4dc';
+      ctx.beginPath(); ctx.ellipse(rbX, by + 3.6, 9, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+      // Tippy's calm dark eyes, blush & cute pink nose
+      if (blink) {
+        ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(rbX - 5.5, by - 0.5); ctx.lineTo(rbX - 2.5, by - 0.5);
+        ctx.moveTo(rbX + 2.5, by - 0.5); ctx.lineTo(rbX + 5.5, by - 0.5);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = OUTLINE;
+        ctx.beginPath(); ctx.arc(rbX - 4, by - 1, 1.3, 0, Math.PI * 2); ctx.arc(rbX + 4, by - 1, 1.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(rbX - 4.6, by - 1.7, 0.8, 0.8);
+        ctx.fillRect(rbX + 3.4, by - 1.7, 0.8, 0.8);
+      }
+      ctx.fillStyle = '#eb8d94';
+      ctx.beginPath(); ctx.ellipse(rbX, by + 1, 1.2, 0.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(240, 145, 155, 0.5)';
+      ctx.beginPath(); ctx.ellipse(rbX - 6.8, by + 1, 1.4, 0.8, 0, 0, Math.PI * 2); ctx.ellipse(rbX + 6.8, by + 1, 1.4, 0.8, 0, 0, Math.PI * 2); ctx.fill();
+
+      // 5. Glass Pastry Cloche (Pancakes & Strawberry Cake) + Vintage Brass Cash Register
+      const clX = barX + Math.round(barW * 0.77);
+      const clY = barY;
+      ctx.fillStyle = OUTLINE; ctx.fillRect(clX - 11, clY - 2, 22, 4);
+      ctx.fillStyle = '#f0e4d0'; ctx.fillRect(clX - 10, clY - 1, 20, 2);
+      ctx.fillStyle = '#d48b3b'; ctx.fillRect(clX - 7, clY - 6, 7, 5); // stack of pancakes
+      ctx.fillStyle = '#fff5b8'; ctx.fillRect(clX - 5, clY - 7, 3, 2); // pat of butter
+      ctx.fillStyle = '#fffaf0'; ctx.fillRect(clX + 1, clY - 7, 7, 6); // shortcake
+      ctx.fillStyle = '#d93848'; ctx.fillRect(clX + 3, clY - 9, 3, 2);
+      ctx.strokeStyle = 'rgba(225, 244, 252, 0.72)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(clX, clY - 2, 10, Math.PI, 0); ctx.stroke();
+
+      const regX = barX + barW - 22;
+      ctx.fillStyle = OUTLINE; ctx.fillRect(regX - 1, barY - 14, 18, 15);
+      ctx.fillStyle = '#b07c27'; ctx.fillRect(regX, barY - 13, 16, 13);
+      ctx.fillStyle = '#e5b75a'; ctx.fillRect(regX + 1, barY - 12, 14, 6);
+      ctx.fillStyle = '#fffaf0'; ctx.fillRect(regX + 3, barY - 11, 10, 3); // register display
+      ctx.fillStyle = '#6e4914'; ctx.fillRect(regX + 2, barY - 5, 12, 4);  // brass keys
+
+      // 6. 4 Classic Dark-Wood Rabbit House Barstools (Burgundy-Brown Leather Cushions)
+      COUNTER_SPOTS.forEach((sp) => {
+        const pt = project(sp.x, sp.y);
+        const sx = Math.round(pt.x);
+        const sy = Math.round(pt.y);
+        const sc = pt.s;
+        ctx.fillStyle = 'rgba(20, 10, 5, 0.38)';
+        ctx.fillRect(Math.round(sx - 10 * sc), Math.round(sy + 2 * sc), Math.round(20 * sc), Math.round(4 * sc));
+        ctx.fillStyle = OUTLINE;
+        ctx.fillRect(Math.round(sx - 7 * sc), Math.round(sy - 11 * sc), Math.round(4 * sc), Math.round(15 * sc));
+        ctx.fillRect(Math.round(sx + 3 * sc), Math.round(sy - 11 * sc), Math.round(4 * sc), Math.round(15 * sc));
+        ctx.fillStyle = '#3d2214';
+        ctx.fillRect(Math.round(sx - 6 * sc), Math.round(sy - 10 * sc), Math.round(2 * sc), Math.round(13 * sc));
+        ctx.fillRect(Math.round(sx + 4 * sc), Math.round(sy - 10 * sc), Math.round(2 * sc), Math.round(13 * sc));
+        ctx.fillStyle = '#d4a342';
+        ctx.fillRect(Math.round(sx - 8 * sc), Math.round(sy - 2 * sc), Math.round(16 * sc), Math.round(2 * sc));
+        ctx.fillStyle = OUTLINE;
+        ctx.fillRect(Math.round(sx - 11 * sc), Math.round(sy - 17 * sc), Math.round(22 * sc), Math.round(8 * sc));
+        ctx.fillStyle = '#692226';
+        ctx.fillRect(Math.round(sx - 10 * sc), Math.round(sy - 16 * sc), Math.round(20 * sc), Math.round(6 * sc));
+        ctx.fillStyle = '#8f3238';
+        ctx.fillRect(Math.round(sx - 9 * sc), Math.round(sy - 16 * sc), Math.round(18 * sc), Math.round(4 * sc));
+        ctx.fillStyle = '#bf5c62';
+        ctx.fillRect(Math.round(sx - 7 * sc), Math.round(sy - 15 * sc), Math.round(10 * sc), Math.round(2 * sc));
+
+        const guest = state.customers.find((c) => c.spot === sp && c.carryingDrink && !c.sippingNow);
+        if (guest) {
+          const cp = project(sp.cupX, sp.cupY);
+          drawDrinkPixel(ctx, guest.carryingDrink, cp.x, cp.y - 16, 0.85 * cp.s, true);
+        }
+      });
+    }
+
+    function drawBalustradeRailings() {
+      const pTop = project(288, 194);
+      const pBot = project(288, 340);
+      const steps = 9;
+
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y); ctx.lineTo(pBot.x, pBot.y); ctx.stroke();
+      ctx.strokeStyle = '#3d2214'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y); ctx.lineTo(pBot.x, pBot.y); ctx.stroke();
+
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const bx = Math.round(pTop.x + (pBot.x - pTop.x) * t);
+        const by = Math.round(pTop.y + (pBot.y - pTop.y) * t);
+        const sc = pTop.s + (pBot.s - pTop.s) * t;
+        const h = Math.round(26 * sc);
+        ctx.fillStyle = OUTLINE;    ctx.fillRect(bx - Math.round(3 * sc), by - h, Math.round(6 * sc), h);
+        ctx.fillStyle = '#472818';  ctx.fillRect(bx - Math.round(2 * sc), by - h, Math.round(4 * sc), h);
+        ctx.fillStyle = '#734529';  ctx.fillRect(bx - Math.round(1 * sc), by - h + 2, Math.round(2 * sc), h - 4);
+        ctx.fillStyle = '#a36841';  ctx.fillRect(bx - Math.round(1 * sc), by - Math.round(h * 0.6), Math.round(1 * sc), Math.round(h * 0.35));
+      }
+
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y - 26 * pTop.s); ctx.lineTo(pBot.x, pBot.y - 26 * pBot.s); ctx.stroke();
+      ctx.strokeStyle = '#59331e'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y - 26 * pTop.s); ctx.lineTo(pBot.x, pBot.y - 26 * pBot.s); ctx.stroke();
+      ctx.strokeStyle = '#99623d'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y - 27 * pTop.s); ctx.lineTo(pBot.x, pBot.y - 27 * pBot.s); ctx.stroke();
+
+      [pTop, pBot].forEach((pt, idx) => {
+        const sc = pt.s;
+        const h = Math.round(30 * sc);
+        const pw = Math.round(10 * sc);
+        ctx.fillStyle = OUTLINE;   ctx.fillRect(pt.x - pw / 2 - 1, pt.y - h - 1, pw + 2, h + 3);
+        ctx.fillStyle = '#4f2e1c'; ctx.fillRect(pt.x - pw / 2,     pt.y - h,     pw,     h + 1);
+        ctx.fillStyle = '#2e190e'; ctx.fillRect(pt.x - pw / 2 + 2, pt.y - h + 4, pw - 4, h - 8);
+        if (idx === 0) {
+          // Small potted trailing ivy on the top newel post (classic Rabbit House touch!)
+          ctx.fillStyle = OUTLINE; ctx.fillRect(pt.x - 5 * sc, pt.y - h - 7 * sc, 10 * sc, 7 * sc);
+          ctx.fillStyle = '#a65336'; ctx.fillRect(pt.x - 4 * sc, pt.y - h - 6 * sc, 8 * sc, 5 * sc);
+          ctx.fillStyle = '#4c7d53'; ctx.fillRect(pt.x - 7 * sc, pt.y - h - 11 * sc, 14 * sc, 6 * sc);
+          ctx.fillStyle = '#70a876'; ctx.fillRect(pt.x - 4 * sc, pt.y - h - 13 * sc, 8 * sc, 4 * sc);
+        } else {
+          ctx.fillStyle = OUTLINE;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y - h - 5 * sc, 6 * sc, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#6e4126';
+          ctx.beginPath(); ctx.arc(pt.x, pt.y - h - 5 * sc, 4.8 * sc, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#b87d52';
+          ctx.beginPath(); ctx.arc(pt.x - 1.5 * sc, pt.y - h - 6.5 * sc, 2 * sc, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+    }
+
+    function drawWoodenChair(wx, wy, facing, isBooth = false) {
+      const pt = project(wx, wy);
+      const x = Math.round(pt.x);
+      const y = Math.round(pt.y);
+      const sc = pt.s;
+
+      if (isBooth) {
+        // Dark Walnut Framed Deep-Burgundy Café Booth Bench
+        ctx.fillStyle = OUTLINE;
+        ctx.fillRect(Math.round(x - 17 * sc), Math.round(y - 29 * sc), Math.round(26 * sc), Math.round(31 * sc));
+        ctx.fillStyle = '#472818';
+        ctx.fillRect(Math.round(x - 16 * sc), Math.round(y - 28 * sc), Math.round(24 * sc), Math.round(29 * sc));
+        ctx.fillStyle = '#702028';
+        ctx.fillRect(Math.round(x - 13 * sc), Math.round(y - 25 * sc), Math.round(18 * sc), Math.round(17 * sc));
+        ctx.fillStyle = '#99303b';
+        ctx.fillRect(Math.round(x - 12 * sc), Math.round(y - 24 * sc), Math.round(16 * sc), Math.round(14 * sc));
+        ctx.fillStyle = '#57171e';
+        ctx.fillRect(Math.round(x - 7 * sc), Math.round(y - 24 * sc), Math.round(2 * sc), Math.round(14 * sc));
+        ctx.fillRect(Math.round(x - 1 * sc), Math.round(y - 24 * sc), Math.round(2 * sc), Math.round(14 * sc));
+        ctx.fillStyle = '#ad3b47';
+        ctx.fillRect(Math.round(x - 12 * sc), Math.round(y - 10 * sc), Math.round(18 * sc), Math.round(7 * sc));
+        return;
+      }
+
+      // Dark Mahogany European Café Chair with Warm Burgundy Cushion
+      ctx.fillStyle = 'rgba(20, 10, 5, 0.34)';
+      ctx.fillRect(Math.round(x - 11 * sc), Math.round(y + 1 * sc), Math.round(22 * sc), Math.round(4 * sc));
+      const backX = Math.round(facing === 'right' ? x - 11 * sc : x + 5 * sc);
+      ctx.fillStyle = OUTLINE;
+      ctx.fillRect(backX - 1, Math.round(y - 28 * sc), Math.round(8 * sc), Math.round(29 * sc));
+      ctx.fillStyle = '#4f2e1c';
+      ctx.fillRect(backX, Math.round(y - 27 * sc), Math.round(6 * sc), Math.round(27 * sc));
+      ctx.fillStyle = '#855233';
+      ctx.fillRect(backX + 1, Math.round(y - 26 * sc), Math.round(4 * sc), Math.round(4 * sc));
+      ctx.fillStyle = '#2b160d';
+      ctx.fillRect(backX + 2, Math.round(y - 21 * sc), Math.round(2 * sc), Math.round(10 * sc));
+      ctx.fillStyle = OUTLINE;
+      ctx.fillRect(Math.round(x - 10 * sc), Math.round(y - 11 * sc), Math.round(20 * sc), Math.round(6 * sc));
+      ctx.fillStyle = '#8f3238'; // burgundy padded seat
+      ctx.fillRect(Math.round(x - 9 * sc), Math.round(y - 10 * sc), Math.round(18 * sc), Math.round(4 * sc));
+      ctx.fillStyle = '#381f13';
+      ctx.fillRect(Math.round(x - 8 * sc), Math.round(y - 5 * sc), Math.round(3 * sc), Math.round(8 * sc));
+      ctx.fillRect(Math.round(x + 5 * sc), Math.round(y - 5 * sc), Math.round(3 * sc), Math.round(8 * sc));
+    }
+
+    function drawCafeTable(tx, ty, side) {
+      const pt = project(tx, ty);
+      const x = Math.round(pt.x);
+      const y = Math.round(pt.y);
+      const sc = pt.s;
+      const tw = Math.round(64 * sc);
+      const th = Math.round(25 * sc);
+
+      ctx.fillStyle = 'rgba(20, 10, 5, 0.34)';
+      ctx.fillRect(Math.round(x - tw * 0.44), Math.round(y + 1 * sc), Math.round(tw * 0.88), Math.round(5 * sc));
+
+      ctx.fillStyle = OUTLINE;
+      ctx.fillRect(Math.round(x - 6 * sc), Math.round(y - 16 * sc), Math.round(12 * sc), Math.round(20 * sc));
+      ctx.fillStyle = '#3d2214';
+      ctx.fillRect(Math.round(x - 4 * sc), Math.round(y - 15 * sc), Math.round(8 * sc), Math.round(18 * sc));
+      ctx.fillStyle = '#29150c';
+      ctx.fillRect(Math.round(x - 14 * sc), Math.round(y + 1 * sc), Math.round(28 * sc), Math.round(4 * sc));
+
+      // Rich Dark-Walnut Rabbit House Café Tabletop
+      ctx.fillStyle = OUTLINE;
+      ctx.fillRect(Math.round(x - tw / 2 - 1), Math.round(y - 24 * sc - 1), tw + 2, th + 2);
+      ctx.fillStyle = '#452616';
+      ctx.fillRect(Math.round(x - tw / 2), Math.round(y - 24 * sc + th - 6 * sc), tw, Math.round(6 * sc));
+      ctx.fillStyle = '#8a5534';
+      ctx.fillRect(Math.round(x - tw / 2), Math.round(y - 24 * sc), tw, Math.round(th - 5 * sc));
+      ctx.fillStyle = '#b0754d';
+      ctx.fillRect(Math.round(x - tw / 2 + 2), Math.round(y - 23 * sc), tw - 4, Math.round(3 * sc));
+
+      // Centerpieces: Crocheted Lace Doily + Bud Vase & Sugar Pot (Right) or Classic Menu Stand (Left)
+      if (side === 'right') {
+        ctx.fillStyle = '#fffdf7';
+        ctx.fillRect(Math.round(x - 12 * sc), Math.round(y - 19 * sc), Math.round(24 * sc), Math.round(11 * sc));
+        ctx.fillStyle = '#e8dcc8';
+        ctx.fillRect(Math.round(x - 10 * sc), Math.round(y - 17 * sc), Math.round(20 * sc), Math.round(7 * sc));
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(Math.round(x - 7 * sc), Math.round(y - 15 * sc), Math.round(14 * sc), Math.round(3 * sc));
+        // Porcelain bud vase + sugar jar
+        ctx.fillStyle = OUTLINE; ctx.fillRect(Math.round(x - 2 * sc), Math.round(y - 23 * sc), Math.round(4 * sc), Math.round(6 * sc));
+        ctx.fillStyle = '#d9edf5'; ctx.fillRect(Math.round(x - 1 * sc), Math.round(y - 22 * sc), Math.round(2 * sc), Math.round(4 * sc));
+        ctx.fillStyle = '#568a5e'; ctx.fillRect(Math.round(x - 1 * sc), Math.round(y - 26 * sc), Math.round(2 * sc), Math.round(3 * sc));
+        ctx.fillStyle = '#f2808b'; ctx.fillRect(Math.round(x - 2 * sc), Math.round(y - 28 * sc), Math.round(4 * sc), Math.round(3 * sc));
+        ctx.fillStyle = OUTLINE; ctx.fillRect(Math.round(x - 8 * sc), Math.round(y - 20 * sc), Math.round(4 * sc), Math.round(4 * sc));
+        ctx.fillStyle = '#fffaf0'; ctx.fillRect(Math.round(x - 7 * sc), Math.round(y - 19 * sc), Math.round(2 * sc), Math.round(2 * sc));
+      } else {
+        ctx.fillStyle = OUTLINE;
+        ctx.fillRect(Math.round(x - 5 * sc), Math.round(y - 23 * sc), Math.round(10 * sc), Math.round(11 * sc));
+        ctx.fillStyle = '#4a2a19';
+        ctx.fillRect(Math.round(x - 4 * sc), Math.round(y - 22 * sc), Math.round(8 * sc), Math.round(9 * sc));
+        ctx.fillStyle = '#faf0dc';
+        ctx.fillRect(Math.round(x - 3 * sc), Math.round(y - 21 * sc), Math.round(6 * sc), Math.round(6 * sc));
+      }
+
+      // Cozy Evening Flickering Table Candle
+      if (MOODS[state.mood].candles) {
+        const cx = Math.round(x + (side === 'right' ? 9 : -11) * sc);
+        const cy = Math.round(y - 19 * sc);
+        ctx.fillStyle = '#c99738'; ctx.fillRect(cx - 2, cy, 4, 3);
+        ctx.fillStyle = '#fffaf0'; ctx.fillRect(cx - 1, cy - 3, 2, 3);
+        const flick = Math.sin(state.time * 18 + tx) > 0;
+        ctx.fillStyle = flick ? '#fff0a8' : '#ffb94d';
+        ctx.fillRect(cx - 1, cy - 6, 2, 3);
+        drawDitherGlow(ctx, cx, cy - 4, 8 * sc, 16 * sc, 'rgba(255, 224, 130, 0.28)', 'rgba(255, 180, 75, 0.15)');
+      }
+
+      // Served coffee cups resting on this table
+      TABLE_SEATS.filter((s) => s.tableX === tx && s.tableY === ty).forEach((seat) => {
+        const guest = state.customers.find((c) => c.seat === seat && c.carryingDrink && !c.sippingNow);
+        if (guest) {
+          const cp = project(seat.cupX, seat.cupY);
+          drawDrinkPixel(ctx, guest.carryingDrink, cp.x, cp.y - 16 * cp.s, 0.9 * cp.s, true);
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. 64-BIT HD ORGANIC ROUNDED CHIBI CHARACTER COMPOSITOR (Non-Square!)
+    //     2-Pass Curved Silhouette Contour + Volumetric Hair + Glossy Anime Eyes
+    // -------------------------------------------------------------------------
+    function drawHighDetailCharacter(targetCtx, sx, sy, sc, preset, facing, walkCycle, opts = {}) {
+      const {
+        isSitting = false,
+        carryingDrink = null,
+        happyTimer = 0,
+        isStaff = false,
+        sippingNow = false,
+        urgent = false,
+        selected = false,
+        hovered = false,
+        brewProgress = 0,
+        seed = 0,
+        pixelRatioScale = 1 / HD // native 1:1 on 1280x720 scene (under HD=2 transform), or 1.0 in Staff modal portrait
+      } = opts;
+
+      const step = isSitting ? 0 : Math.sin(walkCycle);
+      const bob = isSitting ? 0 : Math.abs(Math.sin(walkCycle)) * 2.2;
+      const breath = (isSitting || walkCycle === 0) ? (Math.sin(state.time * 2.6 + seed) * 0.7) : 0;
+      const bounce = happyTimer > 0 ? Math.abs(Math.sin(happyTimer * Math.PI * 3)) * 5 : 0;
+
+      // ---------- PASS 1: Render Organic Rounded Chibi Sprite onto 88x104 Native Buffer ----------
+      cctx.clearRect(0, 0, SPR_W, SPR_H);
+      cctx.save();
+
+      const cx = 44;
+      const by = 92; // feet baseline inside 88x104 buffer
+      const o = preset.outfit;
+      const outfitType = preset.outfitType || 'staff_employee';
+      const isBack = facing === 'up';
+      const faceShift = facing === 'left' ? -3.2 : (facing === 'right' ? 3.2 : 0);
+
+      const fillEllipse = (x, y, rx, ry, col, rot = 0) => {
+        cctx.fillStyle = col;
+        cctx.beginPath();
+        cctx.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), rot, 0, Math.PI * 2);
+        cctx.fill();
+      };
+
+      const drawBellShape = (topY, botY, topW, midW, botW, col) => {
+        cctx.fillStyle = col;
+        cctx.beginPath();
+        cctx.moveTo(cx - topW, topY);
+        cctx.quadraticCurveTo(cx - midW, (topY + botY) * 0.55, cx - botW, botY);
+        cctx.quadraticCurveTo(cx, botY + 3.2, cx + botW, botY);
+        cctx.quadraticCurveTo(cx + midW, (topY + botY) * 0.55, cx + topW, topY);
+        cctx.closePath();
+        cctx.fill();
+      };
+
+      // A. Back Hair Volume (Lush curved arcs — NEVER rectangular!)
+      const hairSway = step * 1.4;
+      if (preset.hairStyle === 'long') {
+        cctx.fillStyle = preset.hairDark;
+        cctx.beginPath();
+        cctx.moveTo(cx - 17, 42);
+        cctx.quadraticCurveTo(cx - 21, 62, cx - 18 + hairSway, 79);
+        cctx.quadraticCurveTo(cx - 9, 84, cx, 81);
+        cctx.quadraticCurveTo(cx + 9, 84, cx + 18 + hairSway, 79);
+        cctx.quadraticCurveTo(cx + 21, 62, cx + 17, 42);
+        cctx.closePath();
+        cctx.fill();
+        fillEllipse(cx, 66, 15, 13, preset.hairBase);
+      } else if (preset.hairStyle === 'wavy') {
+        cctx.fillStyle = preset.hairDark;
+        cctx.beginPath();
+        cctx.moveTo(cx - 18, 42);
+        cctx.bezierCurveTo(cx - 24, 54, cx - 17, 66, cx - 21 + hairSway, 81);
+        cctx.quadraticCurveTo(cx - 11, 86, cx, 82);
+        cctx.quadraticCurveTo(cx + 11, 86, cx + 21 + hairSway, 81);
+        cctx.bezierCurveTo(cx + 17, 66, cx + 24, 54, cx + 18, 42);
+        cctx.closePath();
+        cctx.fill();
+        fillEllipse(cx - 12, 71, 6, 7, preset.hairBase);
+        fillEllipse(cx + 12, 71, 6, 7, preset.hairBase);
+      } else if (preset.hairStyle === 'twintails') {
+        // Sweeping curved crescent twintails (just like Rize in the reference image!)
+        const drawTail = (dir) => {
+          cctx.fillStyle = preset.hairDark;
+          cctx.beginPath();
+          cctx.moveTo(cx + dir * 13, 39);
+          cctx.bezierCurveTo(cx + dir * 28, 44, cx + dir * 29, 64, cx + dir * 21 + hairSway, 80);
+          cctx.quadraticCurveTo(cx + dir * 16, 72, cx + dir * 18, 56);
+          cctx.quadraticCurveTo(cx + dir * 16, 48, cx + dir * 11, 46);
+          cctx.closePath();
+          cctx.fill();
+          cctx.fillStyle = preset.hairBase;
+          cctx.beginPath();
+          cctx.moveTo(cx + dir * 14, 41);
+          cctx.bezierCurveTo(cx + dir * 25, 46, cx + dir * 25, 62, cx + dir * 20 + hairSway, 74);
+          cctx.quadraticCurveTo(cx + dir * 18, 60, cx + dir * 13, 46);
+          cctx.closePath();
+          cctx.fill();
+        };
+        drawTail(-1);
+        drawTail(1);
+      } else if (preset.hairStyle === 'bob') {
+        // Plump inward-curling rounded bob (like Cocoa & Syaro!)
+        fillEllipse(cx, 54, 18.5, 13, preset.hairDark);
+        fillEllipse(cx - 13, 59, 6, 7, preset.hairBase, -0.25);
+        fillEllipse(cx + 13, 59, 6, 7, preset.hairBase, 0.25);
+      } else if (preset.hairStyle === 'ponytail') {
+        const dir = facing === 'left' ? 1 : -1;
+        cctx.fillStyle = preset.hairDark;
+        cctx.beginPath();
+        cctx.moveTo(cx + dir * 12, 38);
+        cctx.bezierCurveTo(cx + dir * 26, 42, cx + dir * 27, 60, cx + dir * 19 + hairSway, 72);
+        cctx.quadraticCurveTo(cx + dir * 14, 62, cx + dir * 14, 48);
+        cctx.closePath();
+        cctx.fill();
+        fillEllipse(cx + dir * 16, 46, 4, 3, '#e5b75a'); // hair ribbon tie
+      }
+
+      // B. Tiny Cute Tapered Chibi Feet & Legs
+      if (!isSitting) {
+        const lFoot = step * 3.2;
+        const rFoot = -step * 3.2;
+        // Little ankles/tights
+        fillEllipse(cx - 5.5, 84 + lFoot, 3.4, 5.2, o.pants || preset.skinBase);
+        fillEllipse(cx + 5.5, 84 + rFoot, 3.4, 5.2, o.pants || preset.skinBase);
+        // Cute round chibi shoes
+        fillEllipse(cx - 6, 88.5 + lFoot, 4.4, 3.1, o.shoes || '#261710');
+        fillEllipse(cx + 6, 88.5 + rFoot, 4.4, 3.1, o.shoes || '#261710');
+      } else {
+        fillEllipse(cx - 5.5, 87, 4.2, 2.8, o.shoes || '#261710');
+        fillEllipse(cx + 5.5, 87, 4.2, 2.8, o.shoes || '#261710');
+      }
+
+      // C. Compact Curved Bell-Shaped Chibi Body / Outfit (Zero Boxy Rectangles!)
+      const armSwing = step * 2.4;
+      let sleeveCol = o.shirt || o.main || '#fffaf0';
+      let sleeveShade = o.shade || o.vestDark || '#d9cbb8';
+
+      if (outfitType === 'black_suit') {
+        // Owner (Takahiro) — Rounded chibi dark formal suit jacket
+        sleeveCol = o.jacket;
+        sleeveShade = o.jacketDark;
+        drawBellShape(61, 83, 8.5, 13.5, 12.5, o.jacket);
+        fillEllipse(cx - 6.5, 73, 4.5, 9, o.jacketDark);
+        fillEllipse(cx + 5.5, 68, 3.5, 5, o.jacketHi);
+        if (!isBack) {
+          // Crisp white curved V-shirt & silk crimson necktie
+          cctx.fillStyle = o.shirt;
+          cctx.beginPath();
+          cctx.moveTo(cx - 5, 61); cctx.lineTo(cx + 5, 61); cctx.lineTo(cx, 73); cctx.closePath();
+          cctx.fill();
+          cctx.fillStyle = o.tie;
+          cctx.beginPath();
+          cctx.moveTo(cx - 1.8, 62); cctx.lineTo(cx + 1.8, 62);
+          cctx.lineTo(cx + 2.2, 74); cctx.lineTo(cx, 77); cctx.lineTo(cx - 2.2, 74);
+          cctx.closePath();
+          cctx.fill();
+          fillEllipse(cx + 5.5, 69, 2.2, 1, o.pocketSquare);
+        }
+      } else if (outfitType.startsWith('staff_')) {
+        // Canonical Rabbit House Uniform (Cocoa pink / Chino blue / Rize lavender vest + flared black skirt!)
+        sleeveCol = o.shirt;
+        sleeveShade = '#e3d9cc';
+        // Cute flared bell pleated black skirt
+        drawBellShape(71, 85, 10.5, 15.5, 15.5, o.apron);
+        fillEllipse(cx - 7, 79, 5, 6.5, o.apronShade);
+        // Subtle skirt pleat highlights
+        cctx.strokeStyle = '#383645';
+        cctx.lineWidth = 1.2;
+        cctx.beginPath();
+        cctx.moveTo(cx - 4, 73); cctx.quadraticCurveTo(cx - 5.5, 79, cx - 6, 84);
+        cctx.moveTo(cx + 4, 73); cctx.quadraticCurveTo(cx + 5.5, 79, cx + 6, 84);
+        cctx.stroke();
+        // Tailored curved Rabbit House waistcoat vest
+        drawBellShape(61, 74, 8, 12.2, 11.5, o.vest);
+        fillEllipse(cx - 5.5, 68, 4, 5.5, o.vestDark);
+        fillEllipse(cx + 4.5, 66, 3.5, 4, o.vestHi);
+        if (!isBack) {
+          cctx.fillStyle = o.shirt;
+          cctx.beginPath();
+          cctx.moveTo(cx - 4.5, 61); cctx.lineTo(cx + 4.5, 61); cctx.lineTo(cx, 69); cctx.closePath();
+          cctx.fill();
+          // Cute winged bow-tie at collar
+          fillEllipse(cx - 3, 64, 3.2, 1.9, o.bow, -0.2);
+          fillEllipse(cx + 3, 64, 3.2, 1.9, o.bow, 0.2);
+          fillEllipse(cx, 64, 1.8, 1.6, OUTLINE);
+          fillEllipse(cx, 69.5, 1.2, 1.2, '#fffaf0');
+          fillEllipse(cx, 72.5, 1.2, 1.2, '#fffaf0');
+        }
+      } else if (outfitType === 'maid_cafe') {
+        // Syaro-inspired ruffled dark café dress + curved white scalloped apron
+        sleeveCol = o.main;
+        sleeveShade = o.shade;
+        drawBellShape(61, 85, 8.5, 15.5, 16, o.main);
+        fillEllipse(cx - 7, 77, 5, 7, o.shade);
+        if (!isBack) {
+          drawBellShape(67, 84, 7, 11, 10.5, o.apron);
+          fillEllipse(cx, 64, 4.5, 3, '#ffffff');
+          fillEllipse(cx - 2.6, 65, 2.5, 1.6, o.bow);
+          fillEllipse(cx + 2.6, 65, 2.5, 1.6, o.bow);
+        }
+      } else if (outfitType === 'kimono_cafe') {
+        // Chiya-inspired sage green café kimono-apron dress
+        sleeveCol = o.main;
+        sleeveShade = o.shade;
+        drawBellShape(61, 85, 9, 15, 15.5, o.main);
+        fillEllipse(cx - 7, 76, 5, 8, o.shade);
+        if (!isBack) {
+          drawBellShape(66, 84, 7.5, 11.5, 11, o.apron);
+          fillEllipse(cx, 71, 10, 2.2, o.sash);
+          cctx.fillStyle = '#fffdf7';
+          cctx.beginPath();
+          cctx.moveTo(cx - 4.5, 61); cctx.lineTo(cx + 4.5, 61); cctx.lineTo(cx, 67); cctx.closePath();
+          cctx.fill();
+        }
+      } else if (outfitType === 'dress') {
+        sleeveCol = o.main;
+        sleeveShade = o.shade;
+        drawBellShape(61, 85, 8.5, 15, 16, o.main);
+        fillEllipse(cx - 7, 76, 5, 8, o.shade);
+        fillEllipse(cx + 5, 75, 4, 6, o.hi);
+        if (!isBack) fillEllipse(cx, 63, 5.5, 2.5, o.collar);
+        fillEllipse(cx, 72.5, 11.5, 2.2, o.sash);
+      } else if (outfitType === 'coat') {
+        sleeveCol = o.main;
+        sleeveShade = o.shade;
+        drawBellShape(61, 85, 9.5, 14.5, 14.5, o.main);
+        fillEllipse(cx - 6.5, 74, 4.5, 9, o.shade);
+        fillEllipse(cx + 5, 71, 3.8, 6, o.hi);
+        // Plump curved cozy scarf wrapped around neck!
+        fillEllipse(cx, 63.5, 11, 4.2, o.scarf);
+        fillEllipse(cx, 62.5, 8, 2, o.scarfHi);
+        if (!isBack) {
+          fillEllipse(cx + 5, 69, 3.2, 5.5, o.scarf, 0.15);
+          fillEllipse(cx - 2.5, 74, 1.2, 1.2, OUTLINE);
+          fillEllipse(cx + 2.5, 74, 1.2, 1.2, OUTLINE);
+        }
+      } else if (outfitType === 'cardigan') {
+        sleeveCol = o.main;
+        sleeveShade = o.shade;
+        drawBellShape(72, 85, 10, 14.5, 14.5, o.skirt);
+        drawBellShape(61, 75, 8.5, 12.5, 12, o.main);
+        fillEllipse(cx - 5.5, 69, 4, 6, o.shade);
+        if (!isBack) fillEllipse(cx, 68, 4.2, 6.5, o.shirt);
+      } else {
+        // Rounded cozy sweater / hoodie / denim jacket
+        sleeveCol = o.main;
+        sleeveShade = o.shade;
+        drawBellShape(61, 83, 9, 14, 13, o.main);
+        fillEllipse(cx - 6.5, 73, 4.5, 8.5, o.shade);
+        fillEllipse(cx + 5, 70, 4, 5.5, o.hi);
+        if (outfitType === 'hoodie') {
+          fillEllipse(cx, 63, 9.5, 3.5, o.shade);
+          if (!isBack) {
+            fillEllipse(cx, 76, 7.5, 3.5, o.shade);
+            fillEllipse(cx - 2.5, 67, 1, 3.2, o.trim);
+            fillEllipse(cx + 2.5, 67, 1, 3.2, o.trim);
+          }
+        } else if (outfitType === 'jacket' && !isBack) {
+          fillEllipse(cx, 72, 4.8, 10, o.tee);
+          cctx.fillStyle = o.stripe;
+          cctx.fillRect(cx - 4, 67, 8, 1.8);
+          cctx.fillRect(cx - 4, 72, 8, 1.8);
+          cctx.fillRect(cx - 4, 77, 8, 1.8);
+        } else if (outfitType === 'sweater') {
+          fillEllipse(cx, 62.5, 6, 2.2, o.trim);
+          fillEllipse(cx, 81.5, 12.5, 2, o.trim);
+        }
+      }
+
+      // D. Cute Tucked Rounded Sleeves & Little Peach Hands
+      const leftLift = (sippingNow && facing === 'left') ? -9 : armSwing;
+      const rightLift = (sippingNow && facing !== 'left') ? -9 : -armSwing;
+      fillEllipse(cx - 12, 70 + leftLift, 3.8, 6.2, sleeveCol, 0.25);
+      fillEllipse(cx - 13, 75.5 + leftLift, 2.7, 2.6, preset.skinBase);
+      fillEllipse(cx + 12, 70 + rightLift, 3.8, 6.2, sleeveCol, -0.25);
+      fillEllipse(cx + 13, 75.5 + rightLift, 2.7, 2.6, preset.skinBase);
+
+      // E. Plump Rounded Chibi Head & Face (Softly Tapered Cheeks — NOT Square!)
+      fillEllipse(cx, 48, 14.5, 13, preset.skinBase);
+      // Soft chin curve shade & upper forehead hair shadow
+      fillEllipse(cx, 58.5, 9.5, 2.5, preset.skinShade);
+      fillEllipse(cx, 39, 13.5, 4.5, preset.skinShade);
+
+      // F. Expressive Tall Glossy Anime Eyes & Rosy Chibi Cheeks (Front / 3/4 Side)
+      if (!isBack) {
+        const ex = faceShift;
+        const blink = Math.sin(state.time * 1.4 + seed) > 0.97;
+        const happyEyes = sippingNow || happyTimer > 0;
+
+        // Soft rosy oval cheek blush
+        fillEllipse(cx - 9.5 + ex, 53.5, 2.8, 1.6, 'rgba(242, 128, 144, 0.56)');
+        fillEllipse(cx + 9.5 + ex, 53.5, 2.8, 1.6, 'rgba(242, 128, 144, 0.56)');
+
+        const drawEye = (ox) => {
+          const x = cx + ox + ex;
+          if (happyEyes) {
+            cctx.strokeStyle = OUTLINE;
+            cctx.lineWidth = 2;
+            cctx.lineCap = 'round';
+            cctx.beginPath();
+            cctx.arc(x, 51, 3.2, Math.PI * 1.15, Math.PI * 1.85);
+            cctx.stroke();
+          } else if (blink) {
+            cctx.strokeStyle = OUTLINE;
+            cctx.lineWidth = 1.8;
+            cctx.beginPath();
+            cctx.moveTo(x - 3, 50); cctx.quadraticCurveTo(x, 51.5, x + 3, 50);
+            cctx.stroke();
+          } else {
+            // White sclera base
+            fillEllipse(x, 49.5, 3.3, 4.6, '#ffffff');
+            // Deep rich vertical anime iris
+            fillEllipse(x, 49.6, 2.7, 4.2, preset.eyeColor);
+            // Bright luminous lower iris crescent
+            fillEllipse(x, 51.6, 2.1, 1.9, preset.eyeHi);
+            // Dark pupil center
+            fillEllipse(x, 49.5, 1.2, 1.6, OUTLINE);
+            // Crisp glossy white catchlights!
+            fillEllipse(x - 1.1, 47.6, 1.3, 1.3, '#ffffff');
+            fillEllipse(x + 1.1, 51.4, 0.7, 0.7, '#ffffff');
+            // Dark curved upper eyelash arch
+            cctx.strokeStyle = OUTLINE;
+            cctx.lineWidth = 1.8;
+            cctx.lineCap = 'round';
+            cctx.beginPath();
+            cctx.arc(x, 50.2, 3.8, Math.PI * 1.18, Math.PI * 1.82);
+            cctx.stroke();
+          }
+        };
+        drawEye(-5.8);
+        drawEye(5.8);
+
+        // Cute subtle chibi mouth
+        cctx.strokeStyle = '#995c4e';
+        cctx.lineWidth = 1.2;
+        cctx.lineCap = 'round';
+        cctx.beginPath();
+        if (happyEyes) {
+          cctx.arc(cx + ex, 54.6, 2.0, 0.15, Math.PI - 0.15);
+        } else {
+          cctx.arc(cx + ex, 55.4, 1.4, 0.25, Math.PI - 0.25);
+        }
+        cctx.stroke();
+
+        // Delicate rounded oval glasses
+        if (preset.accessory === 'glasses') {
+          cctx.strokeStyle = '#473022';
+          cctx.lineWidth = 1.2;
+          cctx.beginPath();
+          cctx.ellipse(cx - 5.8 + ex, 49.8, 4.4, 4.0, 0, 0, Math.PI * 2);
+          cctx.ellipse(cx + 5.8 + ex, 49.8, 4.4, 4.0, 0, 0, Math.PI * 2);
+          cctx.stroke();
+          cctx.beginPath();
+          cctx.moveTo(cx - 1.4 + ex, 49.5); cctx.lineTo(cx + 1.4 + ex, 49.5);
+          cctx.stroke();
+        }
+      }
+
+      // G. Lush Volumetric Rounded Anime Hair Dome, Feathered Bangs & Curved Halo Highlight!
+      if (isBack) {
+        fillEllipse(cx, 44, 18.5, 17, preset.hairBase);
+        fillEllipse(cx, 53, 16, 8, preset.hairDark);
+        // Curved glossy highlight halo arc
+        cctx.strokeStyle = preset.hairHi;
+        cctx.lineWidth = 3.2;
+        cctx.lineCap = 'round';
+        cctx.beginPath();
+        cctx.arc(cx, 44, 12.5, Math.PI * 1.2, Math.PI * 1.8);
+        cctx.stroke();
+      } else {
+        // Rounded fluffy top hair dome
+        cctx.fillStyle = preset.hairBase;
+        cctx.beginPath();
+        cctx.ellipse(cx, 39, 18, 14.5, 0, Math.PI * 0.96, Math.PI * 2.04);
+        cctx.closePath();
+        cctx.fill();
+        // Curved side locks framing cheeks softly (no vertical square rectangles!)
+        const drawSideLock = (dir) => {
+          cctx.fillStyle = preset.hairBase;
+          cctx.beginPath();
+          cctx.moveTo(cx + dir * 13, 35);
+          cctx.bezierCurveTo(cx + dir * 20.5, 42, cx + dir * 20, 55, cx + dir * 13.5, 62);
+          cctx.quadraticCurveTo(cx + dir * 12, 54, cx + dir * 13.5, 44);
+          cctx.closePath();
+          cctx.fill();
+        };
+        drawSideLock(-1);
+        drawSideLock(1);
+
+        // Multi-strand curved feathered bangs dipping organically over forehead!
+        const bangShift = faceShift * 0.6;
+        cctx.fillStyle = preset.hairBase;
+        const bangs = [
+          [-13, 47, -8],
+          [-7.5, 49, -2.5],
+          [-2.5, 48, 2.5],
+          [2.5, 49.5, 7.5],
+          [8, 47, 13]
+        ];
+        bangs.forEach(([lx, tipY, rx]) => {
+          cctx.beginPath();
+          cctx.moveTo(cx + lx + bangShift, 34);
+          cctx.quadraticCurveTo(cx + (lx + rx) * 0.5 + bangShift, tipY + 1, cx + (lx + rx) * 0.5 + bangShift, tipY);
+          cctx.quadraticCurveTo(cx + rx + bangShift, 41, cx + rx + bangShift, 34);
+          cctx.closePath();
+          cctx.fill();
+        });
+
+        // Glossy curved anime hair highlight arc (just like the reference image!)
+        cctx.strokeStyle = preset.hairHi;
+        cctx.lineWidth = 3.2;
+        cctx.lineCap = 'round';
+        cctx.beginPath();
+        cctx.arc(cx, 41, 12.2, Math.PI * 1.18, Math.PI * 1.44);
+        cctx.stroke();
+        cctx.beginPath();
+        cctx.arc(cx, 41, 12.2, Math.PI * 1.56, Math.PI * 1.82);
+        cctx.stroke();
+      }
+
+      // H. Signature Curved Accessories (Syaro Lop-Ears, Chiya Camellia, Chino X-Clips, Cocoa Flower, Beret)
+      if (preset.accessory === 'bunny_headband') {
+        // Curved black headband + floppy white lop-ear bunny ears (like sprite #1 in reference!)
+        cctx.strokeStyle = '#24222c';
+        cctx.lineWidth = 3.2;
+        cctx.beginPath();
+        cctx.arc(cx, 42, 16.5, Math.PI * 1.12, Math.PI * 1.88);
+        cctx.stroke();
+        fillEllipse(cx - 17, 41, 7.5, 4.2, '#ffffff', -0.45);
+        fillEllipse(cx - 17, 42, 4.5, 2.0, '#f5c4cc', -0.45);
+        fillEllipse(cx + 17, 41, 7.5, 4.2, '#ffffff', 0.45);
+        fillEllipse(cx + 17, 42, 4.5, 2.0, '#f5c4cc', 0.45);
+      } else if (preset.accessory === 'white_flower' && !isBack) {
+        // Chiya-style delicate white floral side-clip
+        fillEllipse(cx - 12, 37, 4.2, 4.2, '#fffdf7');
+        fillEllipse(cx - 12, 37, 1.8, 1.8, '#e5b75a');
+      } else if (preset.accessory === 'xclips' && !isBack) {
+        // Chino's signature black X-shaped hairclips on both side locks
+        cctx.strokeStyle = '#232838';
+        cctx.lineWidth = 1.8;
+        cctx.beginPath();
+        cctx.moveTo(cx - 15, 41); cctx.lineTo(cx - 11, 45);
+        cctx.moveTo(cx - 11, 41); cctx.lineTo(cx - 15, 45);
+        cctx.moveTo(cx + 11, 41); cctx.lineTo(cx + 15, 45);
+        cctx.moveTo(cx + 15, 41); cctx.lineTo(cx + 11, 45);
+        cctx.stroke();
+      } else if (preset.accessory === 'flowerclip' && !isBack) {
+        // Cocoa's signature pastel pink & cream floral clip
+        fillEllipse(cx + 12, 39, 3.8, 3.2, '#ffe0e8');
+        fillEllipse(cx + 12, 39, 1.6, 1.6, '#ffdf78');
+      } else if (preset.accessory === 'beret') {
+        fillEllipse(cx - 3, 27, 13.5, 6.2, '#a33245', -0.18);
+        fillEllipse(cx - 5, 25.5, 7, 2.5, '#d96477', -0.18);
+      } else if (preset.accessory === 'ribbon') {
+        fillEllipse(cx + 10, 30, 4.2, 2.5, '#eb6373', 0.3);
+        fillEllipse(cx + 15, 32, 4.2, 2.5, '#eb6373', -0.2);
+      }
+
+      // I. Iconic Fluffy Tippy Perched on Chino's Head!! (Just like sprite #4 in reference!)
+      if (preset.tippyHat) {
+        const ty = 19.5 + (step * 0.7);
+        // Fluffy cloud-like Tippy body sitting snugly on head
+        fillEllipse(cx, ty, 12.5, 8.8, '#ffffff');
+        fillEllipse(cx, ty + 4.5, 11.5, 3.6, '#ebe4dc');
+        // Tiny rounded Tippy ears
+        fillEllipse(cx - 6.5, ty - 7.5, 2.8, 3.6, '#ffffff', -0.2);
+        fillEllipse(cx - 6.5, ty - 7.2, 1.2, 2.0, '#f5c0c6', -0.2);
+        fillEllipse(cx + 6.5, ty - 7.5, 2.8, 3.6, '#ffffff', 0.2);
+        fillEllipse(cx + 6.5, ty - 7.2, 1.2, 2.0, '#f5c0c6', 0.2);
+        if (!isBack) {
+          fillEllipse(cx - 4.2, ty - 0.5, 1.3, 1.4, OUTLINE);
+          fillEllipse(cx + 4.2, ty - 0.5, 1.3, 1.4, OUTLINE);
+          fillEllipse(cx, ty + 1.2, 1.2, 0.8, '#eb8d94');
+        }
+      }
+
+      cctx.restore();
+
+      // ---------- PASS 2: Pixel-Perfect 1px Curved Warm-Ink Silhouette Contour ----------
+      octx.clearRect(0, 0, SPR_W, SPR_H);
+      octx.globalCompositeOperation = 'source-over';
+      octx.drawImage(chibiCanvas, 0, 0);
+      octx.globalCompositeOperation = 'source-in';
+      octx.fillStyle = OUTLINE;
+      octx.fillRect(0, 0, SPR_W, SPR_H);
+      octx.globalCompositeOperation = 'source-over';
+
+      mctx.clearRect(0, 0, SPR_W, SPR_H);
+      // Crisp 8-neighbor rounded contour (4 cardinal + softer diagonal fill)
+      mctx.globalAlpha = 0.72;
+      mctx.drawImage(chibiOutCanvas, -1, -1);
+      mctx.drawImage(chibiOutCanvas,  1, -1);
+      mctx.drawImage(chibiOutCanvas, -1,  1);
+      mctx.drawImage(chibiOutCanvas,  1,  1);
+      mctx.globalAlpha = 1.0;
+      mctx.drawImage(chibiOutCanvas, -1,  0);
+      mctx.drawImage(chibiOutCanvas,  1,  0);
+      mctx.drawImage(chibiOutCanvas,  0, -1);
+      mctx.drawImage(chibiOutCanvas,  0,  1);
+      mctx.drawImage(chibiCanvas, 0, 0);
+
+      // ---------- STAMP ONTO TARGET CANVAS AT TRUE 64-BIT RESOLUTION ----------
+      targetCtx.save();
+      targetCtx.translate(sx, sy);
+
+      // Selection / Hover Foot Reticle
+      if (selected || hovered) {
+        const pulse = Math.sin(state.time * 8) * 1.2;
+        targetCtx.strokeStyle = selected ? '#ffecaa' : 'rgba(255, 236, 170, 0.65)';
+        targetCtx.lineWidth = Math.max(0.8, 1.3 * sc);
+        targetCtx.beginPath();
+        targetCtx.ellipse(0, 0, (14 + pulse) * sc, (4.5 + pulse * 0.3) * sc, 0, 0, Math.PI * 2);
+        targetCtx.stroke();
+      }
+
+      // Soft Oval Ground Shadow (Non-Square!)
+      targetCtx.fillStyle = 'rgba(24, 12, 6, 0.32)';
+      targetCtx.beginPath();
+      targetCtx.ellipse(0, 1 * sc, 11 * sc, 3.6 * sc, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      const drawScale = sc * pixelRatioScale;
+      const yOffset = (-bob - bounce + breath) * sc;
+      targetCtx.drawImage(
+        chibiCompCanvas,
+        -cx * drawScale,
+        -by * drawScale + yOffset,
+        SPR_W * drawScale,
+        SPR_H * drawScale
+      );
+
+      // Urgency animated teardrop sweatdrop when patience is low
+      if (urgent && !isBack) {
+        const dropY = (-37 + Math.sin(state.time * 9) * 1.6) * sc + yOffset;
+        targetCtx.fillStyle = OUTLINE;
+        targetCtx.beginPath();
+        targetCtx.ellipse(11 * sc, dropY, 2.2 * sc, 3.2 * sc, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.fillStyle = '#9ce2ff';
+        targetCtx.beginPath();
+        targetCtx.ellipse(11 * sc, dropY + 0.4 * sc, 1.3 * sc, 2.0 * sc, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+
+      // Cup lifted to mouth when sipping
+      if (sippingNow && carryingDrink) {
+        const cupX = (facing === 'left' ? -11 : 11) * sc;
+        drawDrinkPixel(targetCtx, carryingDrink, cupX, -19 * sc + yOffset, 0.72 * sc, true);
+      }
+
+      // Curved Oval Silver Serving Tray for Staff delivering coffee
+      if (isStaff && carryingDrink) {
+        targetCtx.fillStyle = OUTLINE;
+        targetCtx.beginPath();
+        targetCtx.ellipse(13 * sc, -16 * sc + yOffset, 8.5 * sc, 2.6 * sc, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.fillStyle = '#eaf2f7';
+        targetCtx.beginPath();
+        targetCtx.ellipse(13 * sc, -16.4 * sc + yOffset, 7.2 * sc, 1.6 * sc, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+        drawDrinkPixel(targetCtx, carryingDrink, 13 * sc, -21.5 * sc + yOffset, 0.76 * sc, true);
+      }
+
+      // Staff Brewing Mini Progress Bar
+      if (isStaff && brewProgress > 0) {
+        const barY = (preset.tippyHat ? -53 : -46) * sc + yOffset;
+        targetCtx.fillStyle = OUTLINE;
+        targetCtx.fillRect(-11 * sc, barY, 22 * sc, 5 * sc);
+        targetCtx.fillStyle = '#2b180e';
+        targetCtx.fillRect(-10 * sc, barY + 1 * sc, 20 * sc, 3 * sc);
+        targetCtx.fillStyle = '#ffecaa';
+        targetCtx.fillRect(-10 * sc, barY + 1 * sc, 20 * sc * brewProgress, 3 * sc);
+      }
+
+      targetCtx.restore();
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. CUSTOMER SPAWNING, WAYPOINTS, SERVING & STAFF AI
+    // -------------------------------------------------------------------------
+    function spawnCustomer() {
+      const freeCounter = COUNTER_SPOTS.filter((s) => s.occupiedBy === null);
+      const freeSeats = TABLE_SEATS.filter((s) => s.occupiedBy === null);
+      if (freeCounter.length === 0 && freeSeats.length === 0) return;
+
+      let orderType = 'counter';
+      if (freeCounter.length === 0) orderType = 'table';
+      else if (freeSeats.length > 0 && Math.random() < 0.58) orderType = 'table';
+
+      const orderId = DRINK_KEYS[Math.floor(Math.random() * DRINK_KEYS.length)];
+      const maxPatience = Math.max(18, 28 - Math.min(8, Math.floor(state.served / 8)));
+      const preset = CUSTOMER_PRESETS[Math.floor(Math.random() * CUSTOMER_PRESETS.length)];
+
+      const c = {
+        id: state.nextId++,
+        x: DOOR_POS.x,
+        y: DOOR_POS.y,
+        facing: 'up',
+        walkCycle: 0,
+        orderType,
+        order: orderId,
+        carryingDrink: null,
+        state: 'entering',
+        spot: null,
+        seat: null,
+        waypoints: [],
+        patience: maxPatience,
+        maxPatience,
+        sipTimer: 0,
+        sipCycle: Math.random() * 6,
+        sippingNow: false,
+        emote: null,
+        emoteTimer: 0,
+        assignedStaffId: null,
+        preset
+      };
+
+      if (orderType === 'counter') {
+        const spot = freeCounter[Math.floor(Math.random() * freeCounter.length)];
+        spot.occupiedBy = c.id;
+        c.spot = spot;
+        c.waypoints = [{ x: AISLE_X, y: 180 }, { x: spot.x, y: spot.y }];
+      } else {
+        const seat = freeSeats[Math.floor(Math.random() * freeSeats.length)];
+        seat.occupiedBy = c.id;
+        c.seat = seat;
+        c.waypoints = [
+          { x: AISLE_X, y: seat.entryY },
+          { x: seat.entryX, y: seat.entryY },
+          { x: seat.x, y: seat.y }
+        ];
+      }
+
+      state.customers.push(c);
+      state.doorChimeTimer = 0.65;
+      AudioSFX.door();
+    }
+
+    function followWaypoints(entity, speed, dt) {
+      if (!entity.waypoints || entity.waypoints.length === 0) return true;
+      const target = entity.waypoints[0];
+      const dx = target.x - entity.x;
+      const dy = target.y - entity.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist <= speed * dt + 1.5) {
+        entity.x = target.x;
+        entity.y = target.y;
+        entity.waypoints.shift();
+        return entity.waypoints.length === 0;
+      }
+      const vx = (dx / dist) * speed;
+      const vy = (dy / dist) * speed;
+      entity.x += vx * dt;
+      entity.y += vy * dt;
+      entity.walkCycle += dt * 10;
+      entity.facing = Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? 'right' : 'left') : (vy > 0 ? 'down' : 'up');
+      return false;
+    }
+
+    function spawnBurstParticles(wx, wy, count, colors) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const spd = 18 + Math.random() * 28;
+        state.particles.push({
+          wx, wy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 14,
+          size: Math.random() > 0.4 ? 3 : 2,
+          color: colors[i % colors.length],
+          life: 0,
+          maxLife: 0.45 + Math.random() * 0.25
+        });
+      }
+    }
+
+    function completeOrderForCustomer(c, earned) {
+      state.money += earned;
+      state.totalEarned += earned;
+      state.served += 1;
+      state.combo += 1;
+      if (state.combo > state.bestCombo) state.bestCombo = state.combo;
+
+      c.carryingDrink = c.order;
+      c.state = 'drinking';
+      c.sipTimer = 5.5 + Math.random() * 3.5;
+      c.emote = '❤️';
+      c.emoteTimer = 1.25;
+      c.assignedStaffId = null;
+      if (state.selectedCustomerId === c.id) state.selectedCustomerId = null;
+
+      AudioSFX.clink();
+      spawnBurstParticles(c.x, c.y - 18, 9, ['#ffe699', '#fffaf0', '#83c28f', '#f2808b']);
+      spawnFloatingText(c.x, c.y - 40, `+$${earned}`, '#8ef5a3');
+
+      if (state.combo >= 3) {
+        showComboBanner(state.combo);
+      }
+
+      const moneyPill = document.getElementById('moneyPill');
+      moneyPill.classList.remove('bump');
+      void moneyPill.offsetWidth;
+      moneyPill.classList.add('bump');
+      setTimeout(() => moneyPill.classList.remove('bump'), 180);
+
+      updateHUD();
+      CloudSave.markDirty(false);
+    }
+
+    function serveDrink(drinkId, forcedTarget = null) {
+      if (state.paused || state.gameOver) return;
+      AudioSFX.init();
+      const btn = document.getElementById(`btn-${drinkId}`);
+
+      let target = forcedTarget && forcedTarget.state === 'waiting' && forcedTarget.order === drinkId ? forcedTarget : null;
+      if (!target) {
+        const waiting = state.customers.filter((c) => c.state === 'waiting' && c.order === drinkId);
+        if (waiting.length === 0) {
+          state.combo = 0;
+          updateHUD();
+          AudioSFX.wrong();
+          showToast('Wrong order! Check customer bubbles');
+          if (btn) { btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); }
+          return;
+        }
+        target = waiting.find((c) => c.id === state.selectedCustomerId);
+        if (!target) {
+          waiting.sort((a, b) => a.patience - b.patience);
+          target = waiting[0];
+        }
+      }
+
+      target.state = 'receiving';
+      target.assignedStaffId = null;
+      if (btn) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+
+      state.espressoShake = 0.42;
+      for (let i = 0; i < 8; i++) {
+        state.particles.push({
+          wx: 105 + (Math.random() - 0.5) * 18,
+          wy: 142,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -22 - Math.random() * 14,
+          size: 3,
+          color: '#fffaf0',
+          life: 0, maxLife: 0.72
+        });
+      }
+
+      state.owner.happyTimer = 0.75;
+      spawnFloatingText(state.owner.x, state.owner.y - 46, '✨', '#ffe699');
+
+      const drink = DRINKS[drinkId];
+      const ratio = target.patience / target.maxPatience;
+      const tip = (ratio > 0.65 ? 2 : (ratio > 0.35 ? 1 : 0)) + (state.combo >= 3 ? Math.min(4, Math.floor(state.combo / 2)) : 0);
+
+      state.flyingCups.push({
+        drinkId,
+        startX: 112,
+        startY: 144,
+        target,
+        progress: 0,
+        duration: 0.36,
+        earned: drink.price + tip
+      });
+
+      AudioSFX.serve(state.combo + 1);
+      updateDrinkDemandBadges();
+    }
+
+    function petRabbit() {
+      state.rabbitHopTimer = 0.75;
+      AudioSFX.rabbit();
+      spawnBurstParticles(186, 140, 7, ['#f2808b', '#ffe699', '#ffffff']);
+      if (state.rabbitPetCooldown <= 0) {
+        state.rabbitPetCooldown = 6;
+        let boosted = 0;
+        state.customers.forEach((c) => {
+          if (c.state === 'waiting') {
+            c.patience = Math.min(c.maxPatience, c.patience + 2.5);
+            boosted++;
+          }
+        });
+        showToast(boosted > 0 ? '🐇 Fluffy boost! Guests feel calmer!' : '🐇 Soft & fluffy!', true);
+      }
+    }
+
+    function spawnStaffMember(role) {
+      const spec = STAFF_CATALOG[role];
+      if (!spec) return;
+      state.staff.push({
+        id: state.nextId++,
+        role,
+        preset: CHARACTER_PRESETS[role],
+        x: 340 + (Math.random() - 0.5) * 44,
+        y: 165 + (Math.random() - 0.5) * 14,
+        facing: 'down',
+        walkCycle: 0,
+        state: 'idle',
+        targetCustomer: null,
+        carryingDrink: null,
+        brewTimer: 0,
+        brewTotal: spec.brewTime,
+        waypoints: []
+      });
+    }
+
+    function hireStaff(role) {
+      const spec = STAFF_CATALOG[role];
+      if (!spec || state.money < spec.cost) return;
+      state.money -= spec.cost;
+      spawnStaffMember(role);
+      AudioSFX.hire();
+      showToast(`Hired ${spec.name}!`, true);
+      updateHUD();
+      renderStaffModal();
+      CloudSave.markDirty(true);
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. UPDATE LOOP
+    // -------------------------------------------------------------------------
+    function spawnFloatingText(wx, wy, text, color = '#ffe699') {
+      state.floatingTexts.push({ wx, wy, text, color, life: 0, maxLife: 1.25 });
+    }
+
+    function collidesWorld(x, y, r) {
+      for (let i = 0; i < WORLD_COLLIDERS.length; i++) {
+        const b = WORLD_COLLIDERS[i];
+        const cx = Math.max(b.x, Math.min(x, b.x + b.w));
+        const cy = Math.max(b.y, Math.min(y, b.y + b.h));
+        if ((x - cx) ** 2 + (y - cy) ** 2 < r * r) return true;
+      }
+      return false;
+    }
+
+    function update(dt) {
+      if (state.paused || state.staffModalOpen || state.accountModalOpen || state.gameOver) return;
+      state.time += dt;
+      if (state.espressoShake > 0) state.espressoShake = Math.max(0, state.espressoShake - dt);
+      if (state.doorChimeTimer > 0) state.doorChimeTimer = Math.max(0, state.doorChimeTimer - dt);
+      if (state.rabbitHopTimer > 0) state.rabbitHopTimer = Math.max(0, state.rabbitHopTimer - dt);
+      if (state.rabbitPetCooldown > 0) state.rabbitPetCooldown = Math.max(0, state.rabbitPetCooldown - dt);
+
+      // Smooth HUD money count-up
+      if (state.displayMoney !== state.money) {
+        const diff = state.money - state.displayMoney;
+        state.displayMoney += Math.sign(diff) * Math.max(1, Math.ceil(Math.abs(diff) * dt * 10));
+        if (Math.sign(state.money - state.displayMoney) !== Math.sign(diff)) state.displayMoney = state.money;
+        document.getElementById('hudMoney').textContent = `$${state.displayMoney}`;
+      }
+
+      // Ambient espresso steam
+      state.steamTimer += dt;
+      if (state.steamTimer > 0.5) {
+        state.steamTimer = 0;
+        state.particles.push({
+          wx: 102 + (Math.random() - 0.5) * 10, wy: 142,
+          vx: (Math.random() - 0.5) * 5, vy: -13,
+          size: 3, color: '#fffaf0', life: 0, maxLife: 0.9
+        });
+      }
+
+      // Floating gramophone music notes
+      state.musicNoteTimer += dt;
+      if (state.musicNoteTimer > 1.85) {
+        state.musicNoteTimer = 0;
+        state.musicNotes.push({
+          x: state.viewMode === 'perspective' ? 48 : 53,
+          y: state.viewMode === 'perspective' ? 114 : 78,
+          glyph: Math.random() > 0.5 ? '♪' : '♫',
+          life: 0,
+          maxLife: 2.2,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // 1. Owner Free-Roam Movement + Sprint Dust
+      const o = state.owner;
+      let mx = (state.input.right ? 1 : 0) - (state.input.left ? 1 : 0);
+      let my = (state.input.down ? 1 : 0) - (state.input.up ? 1 : 0);
+      const len = Math.hypot(mx, my);
+      if (len > 0) {
+        mx /= len; my /= len;
+        const spd = state.input.shift ? 188 : 116;
+        const nx = o.x + mx * spd * dt;
+        const ny = o.y + my * spd * dt;
+        if (!collidesWorld(nx, o.y, 11)) o.x = nx;
+        if (!collidesWorld(o.x, ny, 11)) o.y = ny;
+        o.walkCycle += dt * (state.input.shift ? 15 : 10);
+        o.facing = Math.abs(mx) > Math.abs(my) ? (mx > 0 ? 'right' : 'left') : (my > 0 ? 'down' : 'up');
+        if (state.input.shift) {
+          o.stepDustTimer += dt;
+          if (o.stepDustTimer > 0.14) {
+            o.stepDustTimer = 0;
+            state.particles.push({
+              wx: o.x, wy: o.y, vx: -mx * 12, vy: -6,
+              size: 2, color: '#e6d3b3', life: 0, maxLife: 0.35
+            });
+          }
+        }
+      } else {
+        o.walkCycle = 0;
+      }
+      if (o.happyTimer > 0) o.happyTimer = Math.max(0, o.happyTimer - dt);
+
+      // 2. Customer Spawning
+      state.spawnTimer -= dt;
+      if (state.spawnTimer <= 0) {
+        spawnCustomer();
+        state.spawnTimer = Math.max(2.6, 4.6 - state.served * 0.04) + Math.random() * 1.4;
+      }
+
+      const managerCount = state.staff.filter((s) => s.role === 'manager').length;
+      const patienceMult = Math.max(0.45, 1 - managerCount * 0.20);
+
+      // 3. Update Customers
+      for (let i = state.customers.length - 1; i >= 0; i--) {
+        const c = state.customers[i];
+        if (c.emoteTimer > 0) {
+          c.emoteTimer = Math.max(0, c.emoteTimer - dt);
+          if (c.emoteTimer === 0) c.emote = null;
+        }
+
+        if (c.state === 'entering') {
+          if (followWaypoints(c, 88, dt)) {
+            c.state = 'waiting';
+            c.walkCycle = 0;
+            c.facing = c.orderType === 'counter' ? 'up' : c.seat.facing;
+            if (c.orderType === 'table') AudioSFX.bell();
+          }
+        } else if (c.state === 'waiting') {
+          c.patience -= dt * patienceMult;
+          if (c.patience <= 0) {
+            if (c.spot) { c.spot.occupiedBy = null; c.spot = null; }
+            if (c.seat) { c.seat.occupiedBy = null; c.seat = null; }
+            c.state = 'leaving';
+            c.emote = '😠';
+            c.emoteTimer = 1.5;
+            c.waypoints = [{ x: AISLE_X, y: c.y }, { x: DOOR_POS.x, y: DOOR_POS.y }];
+            state.combo = 0;
+            state.hearts = Math.max(0, state.hearts - 1);
+            AudioSFX.sad();
+            const hp = document.getElementById('heartsPill');
+            hp.classList.remove('hearts-shake'); void hp.offsetWidth; hp.classList.add('hearts-shake');
+            updateHUD();
+            if (state.hearts === 0) triggerGameOver();
+          }
+        } else if (c.state === 'drinking') {
+          c.sipTimer -= dt;
+          c.sipCycle += dt;
+          c.sippingNow = Math.sin(c.sipCycle * 1.7) > 0.45;
+          if (c.sipTimer <= 0) {
+            const exitY = c.seat ? c.seat.entryY : 180;
+            if (c.spot) { c.spot.occupiedBy = null; c.spot = null; }
+            if (c.seat) { c.seat.occupiedBy = null; c.seat = null; }
+            c.carryingDrink = null;
+            c.sippingNow = false;
+            c.state = 'leaving';
+            c.waypoints = [{ x: AISLE_X, y: exitY }, { x: DOOR_POS.x, y: DOOR_POS.y }];
+          }
+        } else if (c.state === 'leaving') {
+          if (followWaypoints(c, 94, dt)) state.customers.splice(i, 1);
+        }
+      }
+
+      // 4. Update Staff AI
+      state.staff.forEach((st) => {
+        const spec = STAFF_CATALOG[st.role];
+        if (st.state === 'idle') {
+          const candidates = state.customers.filter((c) => c.state === 'waiting' && !c.assignedStaffId);
+          if (candidates.length > 0) {
+            candidates.sort((a, b) => a.patience - b.patience);
+            const target = candidates[0];
+            target.assignedStaffId = st.id;
+            st.targetCustomer = target;
+            st.state = 'toBar';
+            st.waypoints = [{ x: AISLE_X, y: 180 }, { x: BAR_BREWING_POS.x, y: 180 }];
+          } else {
+            st.walkCycle = 0;
+          }
+        } else if (st.state === 'toBar') {
+          if (!st.targetCustomer || st.targetCustomer.state !== 'waiting') {
+            st.targetCustomer = null; st.state = 'idle'; return;
+          }
+          if (followWaypoints(st, spec.speed, dt)) {
+            st.state = 'brewing'; st.facing = 'up'; st.walkCycle = 0;
+            st.brewTimer = spec.brewTime; st.brewTotal = spec.brewTime;
+          }
+        } else if (st.state === 'brewing') {
+          if (!st.targetCustomer || st.targetCustomer.state !== 'waiting') {
+            st.targetCustomer = null; st.state = 'idle'; return;
+          }
+          st.brewTimer -= dt;
+          if (st.brewTimer <= 0) {
+            st.carryingDrink = st.targetCustomer.order;
+            st.state = 'delivering';
+            const tc = st.targetCustomer;
+            st.waypoints = tc.orderType === 'counter'
+              ? [{ x: tc.x, y: tc.y + 18 }]
+              : [{ x: AISLE_X, y: 180 }, { x: AISLE_X, y: tc.seat.entryY }, { x: tc.seat.entryX, y: tc.seat.entryY }];
+          }
+        } else if (st.state === 'delivering') {
+          if (!st.targetCustomer || st.targetCustomer.state !== 'waiting') {
+            st.targetCustomer = null; st.carryingDrink = null; st.state = 'idle'; return;
+          }
+          if (followWaypoints(st, spec.speed, dt)) {
+            const drink = DRINKS[st.targetCustomer.order];
+            completeOrderForCustomer(st.targetCustomer, drink.price + 1);
+            AudioSFX.serve(state.combo);
+            st.targetCustomer = null; st.carryingDrink = null; st.state = 'idle';
+          }
+        }
+      });
+
+      // 5. Flying Cups with Sparkle Trails
+      for (let i = state.flyingCups.length - 1; i >= 0; i--) {
+        const fc = state.flyingCups[i];
+        fc.progress += dt / fc.duration;
+        if (Math.random() < 0.6) {
+          const t = Math.min(1, fc.progress);
+          const ease = 1 - Math.pow(1 - t, 3);
+          const wx = fc.startX + (fc.target.x - fc.startX) * ease;
+          const wy = fc.startY + (fc.target.y - fc.startY) * ease;
+          state.particles.push({
+            wx, wy: wy - Math.sin(t * Math.PI) * 20,
+            vx: (Math.random() - 0.5) * 10, vy: -8,
+            size: 2, color: '#ffecaa', life: 0, maxLife: 0.28
+          });
+        }
+        if (fc.progress >= 1) {
+          completeOrderForCustomer(fc.target, fc.earned);
+          state.flyingCups.splice(i, 1);
+        }
+      }
+
+      // 6. Particles, Music Notes, Floating Texts & Sunlit Dust Motes
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.life += dt; pt.wx += pt.vx * dt; pt.wy += pt.vy * dt;
+        if (pt.life >= pt.maxLife) state.particles.splice(i, 1);
+      }
+      for (let i = state.musicNotes.length - 1; i >= 0; i--) {
+        const n = state.musicNotes[i];
+        n.life += dt; n.y -= 12 * dt; n.x += Math.sin(state.time * 4 + n.phase) * 8 * dt;
+        if (n.life >= n.maxLife) state.musicNotes.splice(i, 1);
+      }
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatingTexts[i];
+        ft.life += dt; ft.wy -= 22 * dt;
+        if (ft.life >= ft.maxLife) state.floatingTexts.splice(i, 1);
+      }
+      state.dustMotes.forEach((m) => {
+        m.x += m.vx * dt; m.y += m.vy * dt;
+        if (m.x < 290 || m.y > 345) { m.x = 505 + Math.random() * 115; m.y = 70 + Math.random() * 115; }
+      });
+
+      updateDrinkDemandBadges();
+    }
+
+    // -------------------------------------------------------------------------
+    // 14. RENDERING (Painter's Algorithm + Mood Tint + Crisp Viewport Blit)
+    // -------------------------------------------------------------------------
+    function getCustomerBubbleRect(c) {
+      const pt = project(c.x, c.y);
+      const urgentShake = (c.state === 'waiting' && c.patience / c.maxPatience < 0.28)
+        ? Math.sin(state.time * 36 + c.id) * 1.4 : 0;
+      const isBar = c.orderType === 'counter';
+      const yLift = isBar ? (state.viewMode === '2d' ? 40 : 48) : 52;
+      const bx = Math.round(pt.x + urgentShake);
+      const by = Math.round(pt.y - yLift * pt.s + Math.sin(state.time * 4 + c.id) * 1.5);
+      return { bx, by, bw: 34, bh: 24 };
+    }
+
+    function drawCustomerBubble(c) {
+      const { bx, by, bw, bh } = getCustomerBubbleRect(c);
+
+      if (c.state === 'waiting') {
+        const isSelected = state.selectedCustomerId === c.id;
+        const isHovered = state.hoveredCustomerId === c.id;
+        const ratio = Math.max(0, c.patience / c.maxPatience);
+
+        // Tail pointer
+        ctx.fillStyle = isSelected ? '#ffecaa' : OUTLINE;
+        ctx.fillRect(bx - 3, by + bh / 2 - 1, 6, 4);
+        ctx.fillStyle = '#fffaf0';
+        ctx.fillRect(bx - 2, by + bh / 2 - 1, 4, 3);
+
+        // Crisp 1px framed bubble box
+        ctx.fillStyle = isSelected ? '#ffecaa' : (isHovered ? '#e5b75a' : OUTLINE);
+        ctx.fillRect(bx - bw / 2 - 2, by - bh / 2 - 2, bw + 4, bh + 4);
+        ctx.fillStyle = OUTLINE;
+        ctx.fillRect(bx - bw / 2 - 1, by - bh / 2 - 1, bw + 2, bh + 2);
+        ctx.fillStyle = ratio < 0.25 ? '#fff0ed' : '#fffaf0';
+        ctx.fillRect(bx - bw / 2, by - bh / 2, bw, bh);
+
+        // Pulsing Golden '!' Service Bell for Table Calls
+        if (c.orderType === 'table') {
+          const pulse = Math.sin(state.time * 8) > 0;
+          ctx.fillStyle = OUTLINE;
+          ctx.fillRect(bx + bw / 2 - 6, by - bh / 2 - 6, 11, 11);
+          ctx.fillStyle = pulse ? '#ffecaa' : '#e5b75a';
+          ctx.fillRect(bx + bw / 2 - 5, by - bh / 2 - 5, 9, 9);
+          ctx.fillStyle = OUTLINE;
+          ctx.font = 'bold 8px Courier New, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('!', bx + bw / 2 - 0.5, by - bh / 2 + 2);
+        }
+
+        drawDrinkPixel(ctx, c.order, bx, by - 3, 0.78, true);
+
+        // Patience bar with crisp 1px border
+        ctx.fillStyle = OUTLINE;
+        ctx.fillRect(bx - 13, by + 6, 26, 4);
+        ctx.fillStyle = '#d9cbb8';
+        ctx.fillRect(bx - 12, by + 7, 24, 2);
+        ctx.fillStyle = ratio > 0.5 ? '#5cb868' : (ratio > 0.25 ? '#e5b75a' : '#d94c4c');
+        ctx.fillRect(bx - 12, by + 7, Math.round(24 * ratio), 2);
+      }
+
+      if (c.emote) {
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(c.emote, bx, by - 6);
+      }
+    }
+
+    function renderScene() {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(getBackgroundCanvas(state.viewMode, state.mood), 0, 0);
+
+      // Render world in logical 640x360 space mapped onto native 1280x720 64-Bit HD pixels
+      ctx.setTransform(HD, 0, 0, HD, 0, 0);
+
+      drawAnimatedWallDetails();
+      drawBarCounterAndProps();
+
+      // Painter's Algorithm Depth-Sorted Draw List
+      const drawables = [];
+
+      TABLE_SEATS.forEach((s) => {
+        drawables.push({
+          y: s.y - 2,
+          draw: () => drawWoodenChair(s.x, s.y, s.facing, s.side === 'left')
+        });
+      });
+
+      TABLES.forEach((tb) => {
+        drawables.push({
+          y: tb.y + 4,
+          draw: () => drawCafeTable(tb.x, tb.y, tb.side)
+        });
+      });
+
+      drawables.push({
+        y: state.owner.y,
+        draw: () => {
+          const pt = project(state.owner.x, state.owner.y);
+          drawHighDetailCharacter(ctx, pt.x, pt.y, pt.s, CHARACTER_PRESETS.owner,
+            state.owner.facing, state.owner.walkCycle, { happyTimer: state.owner.happyTimer, seed: 1 });
+        }
+      });
+
+      state.staff.forEach((st) => {
+        drawables.push({
+          y: st.y,
+          draw: () => {
+            const pt = project(st.x, st.y);
+            const bp = st.state === 'brewing' ? Math.max(0.05, 1 - st.brewTimer / Math.max(0.1, st.brewTotal)) : 0;
+            drawHighDetailCharacter(ctx, pt.x, pt.y, pt.s, st.preset, st.facing, st.walkCycle, {
+              carryingDrink: st.carryingDrink, isStaff: true, brewProgress: bp, seed: st.id * 7
+            });
+          }
+        });
+      });
+
+      state.customers.forEach((c) => {
+        const sitting = (c.state === 'waiting' || c.state === 'receiving' || c.state === 'drinking');
+        const urgent = c.state === 'waiting' && (c.patience / c.maxPatience) < 0.30;
+        drawables.push({
+          y: c.y,
+          draw: () => {
+            const pt = project(c.x, c.y);
+            drawHighDetailCharacter(ctx, pt.x, pt.y, pt.s, c.preset, c.facing, c.walkCycle, {
+              isSitting: sitting,
+              carryingDrink: c.carryingDrink,
+              sippingNow: c.sippingNow,
+              urgent,
+              selected: state.selectedCustomerId === c.id,
+              hovered: state.hoveredCustomerId === c.id,
+              seed: c.id * 13
+            });
+          }
+        });
+      });
+
+      drawables.sort((a, b) => a.y - b.y);
+      drawables.forEach((d) => d.draw());
+
+      drawBalustradeRailings();
+
+      // Steam & Burst Particles
+      state.particles.forEach((pt) => {
+        const pr = project(pt.wx, pt.wy);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 0.85 * (1 - pt.life / pt.maxLife));
+        ctx.fillStyle = pt.color || '#fffaf0';
+        const sz = pt.size || 2.5;
+        ctx.beginPath();
+        ctx.arc(pr.x, pr.y - 14, sz * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Gramophone Music Notes
+      state.musicNotes.forEach((n) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - n.life / n.maxLife);
+        ctx.font = 'bold 10px Courier New, monospace';
+        ctx.fillStyle = OUTLINE;
+        ctx.fillText(n.glyph, Math.round(n.x) + 1, Math.round(n.y) + 1);
+        ctx.fillStyle = '#ffecaa';
+        ctx.fillText(n.glyph, Math.round(n.x), Math.round(n.y));
+        ctx.restore();
+      });
+
+      // Sunlit / Moonlit Dust Motes
+      const moteCol = state.mood === 'evening' ? 'rgba(180, 208, 255, 0.45)' : 'rgba(255, 244, 200, 0.6)';
+      ctx.fillStyle = moteCol;
+      state.dustMotes.forEach((m) => {
+        const twinkle = 0.5 + 0.5 * Math.sin(state.time * 3 + m.phase);
+        if (twinkle > 0.25) ctx.fillRect(Math.round(m.x), Math.round(m.y), 1.5, 1.5);
+      });
+
+      // Subtle Atmospheric Mood Tint Overlay (keeps order bubbles super crisp above it!)
+      const m = MOODS[state.mood];
+      if (m.ambientTint) {
+        ctx.fillStyle = m.ambientTint;
+        ctx.fillRect(0, 0, LW, LH);
+      }
+
+      // Customer Order Bubbles
+      state.customers.forEach(drawCustomerBubble);
+
+      // Flying Cups
+      state.flyingCups.forEach((fc) => {
+        const t = Math.min(1, fc.progress);
+        const ease = 1 - Math.pow(1 - t, 3);
+        const pStart = project(fc.startX, fc.startY);
+        const pEnd = project(fc.target.x, fc.target.y);
+        const fx = pStart.x + (pEnd.x - pStart.x) * ease;
+        const fy = pStart.y + (pEnd.y - 16 - pStart.y) * ease - Math.sin(t * Math.PI) * 36;
+        drawDrinkPixel(ctx, fc.drinkId, fx, fy, 1.05, false);
+      });
+
+      // Floating +$ Texts
+      state.floatingTexts.forEach((ft) => {
+        const pt = project(ft.wx, ft.wy);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - ft.life / ft.maxLife);
+        ctx.font = 'bold 12px Courier New, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = OUTLINE;
+        ctx.fillText(ft.text, Math.round(pt.x) + 1, Math.round(pt.y) + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, Math.round(pt.x), Math.round(pt.y));
+        ctx.restore();
+      });
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+
+    // -------------------------------------------------------------------------
+    // 15. VIEWPORT SIZING & CAMERA CLAMPING (64-Bit 1280x720 Canvas)
+    // -------------------------------------------------------------------------
+    function ensureCanvasSize() {
+      const vw = Math.max(300, window.innerWidth || document.documentElement.clientWidth || 640);
+      const vh = Math.max(300, window.innerHeight || document.documentElement.clientHeight || 360);
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+
+      const targetW = Math.round(vw * dpr);
+      const targetH = Math.round(vh * dpr);
+      if (cam.vw !== vw || cam.vh !== vh || cam.dpr !== dpr || screen.width !== targetW || screen.height !== targetH) {
+        cam.vw = vw; cam.vh = vh; cam.dpr = dpr;
+        screen.width = targetW;
+        screen.height = targetH;
+      }
+
+      const hudH = document.getElementById('hud-bar').offsetHeight || 54;
+      const barH = document.getElementById('coffee-bar').offsetHeight || 80;
+      const safeTop = hudH + 10;
+      const safeBot = barH + 12;
+      const availH = Math.max(140, vh - safeTop - safeBot);
+
+      const fitScale = Math.min(vw / W, availH / H);
+      if (state.layoutMode === 'mobile' && state.mobileZoom && vh > vw) {
+        cam.scale = Math.max(fitScale, (availH / H) * 1.05, 0.625);
+      } else {
+        cam.scale = Math.max(0.2, fitScale);
+      }
+
+      const drawW = W * cam.scale;
+      const drawH = H * cam.scale;
+      const maxPanX = Math.max(0, (drawW - vw) / 2);
+      const maxPanY = Math.max(0, (drawH - availH) / 2);
+
+      cam.panX = Math.max(-maxPanX, Math.min(maxPanX, cam.panX));
+      cam.panY = Math.max(-maxPanY, Math.min(maxPanY, cam.panY));
+
+      cam.offsetX = (vw - drawW) / 2 + cam.panX;
+      cam.offsetY = safeTop + (availH - drawH) / 2 + cam.panY;
+    }
+
+    function renderToScreen() {
+      try {
+        ensureCanvasSize();
+        renderScene();
+
+        screenCtx.setTransform(cam.dpr, 0, 0, cam.dpr, 0, 0);
+        screenCtx.imageSmoothingEnabled = false;
+        screenCtx.fillStyle = '#140b07';
+        screenCtx.fillRect(0, 0, cam.vw, cam.vh);
+        screenCtx.drawImage(
+          sceneCanvas,
+          Math.round(cam.offsetX),
+          Math.round(cam.offsetY),
+          Math.round(W * cam.scale),
+          Math.round(H * cam.scale)
+        );
+      } catch (err) {}
+    }
+
+    // -------------------------------------------------------------------------
+    // 16. UI, DEMAND BADGES, STAFF PORTRAITS & INPUT HANDLERS
+    // -------------------------------------------------------------------------
+    let toastTimer = null;
+    function showToast(msg, isInfo = false) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      el.classList.toggle('info', isInfo);
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 1450);
+    }
+
+    let comboBannerTimer = null;
+    function showComboBanner(combo) {
+      const el = document.getElementById('combo-banner');
+      const flair = combo >= 8 ? '⚡ MASTER BARISTA!' : (combo >= 5 ? '✨ ON FIRE!' : 'COMBO!');
+      el.textContent = `🔥 x${combo} ${flair}`;
+      el.classList.add('show');
+      clearTimeout(comboBannerTimer);
+      comboBannerTimer = setTimeout(() => el.classList.remove('show'), 1350);
+    }
+
+    function updateDrinkDemandBadges() {
+      const counts = { espresso: 0, iced_coffee: 0, latte: 0, matcha: 0, cappuccino: 0 };
+      const waiting = state.customers.filter((c) => c.state === 'waiting');
+      waiting.forEach((c) => { counts[c.order] = (counts[c.order] || 0) + 1; });
+
+      let urgentDrink = null;
+      const sel = waiting.find((c) => c.id === state.selectedCustomerId);
+      if (sel) {
+        urgentDrink = sel.order;
+      } else if (waiting.length > 0) {
+        let lowest = waiting[0];
+        for (let i = 1; i < waiting.length; i++) {
+          if (waiting[i].patience < lowest.patience) lowest = waiting[i];
+        }
+        urgentDrink = lowest.order;
+      }
+
+      DRINK_KEYS.forEach((id) => {
+        const badge = document.getElementById(`badge-${id}`);
+        const btn = document.getElementById(`btn-${id}`);
+        const n = counts[id];
+        if (badge) {
+          badge.textContent = n > 0 ? `×${n}` : '';
+          badge.classList.toggle('visible', n > 0);
+        }
+        if (btn) {
+          btn.classList.toggle('has-demand', n > 0);
+          btn.classList.toggle('urgent-target', id === urgentDrink);
+        }
+      });
+    }
+
+    function updateHUD() {
+      document.getElementById('hudMoney').textContent = `$${state.displayMoney}`;
+      document.getElementById('hudServed').textContent = state.served;
+      document.getElementById('hudCombo').textContent = `x${state.combo}`;
+      document.getElementById('comboPill').classList.toggle('combo-hot', state.combo >= 3);
+      document.getElementById('hudStaffCount').textContent = state.staff.length;
+      document.getElementById('hudHearts').textContent =
+        '❤️'.repeat(state.hearts) + '🤍'.repeat(state.maxHearts - state.hearts);
+    }
+
+    function buildMeterHTML(val) {
+      let html = '<span class="meter-bar">';
+      for (let i = 1; i <= 5; i++) html += `<span class="meter-pip ${i <= val ? 'on' : ''}"></span>`;
+      return html + '</span>';
+    }
+
+    function renderStaffModal() {
+      const list = document.getElementById('staffList');
+      list.innerHTML = '';
+      Object.values(STAFF_CATALOG).forEach((spec) => {
+        const count = state.staff.filter((s) => s.role === spec.role).length;
+        const row = document.createElement('div');
+        row.className = 'staff-row';
+        row.innerHTML = `
+          <div class="staff-left">
+            <canvas class="staff-portrait" width="76" height="88"></canvas>
+            <div class="staff-info">
+              <div class="staff-name">${spec.name} <span class="staff-count">(Hired: ${count})</span></div>
+              <div class="staff-desc">${spec.desc}</div>
+              <div class="staff-meters">
+                <span>Speed ${buildMeterHTML(spec.spdBars)}</span>
+                <span>Brew ${buildMeterHTML(spec.brewBars)}</span>
+              </div>
+            </div>
+          </div>
+          <button class="hire-btn" ${state.money < spec.cost ? 'disabled' : ''}>Hire $${spec.cost}</button>
+        `;
+        // Paint live 64-bit rounded chibi portrait (including Tippy on Chino's head!)
+        const pc = row.querySelector('.staff-portrait');
+        const pctx = pc.getContext('2d');
+        pctx.imageSmoothingEnabled = false;
+        drawHighDetailCharacter(pctx, 38, 79, 0.86, CHARACTER_PRESETS[spec.role], 'down', 0, {
+          isStaff: true, seed: spec.cost, pixelRatioScale: 1
+        });
+
+        row.querySelector('.hire-btn').addEventListener('click', () => hireStaff(spec.role));
+        list.appendChild(row);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 16B. CLOUD SAVE, GOOGLE SIGN-IN (FIREBASE) & LOCAL AUTO-SAVE MANAGER
+    // -------------------------------------------------------------------------
+    const CloudSave = {
+      STORAGE_KEY: 'rabbit_house_cafe_save_v1',
+      firebaseConfigured: false,
+      firebaseReady: false,
+      auth: null,
+      db: null,
+      fb: null,
+      user: null,
+      dirty: false,
+      syncTimer: null,
+      syncState: 'local', // 'local' | 'syncing' | 'synced' | 'error'
+      lastSyncedAt: 0,
+
+      isConfigValid(cfg) {
+        return !!(
+          cfg &&
+          typeof cfg.apiKey === 'string' &&
+          cfg.apiKey.trim().length > 10 &&
+          !cfg.apiKey.includes('YOUR_') &&
+          typeof cfg.projectId === 'string' &&
+          cfg.projectId.trim().length > 2 &&
+          !cfg.projectId.includes('YOUR_')
+        );
+      },
+
+      getPayload() {
+        return {
+          version: 1,
+          money: Math.max(0, Math.floor(state.money || 0)),
+          totalEarned: Math.max(0, Math.floor(state.totalEarned || 0)),
+          served: Math.max(0, Math.floor(state.served || 0)),
+          bestCombo: Math.max(0, Math.floor(state.bestCombo || 0)),
+          staffRoles: state.staff.map((s) => s.role).filter((r) => !!STAFF_CATALOG[r]),
+          mood: MOODS[state.mood] ? state.mood : 'morning',
+          viewMode: state.viewMode === '2d' ? '2d' : 'perspective',
+          soundEnabled: !!AudioSFX.enabled,
+          updatedAt: Date.now()
+        };
+      },
+
+      scoreOf(d) {
+        if (!d || typeof d !== 'object') return 0;
+        const staffN = Array.isArray(d.staffRoles) ? d.staffRoles.length : 0;
+        return (Number(d.served) || 0) * 1000 + (Number(d.totalEarned) || 0) + (Number(d.money) || 0) + staffN * 2000;
+      },
+
+      applyPayload(data, opts = {}) {
+        if (!data || typeof data !== 'object') return false;
+        state.money = Math.max(0, Math.floor(Number(data.money) || 0));
+        state.displayMoney = state.money;
+        state.totalEarned = Math.max(state.money, Math.floor(Number(data.totalEarned) || 0));
+        state.served = Math.max(0, Math.floor(Number(data.served) || 0));
+        state.bestCombo = Math.max(0, Math.floor(Number(data.bestCombo) || 0));
+
+        // Rebuild hired staff roster safely
+        state.staff = [];
+        if (Array.isArray(data.staffRoles)) {
+          data.staffRoles.slice(0, 24).forEach((role) => {
+            if (STAFF_CATALOG[role]) spawnStaffMember(role);
+          });
+        }
+
+        if (data.mood && MOODS[data.mood]) {
+          state.mood = data.mood;
+          const m = MOODS[state.mood];
+          document.getElementById('moodToggleBtn').innerHTML = `${m.icon} <span id="moodLabel">${m.label}</span>`;
+        }
+        if (data.viewMode === '2d' || data.viewMode === 'perspective') {
+          state.viewMode = data.viewMode;
+          document.getElementById('viewModeLabel').textContent = state.viewMode === 'perspective' ? 'Perspective' : '2D';
+        }
+        if (typeof data.soundEnabled === 'boolean') {
+          AudioSFX.enabled = data.soundEnabled;
+          document.getElementById('soundIcon').textContent = AudioSFX.enabled ? '🔊' : '🔇';
+        }
+
+        updateHUD();
+        updateDrinkDemandBadges();
+        if (state.staffModalOpen) renderStaffModal();
+        this.refreshUI();
+        if (opts.toast) showToast(opts.toast, true);
+        return true;
+      },
+
+      saveLocal() {
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.getPayload()));
+        } catch (e) {}
+      },
+
+      loadLocal() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return null;
+          this.applyPayload(parsed);
+          if (this.scoreOf(parsed) > 0) {
+            const staffCount = Array.isArray(parsed.staffRoles) ? parsed.staffRoles.length : 0;
+            showToast(`☕ Welcome back! Restored $${state.money} & ${staffCount} staff`, true);
+          }
+          return parsed;
+        } catch (e) {
+          return null;
+        }
+      },
+
+      markDirty(immediate = false) {
+        this.saveLocal();
+        if (state.accountModalOpen) this.refreshUI();
+        if (!this.user || !this.firebaseReady) return;
+        this.dirty = true;
+        if (immediate) {
+          clearTimeout(this.syncTimer);
+          this.syncTimer = null;
+          this.syncToCloud(false);
+        } else if (!this.syncTimer) {
+          this.syncTimer = setTimeout(() => {
+            this.syncTimer = null;
+            this.syncToCloud(false);
+          }, 3800);
+        }
+      },
+
+      async initFirebase() {
+        const cfg = window.RABBIT_HOUSE_FIREBASE_CONFIG;
+        if (!this.isConfigValid(cfg)) {
+          this.firebaseConfigured = false;
+          this.refreshUI();
+          return;
+        }
+        this.firebaseConfigured = true;
+        this.refreshUI();
+        try {
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
+          ]);
+          const app = appMod.initializeApp(cfg);
+          this.auth = authMod.getAuth(app);
+          this.db = fsMod.getFirestore(app);
+          this.fb = { authMod, fsMod };
+          this.firebaseReady = true;
+
+          // Complete redirect flow if browser blocked popup on mobile
+          authMod.getRedirectResult(this.auth).catch(() => {});
+
+          authMod.onAuthStateChanged(this.auth, async (u) => {
+            this.user = u || null;
+            if (!u) {
+              this.syncState = 'local';
+              this.refreshUI();
+              return;
+            }
+            this.syncState = 'syncing';
+            this.refreshUI();
+            try {
+              const ref = fsMod.doc(this.db, 'players', u.uid);
+              const snap = await fsMod.getDoc(ref);
+              const localPayload = this.getPayload();
+              if (snap.exists()) {
+                const cloudData = snap.data();
+                if (this.scoreOf(cloudData) > this.scoreOf(localPayload)) {
+                  this.applyPayload(cloudData, {
+                    toast: `☁️ Loaded cloud save for ${u.displayName || 'Barista'}!`
+                  });
+                  this.saveLocal();
+                  this.syncState = 'synced';
+                  this.lastSyncedAt = Date.now();
+                  this.dirty = false;
+                } else {
+                  await this.syncToCloud(false);
+                  showToast(`☁️ Signed in as ${u.displayName || 'Barista'} — synced!`, true);
+                }
+              } else {
+                await this.syncToCloud(false);
+                showToast(`☁️ Cloud account ready for ${u.displayName || 'Barista'}!`, true);
+              }
+            } catch (err) {
+              this.syncState = 'error';
+              showToast('Signed in — cloud read failed, using local save.', false);
+            }
+            this.refreshUI();
+          });
+        } catch (err) {
+          this.firebaseReady = false;
+          this.syncState = 'error';
+          this.refreshUI();
+        }
+      },
+
+      async signInWithGoogle() {
+        if (!this.firebaseConfigured) {
+          openAccountModal();
+          showToast('Add your Firebase keys in firebase-config.js to enable Google Login!', true);
+          return;
+        }
+        if (!this.firebaseReady) {
+          showToast('Connecting to Firebase Auth… try again in a second.', true);
+          return;
+        }
+        try {
+          const provider = new this.fb.authMod.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
+          await this.fb.authMod.signInWithPopup(this.auth, provider);
+        } catch (err) {
+          const code = err && err.code ? err.code : '';
+          if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
+            try {
+              const provider = new this.fb.authMod.GoogleAuthProvider();
+              await this.fb.authMod.signInWithRedirect(this.auth, provider);
+            } catch (e2) {
+              showToast('Google Sign-In blocked by browser.', false);
+            }
+          } else if (code !== 'auth/popup-closed-by-user') {
+            showToast(`Sign-In error: ${code || 'check authorized domains'}`, false);
+          }
+        }
+      },
+
+      async signOutGoogle() {
+        if (!this.auth || !this.fb) return;
+        try {
+          if (this.dirty) await this.syncToCloud(false);
+          await this.fb.authMod.signOut(this.auth);
+          showToast('Signed out — local auto-save stays active.', true);
+        } catch (e) {
+          showToast('Could not sign out cleanly.', false);
+        }
+      },
+
+      async syncToCloud(showFeedback = false) {
+        this.saveLocal();
+        if (!this.user || !this.firebaseReady || !this.fb) {
+          if (showFeedback) showToast('💾 Saved locally on this device.', true);
+          return;
+        }
+        this.syncState = 'syncing';
+        this.refreshUI();
+        try {
+          const payload = this.getPayload();
+          const ref = this.fb.fsMod.doc(this.db, 'players', this.user.uid);
+          await this.fb.fsMod.setDoc(ref, {
+            ...payload,
+            displayName: this.user.displayName || '',
+            email: this.user.email || '',
+            updatedAtServer: this.fb.fsMod.serverTimestamp()
+          }, { merge: true });
+          this.dirty = false;
+          this.lastSyncedAt = Date.now();
+          this.syncState = 'synced';
+          this.refreshUI();
+          if (showFeedback) showToast('☁️ Progress synced to Google Cloud!', true);
+        } catch (err) {
+          this.syncState = 'error';
+          this.refreshUI();
+          if (showFeedback) showToast('Cloud sync failed — kept safely in local save.', false);
+        }
+      },
+
+      exportCode() {
+        try {
+          const json = JSON.stringify(this.getPayload());
+          return 'RHC1:' + btoa(unescape(encodeURIComponent(json)));
+        } catch (e) {
+          return '';
+        }
+      },
+
+      importCode(raw) {
+        if (!raw || typeof raw !== 'string') return false;
+        const trimmed = raw.trim();
+        if (!trimmed.startsWith('RHC1:')) return false;
+        try {
+          const json = decodeURIComponent(escape(atob(trimmed.slice(5))));
+          const parsed = JSON.parse(json);
+          if (!parsed || typeof parsed !== 'object' || typeof parsed.money !== 'number') return false;
+          this.applyPayload(parsed, { toast: `📥 Loaded save: $${Math.floor(parsed.money)} & ${(parsed.staffRoles || []).length} staff!` });
+          this.markDirty(true);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      },
+
+      async clearSavedProgress() {
+        try { localStorage.removeItem(this.STORAGE_KEY); } catch (e) {}
+        if (this.user && this.firebaseReady) {
+          await this.syncToCloud(false);
+        }
+      },
+
+      refreshUI() {
+        const accBtn = document.getElementById('accountBtn');
+        const dot = document.getElementById('syncDot');
+        const hudAvatar = document.getElementById('hudAvatar');
+        const hudLabel = document.getElementById('hudAccountLabel');
+
+        const modalAvatar = document.getElementById('modalAvatarBox');
+        const modalName = document.getElementById('modalUserName');
+        const modalSub = document.getElementById('modalUserSub');
+        const modalStatus = document.getElementById('modalSyncStatus');
+        const signedOutBox = document.getElementById('signedOutActions');
+        const signedInBox = document.getElementById('signedInActions');
+        const hintBox = document.getElementById('firebaseSetupHint');
+
+        document.getElementById('accMoney').textContent = `$${state.money}`;
+        document.getElementById('accServed').textContent = state.served;
+        document.getElementById('accStaff').textContent = state.staff.length;
+
+        dot.classList.remove('synced', 'syncing');
+
+        if (this.user) {
+          accBtn.classList.add('signed-in');
+          const firstName = (this.user.displayName || this.user.email || 'Player').split(' ')[0].slice(0, 12);
+          hudLabel.textContent = firstName;
+          if (this.user.photoURL) {
+            hudAvatar.src = this.user.photoURL;
+            hudAvatar.style.display = 'block';
+            modalAvatar.innerHTML = `<img src="${this.user.photoURL}" alt="Profile" referrerpolicy="no-referrer" />`;
+          } else {
+            hudAvatar.style.display = 'none';
+            modalAvatar.textContent = firstName.charAt(0).toUpperCase();
+          }
+          modalName.textContent = this.user.displayName || 'Rabbit House Barista';
+          modalSub.textContent = this.user.email || 'Signed in with Google';
+          signedOutBox.style.display = 'none';
+          signedInBox.style.display = 'flex';
+          hintBox.style.display = 'none';
+
+          if (this.syncState === 'syncing') {
+            dot.classList.add('syncing');
+            modalStatus.textContent = '⏳ Syncing to Google Cloud…';
+          } else if (this.syncState === 'error') {
+            modalStatus.textContent = '⚠️ Cloud offline — saved locally';
+          } else {
+            dot.classList.add('synced');
+            const tStr = this.lastSyncedAt ? new Date(this.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'just now';
+            modalStatus.textContent = `☁️ Cloud Synced (${tStr})`;
+          }
+        } else {
+          accBtn.classList.remove('signed-in');
+          hudAvatar.style.display = 'none';
+          hudLabel.textContent = 'Sign In';
+          modalAvatar.textContent = '☕';
+          modalName.textContent = 'Guest Barista';
+          modalSub.textContent = 'Auto-saving locally on this browser';
+          modalStatus.textContent = '💾 Local Auto-Save Active';
+          signedOutBox.style.display = 'block';
+          signedInBox.style.display = 'none';
+          hintBox.style.display = this.firebaseConfigured ? 'none' : 'block';
+        }
+      }
+    };
+
+    function openAccountModal() {
+      closeStaffModal();
+      state.accountModalOpen = true;
+      CloudSave.refreshUI();
+      document.getElementById('accountModal').classList.add('open');
+    }
+
+    function closeAccountModal() {
+      state.accountModalOpen = false;
+      document.getElementById('accountModal').classList.remove('open');
+    }
+
+    function setLayoutMode(mode) {
+      state.layoutMode = mode;
+      document.body.classList.toggle('mode-mobile', mode === 'mobile');
+      document.getElementById('pcModeBtn').classList.toggle('active-mode', mode === 'pc');
+      document.getElementById('mobileModeBtn').classList.toggle('active-mode', mode === 'mobile');
+      cam.panX = 0; cam.panY = 0;
+      ensureCanvasSize();
+    }
+
+    function toggleViewMode() {
+      state.viewMode = state.viewMode === 'perspective' ? '2d' : 'perspective';
+      document.getElementById('viewModeLabel').textContent =
+        state.viewMode === 'perspective' ? 'Perspective' : '2D';
+      showToast(`Switched to ${state.viewMode === 'perspective' ? 'Perspective' : '2D Top-Down'} View`, true);
+      CloudSave.markDirty(false);
+    }
+
+    function cycleMood() {
+      const idx = (MOOD_ORDER.indexOf(state.mood) + 1) % MOOD_ORDER.length;
+      state.mood = MOOD_ORDER[idx];
+      const m = MOODS[state.mood];
+      document.getElementById('moodToggleBtn').innerHTML = `${m.icon} <span id="moodLabel">${m.label}</span>`;
+      showToast(`${m.icon} Café Lighting: ${m.label}`, true);
+      CloudSave.markDirty(false);
+    }
+
+    function closeStaffModal() {
+      state.staffModalOpen = false;
+      document.getElementById('staffModal').classList.remove('open');
+    }
+
+    function triggerGameOver() {
+      state.gameOver = true;
+      closeStaffModal();
+      closeAccountModal();
+      CloudSave.markDirty(true);
+      document.getElementById('goMoney').textContent = `$${state.money}`;
+      document.getElementById('goServed').textContent = state.served;
+      document.getElementById('goBestCombo').textContent = `x${state.bestCombo}`;
+      document.getElementById('gameOverModal').classList.add('open');
+    }
+
+    function continueGrinding() {
+      state.hearts = state.maxHearts;
+      state.combo = 0;
+      state.gameOver = false;
+      state.paused = false;
+      state.staffModalOpen = false;
+      state.accountModalOpen = false;
+      state.customers = [];
+      state.flyingCups = [];
+      state.floatingTexts = [];
+      state.particles = [];
+      state.selectedCustomerId = null;
+      state.spawnTimer = 0.8;
+      COUNTER_SPOTS.forEach((s) => s.occupiedBy = null);
+      TABLE_SEATS.forEach((s) => s.occupiedBy = null);
+      state.staff.forEach((s) => {
+        s.state = 'idle';
+        s.targetCustomer = null;
+        s.carryingDrink = null;
+        s.waypoints = [];
+      });
+      document.getElementById('gameOverModal').classList.remove('open');
+      document.getElementById('pause-overlay').classList.remove('show');
+      updateHUD();
+      updateDrinkDemandBadges();
+      CloudSave.markDirty(true);
+      showToast('☕ Fresh shift opened! Cash & staff kept!', true);
+    }
+
+    function restartGame(wipeSave = false) {
+      if (wipeSave) {
+        state.money = 0; state.displayMoney = 0; state.totalEarned = 0; state.served = 0;
+        state.bestCombo = 0; state.staff = [];
+      }
+      state.combo = 0;
+      state.hearts = state.maxHearts; state.gameOver = false; state.paused = false;
+      state.staffModalOpen = false; state.accountModalOpen = false;
+      state.customers = []; state.flyingCups = [];
+      state.floatingTexts = []; state.particles = [];
+      state.selectedCustomerId = null; state.spawnTimer = 0.8;
+      COUNTER_SPOTS.forEach((s) => s.occupiedBy = null);
+      TABLE_SEATS.forEach((s) => s.occupiedBy = null);
+      state.staff.forEach((s) => {
+        s.state = 'idle'; s.targetCustomer = null; s.carryingDrink = null; s.waypoints = [];
+      });
+      document.getElementById('staffModal').classList.remove('open');
+      document.getElementById('accountModal').classList.remove('open');
+      document.getElementById('gameOverModal').classList.remove('open');
+      document.getElementById('pause-overlay').classList.remove('show');
+      updateHUD();
+      updateDrinkDemandBadges();
+      if (wipeSave) {
+        CloudSave.clearSavedProgress();
+        CloudSave.refreshUI();
+        showToast('🗑️ Save wiped — fresh new shift started!', true);
+      } else {
+        CloudSave.markDirty(false);
+        showToast('🔄 Shift restarted — cash & staff preserved!', true);
+      }
+    }
+
+    document.querySelectorAll('.drink-btn').forEach((b) => b.addEventListener('click', () => serveDrink(b.dataset.drink)));
+    document.getElementById('moodToggleBtn').addEventListener('click', cycleMood);
+    document.getElementById('viewToggleBtn').addEventListener('click', toggleViewMode);
+    document.getElementById('pcModeBtn').addEventListener('click', () => setLayoutMode('pc'));
+    document.getElementById('mobileModeBtn').addEventListener('click', () => setLayoutMode('mobile'));
+    document.getElementById('zoomToggleBtn').addEventListener('click', () => {
+      state.mobileZoom = !state.mobileZoom;
+      cam.panX = 0; cam.panY = 0;
+      document.getElementById('zoomToggleBtn').textContent = state.mobileZoom ? '🎯 Fit' : '🔍 Zoom';
+      ensureCanvasSize();
+    });
+    document.getElementById('dpadToggleBtn').addEventListener('click', () => {
+      document.getElementById('touch-dpad').classList.toggle('open');
+    });
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      try {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      } catch (e) {}
+    });
+    document.getElementById('openStaffBtn').addEventListener('click', () => {
+      closeAccountModal();
+      state.staffModalOpen = true;
+      renderStaffModal();
+      document.getElementById('staffModal').classList.add('open');
+    });
+    document.getElementById('closeStaffBtn').addEventListener('click', closeStaffModal);
+    document.getElementById('staffModal').addEventListener('click', (e) => {
+      if (e.target.id === 'staffModal') closeStaffModal();
+    });
+
+    // Account & Cloud Save Modal Controls
+    document.getElementById('accountBtn').addEventListener('click', openAccountModal);
+    document.getElementById('closeAccountBtn').addEventListener('click', closeAccountModal);
+    document.getElementById('accountModal').addEventListener('click', (e) => {
+      if (e.target.id === 'accountModal') closeAccountModal();
+    });
+    document.getElementById('googleSignInBtn').addEventListener('click', () => CloudSave.signInWithGoogle());
+    document.getElementById('cloudSyncNowBtn').addEventListener('click', () => CloudSave.syncToCloud(true));
+    document.getElementById('googleSignOutBtn').addEventListener('click', () => CloudSave.signOutGoogle());
+    document.getElementById('copySaveCodeBtn').addEventListener('click', () => {
+      const code = CloudSave.exportCode();
+      const inp = document.getElementById('saveCodeInput');
+      inp.value = code;
+      inp.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(
+          () => showToast('📋 Save code copied to clipboard!', true),
+          () => showToast('📋 Save code generated in box!', true)
+        );
+      } else {
+        showToast('📋 Save code generated in box!', true);
+      }
+    });
+    document.getElementById('importSaveCodeBtn').addEventListener('click', () => {
+      const inp = document.getElementById('saveCodeInput');
+      if (!CloudSave.importCode(inp.value)) {
+        showToast('Invalid save code — must start with RHC1:', false);
+      } else {
+        inp.value = '';
+      }
+    });
+    document.getElementById('resetSaveBtn').addEventListener('click', () => {
+      if (window.confirm('Reset ALL saved cash, orders, and hired Rabbit House staff?')) {
+        restartGame(true);
+      }
+    });
+
+    document.getElementById('pauseBtn').addEventListener('click', () => {
+      state.paused = !state.paused;
+      document.getElementById('pause-overlay').classList.toggle('show', state.paused);
+    });
+    document.getElementById('resumeBtn').addEventListener('click', () => {
+      state.paused = false;
+      document.getElementById('pause-overlay').classList.remove('show');
+    });
+    document.getElementById('pauseRestartBtn').addEventListener('click', () => restartGame(false));
+    document.getElementById('continueGrindBtn').addEventListener('click', continueGrinding);
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      if (window.confirm('Start a brand-new save from $0 and 0 staff?')) {
+        restartGame(true);
+      }
+    });
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      AudioSFX.enabled = !AudioSFX.enabled;
+      document.getElementById('soundIcon').textContent = AudioSFX.enabled ? '🔊' : '🔇';
+      CloudSave.markDirty(false);
+    });
+
+    document.querySelectorAll('.dpad-btn').forEach((btn) => {
+      const dir = btn.dataset.dir;
+      const set = (v) => { state.input[dir] = v; btn.classList.toggle('held', v); };
+      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); set(true); });
+      btn.addEventListener('pointerup',   () => set(false));
+      btn.addEventListener('pointerleave',() => set(false));
+      btn.addEventListener('pointercancel',() => set(false));
+    });
+
+    function hitTestCustomer(sx, sy) {
+      let bubbleHit = null;
+      let bodyHit = null;
+      const sorted = [...state.customers].sort((a, b) => a.y - b.y);
+      sorted.forEach((c) => {
+        if (c.state !== 'waiting') return;
+        const { bx, by, bw, bh } = getCustomerBubbleRect(c);
+        if (sx >= bx - bw / 2 - 6 && sx <= bx + bw / 2 + 6 && sy >= by - bh / 2 - 6 && sy <= by + bh / 2 + 6) {
+          bubbleHit = c;
+        }
+        const pt = project(c.x, c.y);
+        if (Math.hypot(sx - pt.x, sy - (pt.y - 24 * pt.s)) < 24) {
+          bodyHit = c;
+        }
+      });
+      return { bubbleHit, bodyHit };
+    }
+
+    let dragActive = false, dragMoved = false, lastPX = 0, lastPY = 0;
+    screen.addEventListener('pointerdown', (e) => {
+      dragActive = true; dragMoved = false; lastPX = e.clientX; lastPY = e.clientY;
+    });
+
+    screen.addEventListener('pointermove', (e) => {
+      const sx = (e.clientX - cam.offsetX) / (cam.scale * HD);
+      const sy = (e.clientY - cam.offsetY) / (cam.scale * HD);
+
+      if (dragActive) {
+        const dx = e.clientX - lastPX, dy = e.clientY - lastPY;
+        if (Math.hypot(dx, dy) > 4) dragMoved = true;
+        cam.panX += dx; cam.panY += dy;
+        lastPX = e.clientX; lastPY = e.clientY;
+        ensureCanvasSize();
+        return;
+      }
+
+      const { bubbleHit, bodyHit } = hitTestCustomer(sx, sy);
+      const hit = bubbleHit || bodyHit;
+      state.hoveredCustomerId = hit ? hit.id : null;
+    });
+
+    screen.addEventListener('pointerup', (e) => {
+      if (!dragMoved) {
+        const sx = (e.clientX - cam.offsetX) / (cam.scale * HD);
+        const sy = (e.clientY - cam.offsetY) / (cam.scale * HD);
+
+        // Check if clicking the cute Angora Rabbit mascot!
+        const rb = state.rabbitScreenRect;
+        if (sx >= rb.x && sx <= rb.x + rb.w && sy >= rb.y && sy <= rb.y + rb.h) {
+          petRabbit();
+          dragActive = false;
+          return;
+        }
+
+        // Clicking an order bubble OR clicking an already-selected guest serves immediately!
+        const { bubbleHit, bodyHit } = hitTestCustomer(sx, sy);
+        if (bubbleHit) {
+          serveDrink(bubbleHit.order, bubbleHit);
+        } else if (bodyHit) {
+          if (state.selectedCustomerId === bodyHit.id) {
+            serveDrink(bodyHit.order, bodyHit);
+          } else {
+            state.selectedCustomerId = bodyHit.id;
+            updateDrinkDemandBadges();
+          }
+        } else {
+          state.selectedCustomerId = null;
+          updateDrinkDemandBadges();
+        }
+      }
+      dragActive = false;
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') {
+        if (e.key === 'Escape') e.target.blur();
+        return;
+      }
+      const k = e.key.toLowerCase();
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
+      if (k === 'escape') {
+        if (state.accountModalOpen) { closeAccountModal(); return; }
+        if (state.staffModalOpen) { closeStaffModal(); return; }
+        if (state.paused) {
+          state.paused = false;
+          document.getElementById('pause-overlay').classList.remove('show');
+          return;
+        }
+      }
+      if (state.accountModalOpen || state.staffModalOpen) return;
+      if (k === 'w' || k === 'arrowup')    state.input.up = true;
+      if (k === 's' || k === 'arrowdown')  state.input.down = true;
+      if (k === 'a' || k === 'arrowleft')  state.input.left = true;
+      if (k === 'd' || k === 'arrowright') state.input.right = true;
+      if (k === 'shift')                   state.input.shift = true;
+      if (k === 'v') toggleViewMode();
+      if (k === 'l') cycleMood();
+      if (k === 'p') {
+        state.paused = !state.paused;
+        document.getElementById('pause-overlay').classList.toggle('show', state.paused);
+      }
+      if (k === 'f') document.getElementById('fullscreenBtn').click();
+      if (k >= '1' && k <= '5') {
+        const id = DRINK_KEYS[parseInt(k, 10) - 1];
+        if (id) serveDrink(id);
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'w' || k === 'arrowup')    state.input.up = false;
+      if (k === 's' || k === 'arrowdown')  state.input.down = false;
+      if (k === 'a' || k === 'arrowleft')  state.input.left = false;
+      if (k === 'd' || k === 'arrowright') state.input.right = false;
+      if (k === 'shift')                   state.input.shift = false;
+    });
+
+    window.addEventListener('resize', ensureCanvasSize);
+    window.addEventListener('orientationchange', ensureCanvasSize);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        CloudSave.saveLocal();
+        if (CloudSave.dirty && CloudSave.user) CloudSave.syncToCloud(false);
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      CloudSave.saveLocal();
+    });
+
+    // -------------------------------------------------------------------------
+    // 17. MAIN LOOP & INITIALIZATION
+    // -------------------------------------------------------------------------
+    let lastTs = 0;
+    function gameLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      try {
+        update(dt);
+        renderToScreen();
+      } catch (e) {}
+      requestAnimationFrame(gameLoop);
+    }
+
+    function boot() {
+      paintDrinkCardIcons();
+      const isMobileDevice = window.innerWidth <= 768 || /Android|iPhone|iPad/i.test(navigator.userAgent);
+      setLayoutMode(isMobileDevice ? 'mobile' : 'pc');
+      CloudSave.loadLocal();
+      CloudSave.initFirebase();
+      updateHUD();
+      updateDrinkDemandBadges();
+      ensureCanvasSize();
+      requestAnimationFrame(gameLoop);
+    }
+
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      boot();
+    } else {
+      window.addEventListener('DOMContentLoaded', boot);
+    }
+  </script>
+</body>
+</html>
