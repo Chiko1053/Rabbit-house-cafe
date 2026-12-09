@@ -348,7 +348,7 @@
     /* ==================== PC HINT STRIP ==================== */
     .hint-strip {
       position: fixed;
-      bottom: 106px;
+      bottom: 10px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 18;
@@ -374,109 +374,6 @@
       color: var(--brass-hi);
     }
 
-    /* ==================== FLOATING BOTTOM COFFEE MENU BAR ==================== */
-    #coffee-bar {
-      position: fixed;
-      bottom: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(600px, calc(100vw - 16px));
-      z-index: 20;
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
-      padding: 6px;
-      background: linear-gradient(180deg, rgba(44, 26, 17, 0.94) 0%, rgba(24, 14, 9, 0.96) 100%);
-      border: 2px solid var(--walnut-ink);
-      box-shadow: inset 0 1px 0 var(--walnut-light), 0 6px 18px rgba(0, 0, 0, 0.62);
-      border-radius: 10px;
-    }
-
-    body.mode-mobile #coffee-bar {
-      left: 6px;
-      right: 6px;
-      bottom: 6px;
-      transform: none;
-      width: auto;
-      gap: 4px;
-      padding: 5px;
-    }
-
-    .drink-btn {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      padding: 8px 3px 6px;
-      background: linear-gradient(180deg, #633d27 0%, #3a2215 100%);
-      border: 2px solid var(--walnut-ink);
-      box-shadow: inset 0 1px 0 #916143, 0 3px 0 var(--walnut-ink);
-      border-radius: 7px;
-      color: var(--cream);
-      font-family: inherit;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: transform 0.1s ease, filter 0.12s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    .drink-btn:hover {
-      filter: brightness(1.13);
-      border-color: var(--brass);
-      transform: translateY(-1px);
-    }
-
-    .drink-btn:active {
-      transform: translateY(1px);
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
-    }
-
-    .drink-btn.has-demand {
-      border-color: var(--brass);
-      background: linear-gradient(180deg, #74482d 0%, #442818 100%);
-    }
-
-    .drink-btn.urgent-target {
-      border-color: var(--brass-hi);
-      box-shadow:
-        inset 0 1px 0 var(--brass-hi),
-        0 0 0 1px rgba(255, 236, 170, 0.45),
-        0 0 12px rgba(229, 183, 90, 0.45),
-        0 3px 0 var(--walnut-ink);
-      animation: urgentPulse 1.15s ease-in-out infinite;
-    }
-
-    .drink-btn.shake { animation: btnShake 0.28s ease; border-color: var(--crimson-hi); }
-    .drink-btn.pop { animation: btnPop 0.22s ease; border-color: var(--leaf-hi); }
-
-    .drink-btn.brew-locked {
-      opacity: 0.62;
-      cursor: wait;
-    }
-
-    .drink-btn.is-brewing {
-      opacity: 1;
-      border-color: var(--leaf-hi);
-      box-shadow:
-        inset 0 1px 0 var(--leaf-hi),
-        0 0 10px rgba(131, 194, 143, 0.45),
-        0 3px 0 var(--walnut-ink);
-      cursor: wait;
-      overflow: hidden;
-    }
-
-    .drink-btn.is-brewing::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      height: 4px;
-      width: var(--brew-pct, 0%);
-      background: linear-gradient(90deg, var(--brass) 0%, var(--leaf-hi) 100%);
-      pointer-events: none;
-    }
-
     @keyframes urgentPulse {
       0%, 100% { filter: brightness(1.0); }
       50% { filter: brightness(1.16); }
@@ -489,88 +386,10 @@
       80% { transform: translateX(-2px); }
     }
 
-    @keyframes btnPop {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.06); }
-      100% { transform: scale(1); }
-    }
-
-    .key-tag {
-      position: absolute;
-      top: 3px;
-      left: 4px;
-      font-size: 0.6rem;
-      font-weight: 900;
-      color: var(--cream-dim);
-      background: var(--walnut-deep);
-      border: 1px solid var(--walnut-light);
-      padding: 0 4px;
-      border-radius: 3px;
-    }
-
-    body.mode-mobile .key-tag { display: none; }
-
-    .price-tag {
-      position: absolute;
-      top: 3px;
-      right: 4px;
-      font-size: 0.68rem;
-      font-weight: 900;
-      color: var(--brass-hi);
-      text-shadow: 1px 1px 0 var(--walnut-ink);
-    }
-
-    .demand-badge {
-      position: absolute;
-      top: -8px;
-      left: 50%;
-      transform: translateX(-50%) scale(0);
-      background: linear-gradient(180deg, var(--brass-hi) 0%, var(--brass) 100%);
-      color: var(--walnut-ink);
-      border: 2px solid var(--walnut-ink);
-      border-radius: 999px;
-      padding: 0 6px;
-      font-size: 0.62rem;
-      font-weight: 900;
-      line-height: 1.35;
-      pointer-events: none;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .demand-badge.visible {
-      transform: translateX(-50%) scale(1);
-    }
-
-    .drink-icon-canvas {
-      width: 36px;
-      height: 36px;
-      margin-top: 6px;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-    }
-
-    .drink-label {
-      font-size: 0.68rem;
-      font-weight: 900;
-      text-align: center;
-      line-height: 1.1;
-      text-shadow: 1px 1px 0 var(--walnut-ink);
-    }
-
-    body.mode-mobile .drink-btn {
-      padding: 10px 2px 5px;
-      min-height: 70px;
-    }
-
-    body.mode-mobile .drink-label {
-      font-size: 0.62rem;
-    }
-
     /* ==================== MOBILE TOUCH D-PAD ==================== */
     #touch-dpad {
       position: fixed;
-      bottom: 88px;
+      bottom: 14px;
       left: 8px;
       z-index: 25;
       display: none;
@@ -1099,8 +918,7 @@
       .brand-badge { display: none; }
       .hud-pill { font-size: 0.66rem; padding: 2px 5px; }
       .cafe-btn { font-size: 0.65rem; padding: 3px 6px; }
-      .drink-icon-canvas { width: 30px; height: 30px; }
-      .hint-strip { font-size: 0.6rem; bottom: 98px; }
+      .hint-strip { font-size: 0.6rem; bottom: 8px; }
     }
   </style>
 </head>
@@ -1174,51 +992,8 @@
 
   <!-- ==================== PC CONTROLS HINT ==================== -->
   <div class="hint-strip">
-    Serve <kbd>1</kbd>–<kbd>5</kbd> or click order bubble • Pet the rabbit! • <kbd>L</kbd> Lighting • <kbd>V</kbd> View • <kbd>WASD</kbd>+<kbd>Shift</kbd>
+    Click customer order to brew &amp; serve • Pet the rabbit! • <kbd>L</kbd> Lighting • <kbd>V</kbd> View • <kbd>M</kbd> Music • <kbd>WASD</kbd>+<kbd>Shift</kbd>
   </div>
-
-  <!-- ==================== FLOATING BOTTOM COFFEE MENU ==================== -->
-  <section id="coffee-bar" aria-label="Coffee Menu">
-    <button class="drink-btn" data-drink="espresso" id="btn-espresso">
-      <span class="demand-badge" id="badge-espresso"></span>
-      <span class="key-tag">1</span>
-      <span class="price-tag">$5</span>
-      <canvas class="drink-icon-canvas" data-icon="espresso" width="20" height="20"></canvas>
-      <span class="drink-label">Espresso</span>
-    </button>
-
-    <button class="drink-btn" data-drink="iced_coffee" id="btn-iced_coffee">
-      <span class="demand-badge" id="badge-iced_coffee"></span>
-      <span class="key-tag">2</span>
-      <span class="price-tag">$6</span>
-      <canvas class="drink-icon-canvas" data-icon="iced_coffee" width="20" height="20"></canvas>
-      <span class="drink-label">Iced Coffee</span>
-    </button>
-
-    <button class="drink-btn" data-drink="latte" id="btn-latte">
-      <span class="demand-badge" id="badge-latte"></span>
-      <span class="key-tag">3</span>
-      <span class="price-tag">$7</span>
-      <canvas class="drink-icon-canvas" data-icon="latte" width="20" height="20"></canvas>
-      <span class="drink-label">Latte</span>
-    </button>
-
-    <button class="drink-btn" data-drink="matcha" id="btn-matcha">
-      <span class="demand-badge" id="badge-matcha"></span>
-      <span class="key-tag">4</span>
-      <span class="price-tag">$8</span>
-      <canvas class="drink-icon-canvas" data-icon="matcha" width="20" height="20"></canvas>
-      <span class="drink-label">Matcha Latte</span>
-    </button>
-
-    <button class="drink-btn" data-drink="cappuccino" id="btn-cappuccino">
-      <span class="demand-badge" id="badge-cappuccino"></span>
-      <span class="key-tag">5</span>
-      <span class="price-tag">$7</span>
-      <canvas class="drink-icon-canvas" data-icon="cappuccino" width="20" height="20"></canvas>
-      <span class="drink-label">Cappuccino</span>
-    </button>
-  </section>
 
   <!-- ==================== STAFF HIRING & UPGRADE MODAL ==================== -->
   <div class="modal-backdrop" id="staffModal" role="dialog" aria-modal="true" aria-labelledby="staffModalTitle">
@@ -2416,15 +2191,6 @@
       }
 
       targetCtx.restore();
-    }
-
-    function paintDrinkCardIcons() {
-      document.querySelectorAll('.drink-icon-canvas').forEach((c) => {
-        const ic = c.getContext('2d');
-        ic.imageSmoothingEnabled = false;
-        ic.clearRect(0, 0, 20, 20);
-        drawDrinkPixel(ic, c.dataset.icon, 10, 11, 1);
-      });
     }
 
     // -------------------------------------------------------------------------
@@ -4074,34 +3840,17 @@
     function serveDrink(drinkId, forcedTarget = null) {
       if (state.paused || state.gameOver) return;
       AudioSFX.init();
-      const btn = document.getElementById(`btn-${drinkId}`);
 
       if (state.owner.brewingJob) {
         showToast('☕ Brewing a cup… wait a moment!', true);
         return;
       }
 
-      let target = forcedTarget && forcedTarget.state === 'waiting' && forcedTarget.order === drinkId ? forcedTarget : null;
-      if (!target) {
-        const waiting = state.customers.filter((c) => c.state === 'waiting' && c.order === drinkId);
-        if (waiting.length === 0) {
-          state.combo = 0;
-          updateHUD();
-          AudioSFX.wrong();
-          showToast('Wrong order! Check customer bubbles');
-          if (btn) { btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); }
-          return;
-        }
-        target = waiting.find((c) => c.id === state.selectedCustomerId);
-        if (!target) {
-          waiting.sort((a, b) => a.patience - b.patience);
-          target = waiting[0];
-        }
-      }
+      const target = forcedTarget && forcedTarget.state === 'waiting' && forcedTarget.order === drinkId ? forcedTarget : null;
+      if (!target) return;
 
       target.state = 'receiving';
       target.assignedStaffId = null;
-      if (btn) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
 
       const drink = DRINKS[drinkId];
       const ratio = target.patience / target.maxPatience;
@@ -4130,7 +3879,6 @@
       }
 
       AudioSFX.steam();
-      updateDrinkDemandBadges();
     }
 
     function petRabbit() {
@@ -4565,10 +4313,6 @@
         m.x += m.vx * dt; m.y += m.vy * dt;
         if (m.x < 290 || m.y > 345) { m.x = 505 + Math.random() * 115; m.y = 70 + Math.random() * 115; }
       });
-
-      if (!isHidden && !opts.deferDOM) {
-        updateDrinkDemandBadges();
-      }
     }
 
     // -------------------------------------------------------------------------
@@ -4808,9 +4552,10 @@
       }
 
       const hudH = document.getElementById('hud-bar').offsetHeight || 54;
-      const barH = document.getElementById('coffee-bar').offsetHeight || 80;
+      const hintEl = document.querySelector('.hint-strip');
+      const hintH = (hintEl && hintEl.offsetHeight) ? hintEl.offsetHeight + 14 : 12;
       const safeTop = hudH + 10;
-      const safeBot = barH + 12;
+      const safeBot = hintH;
       const availH = Math.max(140, vh - safeTop - safeBot);
 
       const fitScale = Math.min(vw / W, availH / H);
@@ -4852,7 +4597,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 16. UI, DEMAND BADGES, STAFF PORTRAITS & INPUT HANDLERS
+    // 16. UI, STAFF PORTRAITS & INPUT HANDLERS
     // -------------------------------------------------------------------------
     let toastTimer = null;
     function showToast(msg, isInfo = false) {
@@ -4872,47 +4617,6 @@
       el.classList.add('show');
       clearTimeout(comboBannerTimer);
       comboBannerTimer = setTimeout(() => el.classList.remove('show'), 1350);
-    }
-
-    function updateDrinkDemandBadges() {
-      const counts = { espresso: 0, iced_coffee: 0, latte: 0, matcha: 0, cappuccino: 0 };
-      const waiting = state.customers.filter((c) => c.state === 'waiting');
-      waiting.forEach((c) => { counts[c.order] = (counts[c.order] || 0) + 1; });
-
-      let urgentDrink = null;
-      const sel = waiting.find((c) => c.id === state.selectedCustomerId);
-      if (sel) {
-        urgentDrink = sel.order;
-      } else if (waiting.length > 0) {
-        let lowest = waiting[0];
-        for (let i = 1; i < waiting.length; i++) {
-          if (waiting[i].patience < lowest.patience) lowest = waiting[i];
-        }
-        urgentDrink = lowest.order;
-      }
-
-      const ownerJob = state.owner.brewingJob;
-      const brewPct = ownerJob
-        ? Math.min(100, Math.max(0, Math.round((1 - state.owner.brewTimer / Math.max(0.1, state.owner.brewTotal)) * 100)))
-        : 0;
-
-      DRINK_KEYS.forEach((id) => {
-        const badge = document.getElementById(`badge-${id}`);
-        const btn = document.getElementById(`btn-${id}`);
-        const n = counts[id];
-        if (badge) {
-          badge.textContent = n > 0 ? `×${n}` : '';
-          badge.classList.toggle('visible', n > 0);
-        }
-        if (btn) {
-          const isThisBrewing = !!(ownerJob && ownerJob.drinkId === id);
-          btn.classList.toggle('has-demand', n > 0);
-          btn.classList.toggle('urgent-target', !ownerJob && id === urgentDrink);
-          btn.classList.toggle('is-brewing', isThisBrewing);
-          btn.classList.toggle('brew-locked', !!(ownerJob && !isThisBrewing));
-          btn.style.setProperty('--brew-pct', isThisBrewing ? `${brewPct}%` : '0%');
-        }
-      });
     }
 
     function updateHUD() {
@@ -5249,7 +4953,6 @@
         }
 
         updateHUD();
-        updateDrinkDemandBadges();
         if (state.staffModalOpen) renderStaffModal();
         if (state.questModalOpen) renderQuestModal();
         this.refreshUI();
@@ -5648,7 +5351,6 @@
       document.getElementById('gameOverModal').classList.remove('open');
       document.getElementById('pause-overlay').classList.remove('show');
       updateHUD();
-      updateDrinkDemandBadges();
       CloudSave.markDirty(true);
       showToast('☕ Fresh shift opened! Cash, diamonds & staff kept!', true);
     }
@@ -5680,7 +5382,6 @@
       document.getElementById('gameOverModal').classList.remove('open');
       document.getElementById('pause-overlay').classList.remove('show');
       updateHUD();
-      updateDrinkDemandBadges();
       if (wipeSave) {
         CloudSave.clearSavedProgress();
         CloudSave.refreshUI();
@@ -5691,7 +5392,6 @@
       }
     }
 
-    document.querySelectorAll('.drink-btn').forEach((b) => b.addEventListener('click', () => serveDrink(b.dataset.drink)));
     document.getElementById('moodToggleBtn').addEventListener('click', cycleMood);
     document.getElementById('viewToggleBtn').addEventListener('click', toggleViewMode);
     document.getElementById('pcModeBtn').addEventListener('click', () => setLayoutMode('pc'));
@@ -5852,20 +5552,13 @@
           return;
         }
 
-        // Clicking an order bubble OR clicking an already-selected guest serves immediately!
+        // Clicking a waiting customer's order bubble (or customer) brews & serves directly!
         const { bubbleHit, bodyHit } = hitTestCustomer(sx, sy);
-        if (bubbleHit) {
-          serveDrink(bubbleHit.order, bubbleHit);
-        } else if (bodyHit) {
-          if (state.selectedCustomerId === bodyHit.id) {
-            serveDrink(bodyHit.order, bodyHit);
-          } else {
-            state.selectedCustomerId = bodyHit.id;
-            updateDrinkDemandBadges();
-          }
+        const target = bubbleHit || bodyHit;
+        if (target) {
+          serveDrink(target.order, target);
         } else {
           state.selectedCustomerId = null;
-          updateDrinkDemandBadges();
         }
       }
       dragActive = false;
@@ -5905,10 +5598,6 @@
         CafeBGM.updateVolume(0.25);
       }
       if (k === 'f') document.getElementById('fullscreenBtn').click();
-      if (k >= '1' && k <= '5') {
-        const id = DRINK_KEYS[parseInt(k, 10) - 1];
-        if (id) serveDrink(id);
-      }
     });
     window.addEventListener('keyup', (e) => {
       const k = e.key.toLowerCase();
@@ -5954,7 +5643,6 @@
         state.displayMoney = state.money;
         state.displayDiamonds = state.diamonds;
         updateHUD();
-        updateDrinkDemandBadges();
         if (state.questModalOpen) renderQuestModal();
         if (state.staffModalOpen) renderStaffModal();
         CafeBGM.resumeFromBackground();
@@ -6011,7 +5699,6 @@
 
       if (!document.hidden) {
         updateHUD();
-        updateDrinkDemandBadges();
       }
     }
 
@@ -6059,13 +5746,11 @@
     }
 
     function boot() {
-      paintDrinkCardIcons();
       const isMobileDevice = window.innerWidth <= 768 || /Android|iPhone|iPad/i.test(navigator.userAgent);
       setLayoutMode(isMobileDevice ? 'mobile' : 'pc');
       CloudSave.loadLocal();
       CloudSave.initFirebase();
       updateHUD();
-      updateDrinkDemandBadges();
       ensureCanvasSize();
       lastSimNow = performance.now();
       startBackgroundTicker();
