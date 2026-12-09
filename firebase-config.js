@@ -15,9 +15,11 @@
 
 window.RABBIT_HOUSE_FIREBASE_CONFIG = {
   apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT",
-  storageBucket: "YOUR_PROJECT.firebasestorage.app",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyDIdHgmZBirnhjYRggk2LyclboTq5Q2hv4",
+  authDomain: "rabbitcaffe-ff63b.firebaseapp.com",
+  projectId: "rabbitcaffe-ff63b",
+  storageBucket: "rabbitcaffe-ff63b.firebasestorage.app",
+  messagingSenderId: "732306742894",
+  appId: "1:732306742894:web:4beccbc814ddbeb25e507f",
+  measurementId: "G-DG36LQZB75"
 };
