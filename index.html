@@ -145,6 +145,20 @@
       border-color: var(--brass-hi);
     }
 
+    .hud-pill.diamond-pill {
+      border-color: #3f6e82;
+    }
+
+    .hud-pill.diamond-pill .val {
+      color: #8ce9ff;
+      text-shadow: 0 0 6px rgba(124, 232, 255, 0.25);
+    }
+
+    .hud-pill.diamond-pill.bump {
+      border-color: #8ce9ff;
+      box-shadow: 0 0 10px rgba(124, 232, 255, 0.45), inset 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+
     .hud-pill.combo-hot {
       border-color: var(--brass);
       background: linear-gradient(180deg, #5c2d14 0%, #381809 100%);
@@ -182,6 +196,35 @@
     .cafe-btn.primary {
       background: linear-gradient(180deg, var(--leaf) 0%, var(--leaf-dark) 100%);
       box-shadow: inset 0 1px 0 var(--leaf-hi), 0 2px 0 var(--walnut-ink);
+    }
+
+    .cafe-btn.quest-btn {
+      position: relative;
+      background: linear-gradient(180deg, #2d738a 0%, #1d4c5c 100%);
+      box-shadow: inset 0 1px 0 #7ce0ff, 0 2px 0 var(--walnut-ink);
+    }
+
+    .quest-badge {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      margin-left: 2px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #8ce9ff 0%, #2eb4db 100%);
+      color: #0b2029;
+      border: 1px solid var(--walnut-ink);
+      font-size: 0.62rem;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: 0 0 6px rgba(140, 233, 255, 0.6);
+    }
+
+    .quest-badge.visible {
+      display: inline-flex;
+      animation: urgentPulse 1.1s infinite;
     }
 
     .cafe-btn.view-btn {
@@ -743,6 +786,16 @@
       margin: 12px 0;
     }
 
+    .gameover-stats.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    @media (max-width: 460px) {
+      .gameover-stats.cols-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     .go-stat {
       background: var(--walnut-deep);
       border: 2px solid #5e3d29;
@@ -753,6 +806,142 @@
 
     .go-stat .lbl { font-size: 0.66rem; color: var(--cream-dim); }
     .go-stat .num { font-size: 1.15rem; font-weight: 900; color: var(--brass-hi); margin-top: 2px; }
+    .go-stat .num.diamond-num { color: #8ce9ff; }
+
+    /* ==================== DAILY QUESTS MODAL UI ==================== */
+    .quest-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .quest-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--walnut-deep);
+      border: 2px solid #5e3d29;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
+      border-radius: 7px;
+    }
+
+    .quest-row.ready {
+      border-color: #5bcbe8;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45), 0 0 10px rgba(124, 232, 255, 0.22);
+    }
+
+    .quest-row.claimed {
+      opacity: 0.72;
+    }
+
+    .quest-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .quest-title-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--cream);
+    }
+
+    .quest-reward-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.66rem;
+      font-weight: 900;
+      background: linear-gradient(180deg, #25586b 0%, #173a47 100%);
+      color: #8ce9ff;
+      border: 1px solid #4ca3bf;
+    }
+
+    .quest-desc {
+      font-size: 0.69rem;
+      color: var(--cream-dim);
+      line-height: 1.25;
+    }
+
+    .quest-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .quest-progress-bar {
+      flex: 1;
+      height: 8px;
+      background: #140b07;
+      border: 1px solid #63402b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .quest-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2b8cb0 0%, #7ce8ff 100%);
+      transition: width 0.2s ease;
+    }
+
+    .quest-progress-fill.done {
+      background: linear-gradient(90deg, #4e8759 0%, #83e096 100%);
+    }
+
+    .quest-progress-text {
+      font-size: 0.65rem;
+      font-weight: 900;
+      color: var(--cream);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .quest-claim-btn {
+      flex-shrink: 0;
+      min-width: 104px;
+      padding: 7px 10px;
+      border: 2px solid var(--walnut-ink);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: filter 0.12s ease, transform 0.08s ease;
+    }
+
+    .quest-claim-btn.ready {
+      background: linear-gradient(180deg, #52c6e8 0%, #247b99 100%);
+      box-shadow: inset 0 1px 0 #b8f3ff, 0 2px 0 var(--walnut-ink);
+      color: #0b1f29;
+    }
+
+    .quest-claim-btn.ready:hover { filter: brightness(1.1); }
+    .quest-claim-btn.ready:active { transform: translateY(1px); }
+
+    .quest-claim-btn.claimed {
+      background: linear-gradient(180deg, #3c5442 0%, #253629 100%);
+      border-color: #4e8759;
+      color: var(--leaf-hi);
+      cursor: default;
+    }
+
+    .quest-claim-btn:disabled:not(.claimed) {
+      background: #42332b;
+      color: #968375;
+      cursor: not-allowed;
+    }
 
     /* ==================== CLOUD ACCOUNT & GOOGLE LOGIN UI ==================== */
     .cafe-btn.account-btn {
@@ -899,6 +1088,7 @@
         <span class="brand-badge">64-BIT HD</span>
       </span>
       <div class="hud-pill" id="moneyPill" title="Earnings">💰<span class="val" id="hudMoney">$0</span></div>
+      <div class="hud-pill diamond-pill" id="diamondPill" title="Diamonds">💎<span class="val" id="hudDiamonds">0</span></div>
       <div class="hud-pill" title="Orders Served">☕<span class="val" id="hudServed">0</span></div>
       <div class="hud-pill" id="comboPill" title="Combo Streak">🔥<span class="val" id="hudCombo">x0</span></div>
       <div class="hud-pill" id="heartsPill" title="Shop Hearts"><span id="hudHearts">❤️❤️❤️❤️❤️</span></div>
@@ -912,6 +1102,7 @@
       <button class="cafe-btn mobile-only" id="zoomToggleBtn" title="Toggle Big Zoom / Full Fit">🎯 Fit</button>
       <button class="cafe-btn mobile-only" id="dpadToggleBtn" title="Toggle Touch D-Pad">🕹️</button>
       <button class="cafe-btn" id="fullscreenBtn" title="Toggle Browser Fullscreen (F)">⛶</button>
+      <button class="cafe-btn quest-btn" id="openQuestsBtn" title="Daily Quests">📋 Quests<span class="quest-badge" id="hudQuestBadge"></span></button>
       <button class="cafe-btn primary" id="openStaffBtn">👥 Staff (<span id="hudStaffCount">0</span>/3)</button>
       <button class="cafe-btn account-btn" id="accountBtn" title="Google Account & Cloud Save">
         <span class="sync-dot" id="syncDot"></span>
@@ -1011,6 +1202,18 @@
     </div>
   </div>
 
+  <!-- ==================== DAILY QUESTS MODAL ==================== -->
+  <div class="modal-backdrop" id="questModal" role="dialog" aria-modal="true" aria-labelledby="questModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="questModalTitle">📋 Daily Quests</h2>
+        <button class="cafe-btn" id="closeQuestBtn">✕ Close</button>
+      </div>
+      <div class="staff-subtitle">Complete daily quests to earn 💎 Diamonds • Resets at midnight (<span id="questResetCountdown">--:--:--</span>)</div>
+      <div class="quest-list" id="questList"></div>
+    </div>
+  </div>
+
   <!-- ==================== CLOUD ACCOUNT & GOOGLE SIGN-IN MODAL ==================== -->
   <div class="modal-backdrop" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
     <div class="modal-card">
@@ -1028,10 +1231,14 @@
         </div>
       </div>
 
-      <div class="gameover-stats" style="margin: 8px 0 10px;">
+      <div class="gameover-stats cols-4" style="margin: 8px 0 10px;">
         <div class="go-stat">
           <div class="lbl">Wallet Cash</div>
           <div class="num" id="accMoney">$0</div>
+        </div>
+        <div class="go-stat">
+          <div class="lbl">Diamonds</div>
+          <div class="num diamond-num" id="accDiamonds">0</div>
         </div>
         <div class="go-stat">
           <div class="lbl">Orders Served</div>
@@ -1351,6 +1558,59 @@
       return { level: lv, speed, brewTime, tipBonus, patienceSlow, nextCost };
     }
 
+    const DAILY_QUESTS = [
+      {
+        id: 'sell_10',
+        title: 'Sell 10 Cups of Coffee',
+        desc: 'Serve 10 cups of coffee (any type) today.',
+        type: 'sell',
+        target: 10,
+        reward: 10
+      },
+      {
+        id: 'play_15m',
+        title: 'Play for 15 Minutes',
+        desc: 'Keep the café open for 15 minutes today.',
+        type: 'time',
+        target: 15 * 60,
+        reward: 10
+      },
+      {
+        id: 'play_30m',
+        title: 'Play for 30 Minutes',
+        desc: 'Keep the café open for 30 minutes today.',
+        type: 'time',
+        target: 30 * 60,
+        reward: 20
+      }
+    ];
+
+    function getLocalDateKey(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function createFreshDailyQuests(dateKey = getLocalDateKey()) {
+      const claimed = {};
+      DAILY_QUESTS.forEach((q) => { claimed[q.id] = false; });
+      return {
+        date: dateKey,
+        coffeesSold: 0,
+        playSeconds: 0,
+        claimed
+      };
+    }
+
+    function rollCustomerDiamondTip() {
+      const r = Math.random();
+      if (r < 0.01) return 5; // 1% chance -> 5 diamonds
+      if (r < 0.06) return 2; // 5% chance -> 2 diamonds
+      if (r < 0.16) return 1; // 10% chance -> 1 diamond
+      return 0;
+    }
+
     // -------------------------------------------------------------------------
     // 4. WORLD COORDINATES, PROJECTION & WAYPOINTS
     // -------------------------------------------------------------------------
@@ -1435,7 +1695,7 @@
       },
 
       tone(freq, type, dur, vol = 0.08, delay = 0) {
-        if (!this.enabled) return;
+        if (!this.enabled || document.hidden) return;
         this.init();
         if (!this.ctx) return;
         try {
@@ -1455,7 +1715,7 @@
       },
 
       steam() {
-        if (!this.enabled) return;
+        if (!this.enabled || document.hidden) return;
         this.init();
         if (!this.ctx) return;
         try {
@@ -1493,6 +1753,7 @@
       wrong()  { this.tone(200, 'sawtooth', 0.12, 0.05, 0); this.tone(160, 'sawtooth', 0.16, 0.05, 0.08); },
       hire()   { this.tone(440, 'triangle', 0.12, 0.08, 0); this.tone(554, 'triangle', 0.12, 0.08, 0.07); this.tone(659, 'triangle', 0.20, 0.09, 0.14); },
       upgrade(){ this.tone(523, 'triangle', 0.10, 0.08, 0); this.tone(659, 'triangle', 0.10, 0.08, 0.06); this.tone(784, 'triangle', 0.12, 0.085, 0.12); this.tone(1046, 'sine', 0.24, 0.095, 0.18); },
+      diamond(){ this.tone(1046, 'sine', 0.10, 0.07, 0); this.tone(1318, 'sine', 0.12, 0.07, 0.05); this.tone(1568, 'sine', 0.16, 0.075, 0.10); this.tone(2093, 'sine', 0.22, 0.065, 0.15); },
       sad()    { this.tone(330, 'sine', 0.16, 0.06, 0); this.tone(247, 'sine', 0.24, 0.06, 0.12); }
     };
 
@@ -1504,6 +1765,7 @@
       paused: false,
       staffModalOpen: false,
       accountModalOpen: false,
+      questModalOpen: false,
       gameOver: false,
       viewMode: 'perspective',
       mood: 'morning',
@@ -1511,12 +1773,16 @@
       mobileZoom: true,
       money: 0,
       displayMoney: 0,
+      diamonds: 0,
+      displayDiamonds: 0,
       totalEarned: 0,
       served: 0,
       combo: 0,
       bestCombo: 0,
       hearts: 5,
       maxHearts: 5,
+      dailyQuests: createFreshDailyQuests(),
+      dailyQuestSaveAccum: 0,
       nextId: 1,
       spawnTimer: 0.9,
       selectedCustomerId: null,
@@ -3213,12 +3479,64 @@
       }
     }
 
+    function ensureDailyQuestDate() {
+      const today = getLocalDateKey();
+      if (!state.dailyQuests || state.dailyQuests.date !== today) {
+        state.dailyQuests = createFreshDailyQuests(today);
+        state.dailyQuestSaveAccum = 0;
+        return true;
+      }
+      return false;
+    }
+
+    function getDailyQuestProgress(q) {
+      if (!state.dailyQuests) return 0;
+      if (q.type === 'sell') return Math.max(0, Math.floor(state.dailyQuests.coffeesSold || 0));
+      if (q.type === 'time') return Math.max(0, Math.floor(state.dailyQuests.playSeconds || 0));
+      return 0;
+    }
+
+    function getUnclaimedQuestCount() {
+      ensureDailyQuestDate();
+      let count = 0;
+      DAILY_QUESTS.forEach((q) => {
+        if (!state.dailyQuests.claimed[q.id] && getDailyQuestProgress(q) >= q.target) {
+          count++;
+        }
+      });
+      return count;
+    }
+
+    function bumpDiamondPill() {
+      if (document.hidden) return;
+      const pill = document.getElementById('diamondPill');
+      if (!pill) return;
+      pill.classList.remove('bump');
+      void pill.offsetWidth;
+      pill.classList.add('bump');
+      setTimeout(() => pill.classList.remove('bump'), 180);
+    }
+
     function completeOrderForCustomer(c, earned) {
       state.money += earned;
       state.totalEarned += earned;
       state.served += 1;
       state.combo += 1;
       if (state.combo > state.bestCombo) state.bestCombo = state.combo;
+
+      const diamondTip = rollCustomerDiamondTip();
+      if (diamondTip > 0) {
+        state.diamonds += diamondTip;
+      }
+
+      ensureDailyQuestDate();
+      const prevSold = state.dailyQuests.coffeesSold;
+      state.dailyQuests.coffeesSold += 1;
+      const sellQuest = DAILY_QUESTS[0];
+      const sellJustReady = sellQuest
+        && prevSold < sellQuest.target
+        && state.dailyQuests.coffeesSold >= sellQuest.target
+        && !state.dailyQuests.claimed[sellQuest.id];
 
       c.carryingDrink = c.order;
       c.state = 'drinking';
@@ -3228,19 +3546,35 @@
       c.assignedStaffId = null;
       if (state.selectedCustomerId === c.id) state.selectedCustomerId = null;
 
-      AudioSFX.clink();
-      spawnBurstParticles(c.x, c.y - 18, 9, ['#ffe699', '#fffaf0', '#83c28f', '#f2808b']);
-      spawnFloatingText(c.x, c.y - 40, `+$${earned}`, '#8ef5a3');
+      if (!document.hidden) {
+        AudioSFX.clink();
+        spawnBurstParticles(c.x, c.y - 18, 9, ['#ffe699', '#fffaf0', '#83c28f', '#f2808b']);
+        spawnFloatingText(c.x, c.y - 40, `+$${earned}`, '#8ef5a3');
 
-      if (state.combo >= 3) {
-        showComboBanner(state.combo);
+        if (diamondTip > 0) {
+          AudioSFX.diamond();
+          spawnBurstParticles(c.x, c.y - 24, 10, ['#7ce8ff', '#d4f8ff', '#ffffff', '#4cc3f7']);
+          spawnFloatingText(c.x, c.y - 54, `+${diamondTip}💎`, '#7ce8ff');
+          bumpDiamondPill();
+        }
+
+        if (state.combo >= 3) {
+          showComboBanner(state.combo);
+        }
+
+        if (sellJustReady) {
+          showToast(`📋 Daily Quest Complete: ${sellQuest.title} (+${sellQuest.reward}💎)!`, true);
+        }
+
+        const moneyPill = document.getElementById('moneyPill');
+        moneyPill.classList.remove('bump');
+        void moneyPill.offsetWidth;
+        moneyPill.classList.add('bump');
+        setTimeout(() => moneyPill.classList.remove('bump'), 180);
+      } else {
+        state.displayMoney = state.money;
+        state.displayDiamonds = state.diamonds;
       }
-
-      const moneyPill = document.getElementById('moneyPill');
-      moneyPill.classList.remove('bump');
-      void moneyPill.offsetWidth;
-      moneyPill.classList.add('bump');
-      setTimeout(() => moneyPill.classList.remove('bump'), 180);
 
       updateHUD();
       CloudSave.markDirty(false);
@@ -3421,45 +3755,91 @@
       return false;
     }
 
-    function update(dt) {
-      if (state.paused || state.staffModalOpen || state.accountModalOpen || state.gameOver) return;
+    function update(dt, opts = {}) {
+      if (state.paused || state.staffModalOpen || state.accountModalOpen || state.questModalOpen || state.gameOver) return;
+      const isHidden = !!document.hidden;
       state.time += dt;
       if (state.espressoShake > 0) state.espressoShake = Math.max(0, state.espressoShake - dt);
       if (state.doorChimeTimer > 0) state.doorChimeTimer = Math.max(0, state.doorChimeTimer - dt);
       if (state.rabbitHopTimer > 0) state.rabbitHopTimer = Math.max(0, state.rabbitHopTimer - dt);
       if (state.rabbitPetCooldown > 0) state.rabbitPetCooldown = Math.max(0, state.rabbitPetCooldown - dt);
 
+      // Daily quest playtime & midnight reset tracking (continues while running in background tab)
+      const didDateReset = ensureDailyQuestDate();
+      const prevPlaySec = state.dailyQuests.playSeconds;
+      state.dailyQuests.playSeconds += dt;
+      state.dailyQuestSaveAccum += dt;
+      if (didDateReset) {
+        updateHUD();
+        CloudSave.markDirty(false);
+      } else {
+        for (let qi = 0; qi < DAILY_QUESTS.length; qi++) {
+          const q = DAILY_QUESTS[qi];
+          if (q.type === 'time' && prevPlaySec < q.target && state.dailyQuests.playSeconds >= q.target && !state.dailyQuests.claimed[q.id]) {
+            updateHUD();
+            CloudSave.markDirty(false);
+            if (!isHidden) {
+              showToast(`📋 Daily Quest Complete: ${q.title} (+${q.reward}💎)!`, true);
+            }
+          }
+        }
+        if (state.dailyQuestSaveAccum >= 15) {
+          state.dailyQuestSaveAccum = 0;
+          CloudSave.saveLocal();
+        }
+      }
+
       // Smooth HUD money count-up
       if (state.displayMoney !== state.money) {
-        const diff = state.money - state.displayMoney;
-        state.displayMoney += Math.sign(diff) * Math.max(1, Math.ceil(Math.abs(diff) * dt * 10));
-        if (Math.sign(state.money - state.displayMoney) !== Math.sign(diff)) state.displayMoney = state.money;
+        if (isHidden) {
+          state.displayMoney = state.money;
+        } else {
+          const diff = state.money - state.displayMoney;
+          state.displayMoney += Math.sign(diff) * Math.max(1, Math.ceil(Math.abs(diff) * dt * 10));
+          if (Math.sign(state.money - state.displayMoney) !== Math.sign(diff)) state.displayMoney = state.money;
+        }
         document.getElementById('hudMoney').textContent = `$${state.displayMoney}`;
+      }
+
+      // Smooth HUD diamond count-up
+      if (state.displayDiamonds !== state.diamonds) {
+        if (isHidden) {
+          state.displayDiamonds = state.diamonds;
+        } else {
+          const diff = state.diamonds - state.displayDiamonds;
+          state.displayDiamonds += Math.sign(diff) * Math.max(1, Math.ceil(Math.abs(diff) * dt * 10));
+          if (Math.sign(state.diamonds - state.displayDiamonds) !== Math.sign(diff)) state.displayDiamonds = state.diamonds;
+        }
+        document.getElementById('hudDiamonds').textContent = state.displayDiamonds;
       }
 
       // Ambient espresso steam
       state.steamTimer += dt;
       if (state.steamTimer > 0.5) {
         state.steamTimer = 0;
-        state.particles.push({
-          wx: 102 + (Math.random() - 0.5) * 10, wy: 142,
-          vx: (Math.random() - 0.5) * 5, vy: -13,
-          size: 3, color: '#fffaf0', life: 0, maxLife: 0.9
-        });
+        if (!isHidden) {
+          state.particles.push({
+            wx: 102 + (Math.random() - 0.5) * 10, wy: 142,
+            vx: (Math.random() - 0.5) * 5, vy: -13,
+            size: 3, color: '#fffaf0', life: 0, maxLife: 0.9
+          });
+        }
       }
 
       // Floating gramophone music notes
       state.musicNoteTimer += dt;
       if (state.musicNoteTimer > 1.85) {
         state.musicNoteTimer = 0;
-        state.musicNotes.push({
-          x: state.viewMode === 'perspective' ? 48 : 53,
-          y: state.viewMode === 'perspective' ? 114 : 78,
-          glyph: Math.random() > 0.5 ? '♪' : '♫',
-          life: 0,
-          maxLife: 2.2,
-          phase: Math.random() * Math.PI * 2
-        });
+        if (!isHidden) {
+          state.musicNotes.push({
+            x: state.viewMode === 'perspective' ? 48 : 53,
+            y: state.viewMode === 'perspective' ? 114 : 78,
+            glyph: Math.random() > 0.5 ? '♪' : '♫',
+            life: 0,
+            maxLife: 2.2,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
       }
 
       // 1. Owner Free-Roam Movement + Sprint Dust
@@ -3480,10 +3860,12 @@
           o.stepDustTimer += dt;
           if (o.stepDustTimer > 0.14) {
             o.stepDustTimer = 0;
-            state.particles.push({
-              wx: o.x, wy: o.y, vx: -mx * 12, vy: -6,
-              size: 2, color: '#e6d3b3', life: 0, maxLife: 0.35
-            });
+            if (!isHidden) {
+              state.particles.push({
+                wx: o.x, wy: o.y, vx: -mx * 12, vy: -6,
+                size: 2, color: '#e6d3b3', life: 0, maxLife: 0.35
+              });
+            }
           }
         }
       } else {
@@ -3529,8 +3911,10 @@
             state.combo = 0;
             state.hearts = Math.max(0, state.hearts - 1);
             AudioSFX.sad();
-            const hp = document.getElementById('heartsPill');
-            hp.classList.remove('hearts-shake'); void hp.offsetWidth; hp.classList.add('hearts-shake');
+            if (!isHidden) {
+              const hp = document.getElementById('heartsPill');
+              hp.classList.remove('hearts-shake'); void hp.offsetWidth; hp.classList.add('hearts-shake');
+            }
             updateHUD();
             if (state.hearts === 0) triggerGameOver();
           }
@@ -3605,7 +3989,7 @@
       for (let i = state.flyingCups.length - 1; i >= 0; i--) {
         const fc = state.flyingCups[i];
         fc.progress += dt / fc.duration;
-        if (Math.random() < 0.6) {
+        if (!isHidden && Math.random() < 0.6) {
           const t = Math.min(1, fc.progress);
           const ease = 1 - Math.pow(1 - t, 3);
           const wx = fc.startX + (fc.target.x - fc.startX) * ease;
@@ -3643,7 +4027,9 @@
         if (m.x < 290 || m.y > 345) { m.x = 505 + Math.random() * 115; m.y = 70 + Math.random() * 115; }
       });
 
-      updateDrinkDemandBadges();
+      if (!isHidden && !opts.deferDOM) {
+        updateDrinkDemandBadges();
+      }
     }
 
     // -------------------------------------------------------------------------
@@ -3976,12 +4362,112 @@
 
     function updateHUD() {
       document.getElementById('hudMoney').textContent = `$${state.displayMoney}`;
+      document.getElementById('hudDiamonds').textContent = state.displayDiamonds;
       document.getElementById('hudServed').textContent = state.served;
       document.getElementById('hudCombo').textContent = `x${state.combo}`;
       document.getElementById('comboPill').classList.toggle('combo-hot', state.combo >= 3);
       document.getElementById('hudStaffCount').textContent = state.staff.length;
       document.getElementById('hudHearts').textContent =
         '❤️'.repeat(state.hearts) + '🤍'.repeat(state.maxHearts - state.hearts);
+
+      const badge = document.getElementById('hudQuestBadge');
+      if (badge) {
+        const readyCount = getUnclaimedQuestCount();
+        badge.textContent = readyCount > 0 ? String(readyCount) : '';
+        badge.classList.toggle('visible', readyCount > 0);
+      }
+    }
+
+    function formatQuestTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function getMidnightCountdownText() {
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+      const diffSec = Math.max(0, Math.floor((nextMidnight.getTime() - now.getTime()) / 1000));
+      const hrs = Math.floor(diffSec / 3600);
+      const mins = Math.floor((diffSec % 3600) / 60);
+      const secs = diffSec % 60;
+      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function claimDailyQuest(questId) {
+      ensureDailyQuestDate();
+      const quest = DAILY_QUESTS.find((q) => q.id === questId);
+      if (!quest) return;
+      if (state.dailyQuests.claimed[quest.id]) return;
+      if (getDailyQuestProgress(quest) < quest.target) return;
+
+      state.dailyQuests.claimed[quest.id] = true;
+      state.diamonds += quest.reward;
+      state.displayDiamonds = state.diamonds;
+
+      AudioSFX.diamond();
+      bumpDiamondPill();
+      showToast(`💎 Claimed +${quest.reward} Diamonds!`, true);
+      updateHUD();
+      renderQuestModal();
+      CloudSave.markDirty(true);
+    }
+
+    function renderQuestModal() {
+      ensureDailyQuestDate();
+      const countdownEl = document.getElementById('questResetCountdown');
+      if (countdownEl) countdownEl.textContent = getMidnightCountdownText();
+
+      const list = document.getElementById('questList');
+      if (!list) return;
+      list.innerHTML = '';
+
+      DAILY_QUESTS.forEach((q) => {
+        const current = getDailyQuestProgress(q);
+        const capped = Math.min(current, q.target);
+        const pct = Math.min(100, Math.round((capped / q.target) * 100));
+        const isDone = current >= q.target;
+        const isClaimed = !!state.dailyQuests.claimed[q.id];
+        const isReady = isDone && !isClaimed;
+
+        const progressLabel = q.type === 'time'
+          ? `${formatQuestTime(capped)} / ${formatQuestTime(q.target)}`
+          : `${capped} / ${q.target} cups`;
+
+        let btnHTML = '<button class="quest-claim-btn" disabled>In Progress</button>';
+        if (isClaimed) {
+          btnHTML = '<button class="quest-claim-btn claimed" disabled>✓ Claimed</button>';
+        } else if (isReady) {
+          btnHTML = `<button class="quest-claim-btn ready">Claim 💎 +${q.reward}</button>`;
+        }
+
+        const row = document.createElement('div');
+        row.className = `quest-row${isReady ? ' ready' : ''}${isClaimed ? ' claimed' : ''}`;
+        row.innerHTML = `
+          <div class="quest-info">
+            <div class="quest-title-line">
+              <span>${q.title}</span>
+              <span class="quest-reward-pill">💎 +${q.reward}</span>
+            </div>
+            <div class="quest-desc">${q.desc}</div>
+            <div class="quest-progress-wrap">
+              <div class="quest-progress-bar">
+                <div class="quest-progress-fill${isDone ? ' done' : ''}" style="width: ${pct}%"></div>
+              </div>
+              <span class="quest-progress-text">${progressLabel}</span>
+            </div>
+          </div>
+          ${btnHTML}
+        `;
+
+        if (isReady) {
+          const btn = row.querySelector('.quest-claim-btn');
+          btn.addEventListener('click', () => claimDailyQuest(q.id));
+        }
+
+        list.appendChild(row);
+      });
     }
 
     function buildMeterHTML(val) {
@@ -4089,20 +4575,32 @@
       },
 
       getPayload() {
+        ensureDailyQuestDate();
         const staffLevels = {};
         state.staff.forEach((s) => {
           if (STAFF_CATALOG[s.role] && !staffLevels[s.role]) {
             staffLevels[s.role] = Math.max(1, Math.min(MAX_STAFF_LEVEL, Math.floor(s.level || 1)));
           }
         });
+        const dqClaimed = {};
+        DAILY_QUESTS.forEach((q) => {
+          dqClaimed[q.id] = !!(state.dailyQuests.claimed && state.dailyQuests.claimed[q.id]);
+        });
         return {
-          version: 2,
+          version: 3,
           money: Math.max(0, Math.floor(state.money || 0)),
+          diamonds: Math.max(0, Math.floor(state.diamonds || 0)),
           totalEarned: Math.max(0, Math.floor(state.totalEarned || 0)),
           served: Math.max(0, Math.floor(state.served || 0)),
           bestCombo: Math.max(0, Math.floor(state.bestCombo || 0)),
           staffRoles: Object.keys(staffLevels),
           staffLevels,
+          dailyQuests: {
+            date: state.dailyQuests.date,
+            coffeesSold: Math.max(0, Math.floor(state.dailyQuests.coffeesSold || 0)),
+            playSeconds: Math.max(0, Math.floor(state.dailyQuests.playSeconds || 0)),
+            claimed: dqClaimed
+          },
           mood: MOODS[state.mood] ? state.mood : 'morning',
           viewMode: state.viewMode === '2d' ? '2d' : 'perspective',
           soundEnabled: !!AudioSFX.enabled,
@@ -4125,6 +4623,7 @@
         return (Number(d.served) || 0) * 1000
           + (Number(d.totalEarned) || 0)
           + (Number(d.money) || 0)
+          + (Number(d.diamonds) || 0) * 100
           + uniqueRoles.length * 2000
           + upgradeLevels * 1500;
       },
@@ -4133,9 +4632,23 @@
         if (!data || typeof data !== 'object') return false;
         state.money = Math.max(0, Math.floor(Number(data.money) || 0));
         state.displayMoney = state.money;
+        state.diamonds = Math.max(0, Math.floor(Number(data.diamonds) || 0));
+        state.displayDiamonds = state.diamonds;
         state.totalEarned = Math.max(state.money, Math.floor(Number(data.totalEarned) || 0));
         state.served = Math.max(0, Math.floor(Number(data.served) || 0));
         state.bestCombo = Math.max(0, Math.floor(Number(data.bestCombo) || 0));
+
+        // Restore today's daily quests (auto-resets if saved date is from a previous day)
+        const freshDQ = createFreshDailyQuests();
+        if (data.dailyQuests && typeof data.dailyQuests === 'object' && data.dailyQuests.date === freshDQ.date) {
+          freshDQ.coffeesSold = Math.max(0, Math.floor(Number(data.dailyQuests.coffeesSold) || 0));
+          freshDQ.playSeconds = Math.max(0, Number(data.dailyQuests.playSeconds) || 0);
+          DAILY_QUESTS.forEach((q) => {
+            freshDQ.claimed[q.id] = !!(data.dailyQuests.claimed && data.dailyQuests.claimed[q.id]);
+          });
+        }
+        state.dailyQuests = freshDQ;
+        state.dailyQuestSaveAccum = 0;
 
         // Rebuild hired staff roster safely (max 1 per role; migrate legacy duplicate hires into levels)
         state.staff = [];
@@ -4170,6 +4683,7 @@
         updateHUD();
         updateDrinkDemandBadges();
         if (state.staffModalOpen) renderStaffModal();
+        if (state.questModalOpen) renderQuestModal();
         this.refreshUI();
         if (opts.toast) showToast(opts.toast, true);
         return true;
@@ -4399,6 +4913,8 @@
         const hintBox = document.getElementById('firebaseSetupHint');
 
         document.getElementById('accMoney').textContent = `$${state.money}`;
+        const accDiamondsEl = document.getElementById('accDiamonds');
+        if (accDiamondsEl) accDiamondsEl.textContent = state.diamonds;
         document.getElementById('accServed').textContent = state.served;
         document.getElementById('accStaff').textContent = `${state.staff.length}/${MAX_TOTAL_STAFF}`;
 
@@ -4447,8 +4963,41 @@
       }
     };
 
+    let questModalTicker = null;
+
+    function openQuestModal() {
+      closeStaffModal();
+      closeAccountModal();
+      state.questModalOpen = true;
+      renderQuestModal();
+      document.getElementById('questModal').classList.add('open');
+      clearInterval(questModalTicker);
+      questModalTicker = setInterval(() => {
+        if (!state.questModalOpen) {
+          clearInterval(questModalTicker);
+          questModalTicker = null;
+          return;
+        }
+        const reset = ensureDailyQuestDate();
+        const el = document.getElementById('questResetCountdown');
+        if (el) el.textContent = getMidnightCountdownText();
+        if (reset) {
+          renderQuestModal();
+          updateHUD();
+        }
+      }, 1000);
+    }
+
+    function closeQuestModal() {
+      state.questModalOpen = false;
+      clearInterval(questModalTicker);
+      questModalTicker = null;
+      document.getElementById('questModal').classList.remove('open');
+    }
+
     function openAccountModal() {
       closeStaffModal();
+      closeQuestModal();
       state.accountModalOpen = true;
       CloudSave.refreshUI();
       document.getElementById('accountModal').classList.add('open');
@@ -4493,6 +5042,7 @@
     function triggerGameOver() {
       state.gameOver = true;
       closeStaffModal();
+      closeQuestModal();
       closeAccountModal();
       CloudSave.markDirty(true);
       document.getElementById('goMoney').textContent = `$${state.money}`;
@@ -4508,6 +5058,7 @@
       state.paused = false;
       state.staffModalOpen = false;
       state.accountModalOpen = false;
+      closeQuestModal();
       state.customers = [];
       state.flyingCups = [];
       state.floatingTexts = [];
@@ -4527,17 +5078,22 @@
       updateHUD();
       updateDrinkDemandBadges();
       CloudSave.markDirty(true);
-      showToast('☕ Fresh shift opened! Cash & staff kept!', true);
+      showToast('☕ Fresh shift opened! Cash, diamonds & staff kept!', true);
     }
 
     function restartGame(wipeSave = false) {
       if (wipeSave) {
-        state.money = 0; state.displayMoney = 0; state.totalEarned = 0; state.served = 0;
+        state.money = 0; state.displayMoney = 0;
+        state.diamonds = 0; state.displayDiamonds = 0;
+        state.totalEarned = 0; state.served = 0;
         state.bestCombo = 0; state.staff = [];
+        state.dailyQuests = createFreshDailyQuests();
+        state.dailyQuestSaveAccum = 0;
       }
       state.combo = 0;
       state.hearts = state.maxHearts; state.gameOver = false; state.paused = false;
       state.staffModalOpen = false; state.accountModalOpen = false;
+      closeQuestModal();
       state.customers = []; state.flyingCups = [];
       state.floatingTexts = []; state.particles = [];
       state.selectedCustomerId = null; state.spawnTimer = 0.8;
@@ -4558,7 +5114,7 @@
         showToast('🗑️ Save wiped — fresh new shift started!', true);
       } else {
         CloudSave.markDirty(false);
-        showToast('🔄 Shift restarted — cash & staff preserved!', true);
+        showToast('🔄 Shift restarted — cash, diamonds & staff preserved!', true);
       }
     }
 
@@ -4582,8 +5138,14 @@
         else document.exitFullscreen();
       } catch (e) {}
     });
+    document.getElementById('openQuestsBtn').addEventListener('click', openQuestModal);
+    document.getElementById('closeQuestBtn').addEventListener('click', closeQuestModal);
+    document.getElementById('questModal').addEventListener('click', (e) => {
+      if (e.target.id === 'questModal') closeQuestModal();
+    });
     document.getElementById('openStaffBtn').addEventListener('click', () => {
       closeAccountModal();
+      closeQuestModal();
       state.staffModalOpen = true;
       renderStaffModal();
       document.getElementById('staffModal').classList.add('open');
@@ -4625,7 +5187,7 @@
       }
     });
     document.getElementById('resetSaveBtn').addEventListener('click', () => {
-      if (window.confirm('Reset ALL saved cash, orders, and hired Rabbit House staff?')) {
+      if (window.confirm('Reset ALL saved cash, diamonds, daily quests, orders, and hired Rabbit House staff?')) {
         restartGame(true);
       }
     });
@@ -4743,6 +5305,7 @@
       if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
       if (k === 'escape') {
         if (state.accountModalOpen) { closeAccountModal(); return; }
+        if (state.questModalOpen) { closeQuestModal(); return; }
         if (state.staffModalOpen) { closeStaffModal(); return; }
         if (state.paused) {
           state.paused = false;
@@ -4750,7 +5313,7 @@
           return;
         }
       }
-      if (state.accountModalOpen || state.staffModalOpen) return;
+      if (state.accountModalOpen || state.questModalOpen || state.staffModalOpen) return;
       if (k === 'w' || k === 'arrowup')    state.input.up = true;
       if (k === 's' || k === 'arrowdown')  state.input.down = true;
       if (k === 'a' || k === 'arrowleft')  state.input.left = true;
@@ -4777,12 +5340,30 @@
       if (k === 'shift')                   state.input.shift = false;
     });
 
+    function clearMovementInputs() {
+      state.input.up = false;
+      state.input.down = false;
+      state.input.left = false;
+      state.input.right = false;
+      state.input.shift = false;
+    }
+
+    window.addEventListener('blur', clearMovementInputs);
     window.addEventListener('resize', ensureCanvasSize);
     window.addEventListener('orientationchange', ensureCanvasSize);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
+        clearMovementInputs();
         CloudSave.saveLocal();
         if (CloudSave.dirty && CloudSave.user) CloudSave.syncToCloud(false);
+      } else {
+        stepSimulationToNow(false);
+        state.displayMoney = state.money;
+        state.displayDiamonds = state.diamonds;
+        updateHUD();
+        updateDrinkDemandBadges();
+        if (state.questModalOpen) renderQuestModal();
+        if (state.staffModalOpen) renderStaffModal();
       }
     });
     window.addEventListener('pagehide', () => {
@@ -4790,16 +5371,95 @@
     });
 
     // -------------------------------------------------------------------------
-    // 17. MAIN LOOP & INITIALIZATION
+    // 17. MAIN LOOP, BACKGROUND TAB RUNNER & INITIALIZATION
     // -------------------------------------------------------------------------
-    let lastTs = 0;
-    function gameLoop(ts) {
-      if (!lastTs) lastTs = ts;
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
-      lastTs = ts;
+    const FIXED_BG_STEP = 0.05; // 20 Hz simulation sub-step for background tab accuracy
+    const MAX_STEP_CATCHUP_SEC = 120; // safety cap per single tick if device slept
+    let lastSimNow = performance.now();
+    let bgWorker = null;
+    let bgFallbackInterval = null;
+
+    function stepSimulationToNow(fromBackground = false) {
+      const now = performance.now();
+      let elapsed = (now - lastSimNow) / 1000;
+      if (!Number.isFinite(elapsed) || elapsed <= 0) {
+        lastSimNow = now;
+        return;
+      }
+
+      if (state.paused || state.staffModalOpen || state.accountModalOpen || state.questModalOpen || state.gameOver) {
+        lastSimNow = now;
+        return;
+      }
+
+      // Fast path for normal foreground animation frames
+      if (!fromBackground && elapsed <= FIXED_BG_STEP) {
+        lastSimNow = now;
+        update(elapsed);
+        return;
+      }
+
+      // Fixed sub-stepping keeps simulation accurate when running in a background tab
+      elapsed = Math.min(elapsed, MAX_STEP_CATCHUP_SEC);
+      const budgetStart = performance.now();
+      let remaining = elapsed;
+      while (remaining > 1e-6) {
+        const step = Math.min(FIXED_BG_STEP, remaining);
+        update(step, { deferDOM: true });
+        remaining -= step;
+        if (state.gameOver || state.paused) {
+          remaining = 0;
+          break;
+        }
+        if (performance.now() - budgetStart > 45) break;
+      }
+      lastSimNow = now - remaining * 1000;
+
+      if (!document.hidden) {
+        updateHUD();
+        updateDrinkDemandBadges();
+      }
+    }
+
+    function startBackgroundTicker() {
+      // Inline Blob Web Worker keeps simulation ticking when switching browser tabs
+      // (browsers pause requestAnimationFrame in background tabs). Runs only while the
+      // tab stays open — no offline progress is simulated when reopening later.
+      const onBgTick = () => {
+        if (document.hidden || performance.now() - lastSimNow >= 180) {
+          try {
+            stepSimulationToNow(true);
+          } catch (e) {}
+        }
+      };
+
       try {
-        update(dt);
-        renderToScreen();
+        if (typeof Worker !== 'undefined' && typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
+          const workerSrc = 'setInterval(function(){ postMessage(1); }, 200);';
+          const blob = new Blob([workerSrc], { type: 'application/javascript' });
+          const workerUrl = URL.createObjectURL(blob);
+          bgWorker = new Worker(workerUrl);
+          bgWorker.onmessage = onBgTick;
+          bgWorker.onerror = () => {
+            try { bgWorker.terminate(); } catch (e) {}
+            bgWorker = null;
+            if (!bgFallbackInterval) bgFallbackInterval = setInterval(onBgTick, 250);
+          };
+          URL.revokeObjectURL(workerUrl);
+        } else {
+          bgFallbackInterval = setInterval(onBgTick, 250);
+        }
+      } catch (e) {
+        bgFallbackInterval = setInterval(onBgTick, 250);
+      }
+    }
+
+    function gameLoop() {
+      try {
+        stepSimulationToNow(false);
+        if (!document.hidden) {
+          renderToScreen();
+        }
       } catch (e) {}
       requestAnimationFrame(gameLoop);
     }
@@ -4813,6 +5473,8 @@
       updateHUD();
       updateDrinkDemandBadges();
       ensureCanvasSize();
+      lastSimNow = performance.now();
+      startBackgroundTicker();
       requestAnimationFrame(gameLoop);
     }
 
