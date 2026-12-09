@@ -14,7 +14,6 @@
    ========================================================================= */
 
 window.RABBIT_HOUSE_FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
   apiKey: "AIzaSyDIdHgmZBirnhjYRggk2LyclboTq5Q2hv4",
   authDomain: "rabbitcaffe-ff63b.firebaseapp.com",
   projectId: "rabbitcaffe-ff63b",
