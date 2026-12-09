@@ -450,6 +450,33 @@
     .drink-btn.shake { animation: btnShake 0.28s ease; border-color: var(--crimson-hi); }
     .drink-btn.pop { animation: btnPop 0.22s ease; border-color: var(--leaf-hi); }
 
+    .drink-btn.brew-locked {
+      opacity: 0.62;
+      cursor: wait;
+    }
+
+    .drink-btn.is-brewing {
+      opacity: 1;
+      border-color: var(--leaf-hi);
+      box-shadow:
+        inset 0 1px 0 var(--leaf-hi),
+        0 0 10px rgba(131, 194, 143, 0.45),
+        0 3px 0 var(--walnut-ink);
+      cursor: wait;
+      overflow: hidden;
+    }
+
+    .drink-btn.is-brewing::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 4px;
+      width: var(--brew-pct, 0%);
+      background: linear-gradient(90deg, var(--brass) 0%, var(--leaf-hi) 100%);
+      pointer-events: none;
+    }
+
     @keyframes urgentPulse {
       0%, 100% { filter: brightness(1.0); }
       50% { filter: brightness(1.16); }
@@ -1818,7 +1845,11 @@
         facing: 'down',
         walkCycle: 0,
         happyTimer: 0,
-        stepDustTimer: 0
+        stepDustTimer: 0,
+        brewTimer: 0,
+        brewTotal: 1.0,
+        brewSteamTimer: 0,
+        brewingJob: null
       },
 
       input: { up: false, down: false, left: false, right: false, shift: false },
@@ -3370,8 +3401,8 @@
         drawDrinkPixel(targetCtx, carryingDrink, 13 * sc, -21.5 * sc + yOffset, 0.76 * sc, true);
       }
 
-      // Staff Brewing Mini Progress Bar
-      if (isStaff && brewProgress > 0) {
+      // Brewing Mini Progress Bar (Owner & Staff)
+      if (brewProgress > 0) {
         const barY = (preset.tippyHat ? -53 : -46) * sc + yOffset;
         targetCtx.fillStyle = OUTLINE;
         targetCtx.fillRect(-11 * sc, barY, 22 * sc, 5 * sc);
@@ -3616,10 +3647,17 @@
       CloudSave.markDirty(false);
     }
 
+    const OWNER_BREW_TIME = 1.0;
+
     function serveDrink(drinkId, forcedTarget = null) {
       if (state.paused || state.gameOver) return;
       AudioSFX.init();
       const btn = document.getElementById(`btn-${drinkId}`);
+
+      if (state.owner.brewingJob) {
+        showToast('☕ Brewing a cup… wait a moment!', true);
+        return;
+      }
 
       let target = forcedTarget && forcedTarget.state === 'waiting' && forcedTarget.order === drinkId ? forcedTarget : null;
       if (!target) {
@@ -3643,8 +3681,21 @@
       target.assignedStaffId = null;
       if (btn) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
 
-      state.espressoShake = 0.42;
-      for (let i = 0; i < 8; i++) {
+      const drink = DRINKS[drinkId];
+      const ratio = target.patience / target.maxPatience;
+      const tip = (ratio > 0.65 ? 2 : (ratio > 0.35 ? 1 : 0)) + (state.combo >= 3 ? Math.min(4, Math.floor(state.combo / 2)) : 0);
+
+      state.owner.brewTotal = OWNER_BREW_TIME;
+      state.owner.brewTimer = OWNER_BREW_TIME;
+      state.owner.brewSteamTimer = 0;
+      state.owner.brewingJob = {
+        drinkId,
+        target,
+        earned: drink.price + tip
+      };
+
+      state.espressoShake = OWNER_BREW_TIME;
+      for (let i = 0; i < 6; i++) {
         state.particles.push({
           wx: 105 + (Math.random() - 0.5) * 18,
           wy: 142,
@@ -3656,24 +3707,7 @@
         });
       }
 
-      state.owner.happyTimer = 0.75;
-      spawnFloatingText(state.owner.x, state.owner.y - 46, '✨', '#ffe699');
-
-      const drink = DRINKS[drinkId];
-      const ratio = target.patience / target.maxPatience;
-      const tip = (ratio > 0.65 ? 2 : (ratio > 0.35 ? 1 : 0)) + (state.combo >= 3 ? Math.min(4, Math.floor(state.combo / 2)) : 0);
-
-      state.flyingCups.push({
-        drinkId,
-        startX: 112,
-        startY: 144,
-        target,
-        progress: 0,
-        duration: 0.36,
-        earned: drink.price + tip
-      });
-
-      AudioSFX.serve(state.combo + 1);
+      AudioSFX.steam();
       updateDrinkDemandBadges();
     }
 
@@ -3917,6 +3951,44 @@
         o.walkCycle = 0;
       }
       if (o.happyTimer > 0) o.happyTimer = Math.max(0, o.happyTimer - dt);
+
+      // Owner coffee brewing delay (~1.0s per cup)
+      if (o.brewingJob) {
+        o.brewTimer -= dt;
+        o.brewSteamTimer += dt;
+        if (!isHidden && o.brewSteamTimer >= 0.2) {
+          o.brewSteamTimer = 0;
+          state.particles.push({
+            wx: 105 + (Math.random() - 0.5) * 16,
+            wy: 142,
+            vx: (Math.random() - 0.5) * 12,
+            vy: -20 - Math.random() * 12,
+            size: 3,
+            color: '#fffaf0',
+            life: 0, maxLife: 0.65
+          });
+        }
+        if (o.brewTimer <= 0) {
+          const job = o.brewingJob;
+          o.brewingJob = null;
+          o.brewTimer = 0;
+          o.brewSteamTimer = 0;
+          o.happyTimer = 0.75;
+          if (!isHidden) {
+            spawnFloatingText(o.x, o.y - 46, '✨', '#ffe699');
+          }
+          state.flyingCups.push({
+            drinkId: job.drinkId,
+            startX: 112,
+            startY: 144,
+            target: job.target,
+            progress: 0,
+            duration: 0.36,
+            earned: job.earned
+          });
+          AudioSFX.serve(state.combo + 1);
+        }
+      }
 
       // 2. Customer Spawning
       state.spawnTimer -= dt;
@@ -4176,8 +4248,15 @@
         y: state.owner.y,
         draw: () => {
           const pt = project(state.owner.x, state.owner.y);
+          const ownerBp = state.owner.brewingJob
+            ? Math.max(0.05, 1 - state.owner.brewTimer / Math.max(0.1, state.owner.brewTotal))
+            : 0;
           drawHighDetailCharacter(ctx, pt.x, pt.y, pt.s, CHARACTER_PRESETS.owner,
-            state.owner.facing, state.owner.walkCycle, { happyTimer: state.owner.happyTimer, seed: 1 });
+            state.owner.facing, state.owner.walkCycle, {
+              happyTimer: state.owner.happyTimer,
+              brewProgress: ownerBp,
+              seed: 1
+            });
         }
       });
 
@@ -4390,6 +4469,11 @@
         urgentDrink = lowest.order;
       }
 
+      const ownerJob = state.owner.brewingJob;
+      const brewPct = ownerJob
+        ? Math.min(100, Math.max(0, Math.round((1 - state.owner.brewTimer / Math.max(0.1, state.owner.brewTotal)) * 100)))
+        : 0;
+
       DRINK_KEYS.forEach((id) => {
         const badge = document.getElementById(`badge-${id}`);
         const btn = document.getElementById(`btn-${id}`);
@@ -4399,8 +4483,12 @@
           badge.classList.toggle('visible', n > 0);
         }
         if (btn) {
+          const isThisBrewing = !!(ownerJob && ownerJob.drinkId === id);
           btn.classList.toggle('has-demand', n > 0);
-          btn.classList.toggle('urgent-target', id === urgentDrink);
+          btn.classList.toggle('urgent-target', !ownerJob && id === urgentDrink);
+          btn.classList.toggle('is-brewing', isThisBrewing);
+          btn.classList.toggle('brew-locked', !!(ownerJob && !isThisBrewing));
+          btn.style.setProperty('--brew-pct', isThisBrewing ? `${brewPct}%` : '0%');
         }
       });
     }
@@ -5108,6 +5196,9 @@
       closeQuestModal();
       state.customers = [];
       state.flyingCups = [];
+      state.owner.brewingJob = null;
+      state.owner.brewTimer = 0;
+      state.owner.brewSteamTimer = 0;
       state.floatingTexts = [];
       state.particles = [];
       state.selectedCustomerId = null;
@@ -5142,6 +5233,7 @@
       state.staffModalOpen = false; state.accountModalOpen = false;
       closeQuestModal();
       state.customers = []; state.flyingCups = [];
+      state.owner.brewingJob = null; state.owner.brewTimer = 0; state.owner.brewSteamTimer = 0;
       state.floatingTexts = []; state.particles = [];
       state.selectedCustomerId = null; state.spawnTimer = 0.8;
       COUNTER_SPOTS.forEach((s) => s.occupiedBy = null);
