@@ -1139,6 +1139,7 @@
         <span id="hudAccountLabel">Sign In</span>
       </button>
       <button class="cafe-btn" id="pauseBtn" title="Pause (P)">⏸</button>
+      <button class="cafe-btn" id="musicBtn" title="Toggle Café Music (M)"><span id="musicIcon">🎵</span></button>
       <button class="cafe-btn" id="soundBtn" title="Mute / Unmute SFX"><span id="soundIcon">🔊</span></button>
     </div>
   </header>
@@ -1800,6 +1801,427 @@
       upgrade(){ this.tone(523, 'triangle', 0.10, 0.08, 0); this.tone(659, 'triangle', 0.10, 0.08, 0.06); this.tone(784, 'triangle', 0.12, 0.085, 0.12); this.tone(1046, 'sine', 0.24, 0.095, 0.18); },
       diamond(){ this.tone(1046, 'sine', 0.10, 0.07, 0); this.tone(1318, 'sine', 0.12, 0.07, 0.05); this.tone(1568, 'sine', 0.16, 0.075, 0.10); this.tone(2093, 'sine', 0.22, 0.065, 0.15); },
       sad()    { this.tone(330, 'sine', 0.16, 0.06, 0); this.tone(247, 'sine', 0.24, 0.06, 0.12); }
+    };
+
+    // -------------------------------------------------------------------------
+    // 5B. COZY CAFÉ MOOD-REACTIVE BGM ENGINE (Morning / Golden Hour / Evening)
+    // -------------------------------------------------------------------------
+    const CafeBGM = {
+      enabled: true,
+      started: false,
+      running: false,
+      mood: 'morning',
+      stepIndex: 0,
+      nextNoteTime: 0,
+      schedulerId: null,
+      masterGain: null,
+      busFilter: null,
+      noiseBuf: null,
+
+      TRACKS: {
+        // ☀️ Morning — Bright acoustic guitar & glockenspiel holiday-morning café
+        morning: {
+          bpm: 104,
+          swing: 0.02,
+          bars: [
+            { bass: 48, chord: [64, 67, 71], mel: [76, null, 79, null, 76, 74, 72, null] },
+            { bass: 45, chord: [64, 67, 72], mel: [72, null, 76, null, 79, null, 76, null] },
+            { bass: 41, chord: [60, 64, 69], mel: [77, null, 76, 74, 72, null, 69, null] },
+            { bass: 43, chord: [62, 67, 71], mel: [71, null, 74, null, 79, null, null, null] },
+            { bass: 40, chord: [62, 67, 71], mel: [76, null, 74, 71, 74, null, 76, null] },
+            { bass: 45, chord: [60, 64, 67], mel: [72, null, 76, null, 79, 76, 72, null] },
+            { bass: 50, chord: [60, 65, 69], mel: [74, null, 77, null, 76, null, 74, null] },
+            { bass: 43, chord: [60, 62, 67], mel: [74, null, 72, null, 71, null, 74, null] }
+          ]
+        },
+        // 🌇 Golden Hour — Warm classical-guitar & Rhodes sunset chill
+        golden: {
+          bpm: 84,
+          swing: 0.04,
+          bars: [
+            { bass: 41, chord: [57, 60, 64], mel: [null, 69, null, 72, null, 76, 72, null] },
+            { bass: 41, chord: [57, 60, 64], mel: [null, 74, null, 72, 69, null, null, null] },
+            { bass: 43, chord: [58, 62, 65], mel: [null, 70, null, 74, null, 77, 74, null] },
+            { bass: 48, chord: [58, 62, 64], mel: [null, 76, null, 74, 72, null, null, null] },
+            { bass: 45, chord: [55, 60, 64], mel: [null, 72, null, 76, null, 79, 76, null] },
+            { bass: 50, chord: [57, 60, 65], mel: [null, 77, null, 76, 74, null, 72, null] },
+            { bass: 43, chord: [58, 62, 65], mel: [null, 74, null, 72, null, 70, 69, null] },
+            { bass: 48, chord: [58, 60, 65], mel: [null, 72, null, 70, 69, null, 67, null] }
+          ]
+        },
+        // 🌙 Evening — Stylish night café jazz piano & walking upright bass
+        evening: {
+          bpm: 74,
+          swing: 0.14,
+          bars: [
+            { bass: 48, walk: 52, chord: [55, 59, 62, 64], mel: [null, null, 71, 74, 76, null, 74, null] },
+            { bass: 45, walk: 48, chord: [55, 59, 60, 64], mel: [72, null, null, 69, 71, null, 72, null] },
+            { bass: 50, walk: 53, chord: [53, 57, 60, 64], mel: [76, null, 74, null, 72, null, 69, null] },
+            { bass: 43, walk: 47, chord: [53, 59, 62, 64], mel: [71, null, null, 74, 76, null, null, null] },
+            { bass: 40, walk: 43, chord: [55, 59, 62, 66], mel: [null, 76, 78, 79, null, 76, 74, null] },
+            { bass: 45, walk: 48, chord: [55, 59, 60, 64], mel: [72, null, 71, null, 69, null, 72, null] },
+            { bass: 50, walk: 48, chord: [53, 57, 60, 64], mel: [74, null, 76, 74, 72, null, 69, null] },
+            { bass: 43, walk: 47, chord: [53, 57, 59, 62], mel: [71, null, 69, null, 67, null, null, null] }
+          ]
+        }
+      },
+
+      midiToHz(m) {
+        return 440 * Math.pow(2, (m - 69) / 12);
+      },
+
+      ensureGraph() {
+        AudioSFX.init();
+        const ctx = AudioSFX.ctx;
+        if (!ctx) return null;
+        if (this.masterGain) return ctx;
+
+        try {
+          const master = ctx.createGain();
+          master.gain.setValueAtTime(0.0001, ctx.currentTime);
+
+          // Warm vintage café tone shaping
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(2800, ctx.currentTime);
+          lp.Q.setValueAtTime(0.55, ctx.currentTime);
+
+          // Subtle cozy café room ambience delay
+          const delay = ctx.createDelay(0.6);
+          delay.delayTime.setValueAtTime(0.24, ctx.currentTime);
+          const fb = ctx.createGain();
+          fb.gain.setValueAtTime(0.20, ctx.currentTime);
+          const wet = ctx.createGain();
+          wet.gain.setValueAtTime(0.18, ctx.currentTime);
+          const wetLp = ctx.createBiquadFilter();
+          wetLp.type = 'lowpass';
+          wetLp.frequency.setValueAtTime(1450, ctx.currentTime);
+
+          lp.connect(master);
+          lp.connect(delay);
+          delay.connect(wetLp);
+          wetLp.connect(fb);
+          fb.connect(delay);
+          wetLp.connect(wet);
+          wet.connect(master);
+          master.connect(ctx.destination);
+
+          // Reusable soft brush noise buffer
+          const len = Math.floor(ctx.sampleRate * 0.09);
+          const nb = ctx.createBuffer(1, len, ctx.sampleRate);
+          const ch = nb.getChannelData(0);
+          for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
+
+          this.masterGain = master;
+          this.busFilter = lp;
+          this.noiseBuf = nb;
+          return ctx;
+        } catch (e) {
+          return null;
+        }
+      },
+
+      playPluck(ctx, midi, t, dur, vel = 0.075) {
+        const hz = this.midiToHz(midi);
+        const osc = ctx.createOscillator();
+        const over = ctx.createOscillator();
+        const filt = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        const og = ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(hz, t);
+        over.type = 'sine';
+        over.frequency.setValueAtTime(hz * 2, t);
+        og.gain.setValueAtTime(0.22, t);
+
+        filt.type = 'lowpass';
+        filt.frequency.setValueAtTime(Math.min(3400, hz * 4.5), t);
+        filt.frequency.exponentialRampToValueAtTime(Math.max(420, hz * 1.4), t + dur);
+
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vel, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+        osc.connect(filt);
+        over.connect(og);
+        og.connect(filt);
+        filt.connect(g);
+        g.connect(this.busFilter);
+
+        osc.start(t); over.start(t);
+        osc.stop(t + dur + 0.03); over.stop(t + dur + 0.03);
+      },
+
+      playRhodes(ctx, midi, t, dur, vel = 0.042) {
+        const hz = this.midiToHz(midi);
+        const osc = ctx.createOscillator();
+        const tine = ctx.createOscillator();
+        const g = ctx.createGain();
+        const tg = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(hz, t);
+        tine.type = 'sine';
+        tine.frequency.setValueAtTime(hz * 3, t);
+
+        tg.gain.setValueAtTime(vel * 0.14, t);
+        tg.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(0.16, dur * 0.4));
+
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vel, t + 0.025);
+        g.gain.exponentialRampToValueAtTime(vel * 0.45, t + dur * 0.6);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+        osc.connect(g);
+        tine.connect(tg);
+        tg.connect(g);
+        g.connect(this.busFilter);
+
+        osc.start(t); tine.start(t);
+        osc.stop(t + dur + 0.03); tine.stop(t + dur + 0.03);
+      },
+
+      playJazzPiano(ctx, midi, t, dur, vel = 0.068) {
+        const hz = this.midiToHz(midi);
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const filt = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        const g2 = ctx.createGain();
+
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(hz, t);
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(hz * 2, t);
+        g2.gain.setValueAtTime(0.16, t);
+
+        filt.type = 'lowpass';
+        filt.frequency.setValueAtTime(Math.min(2600, hz * 3.8), t);
+        filt.frequency.exponentialRampToValueAtTime(Math.max(460, hz * 1.25), t + dur);
+
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vel, t + 0.014);
+        g.gain.exponentialRampToValueAtTime(vel * 0.32, t + dur * 0.55);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+        osc1.connect(filt);
+        osc2.connect(g2);
+        g2.connect(filt);
+        filt.connect(g);
+        g.connect(this.busFilter);
+
+        osc1.start(t); osc2.start(t);
+        osc1.stop(t + dur + 0.03); osc2.stop(t + dur + 0.03);
+      },
+
+      playBass(ctx, midi, t, dur, vel = 0.095) {
+        const hz = this.midiToHz(midi);
+        const osc = ctx.createOscillator();
+        const filt = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(hz, t);
+        filt.type = 'lowpass';
+        filt.frequency.setValueAtTime(340, t);
+
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vel, t + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+        osc.connect(filt);
+        filt.connect(g);
+        g.connect(this.busFilter);
+
+        osc.start(t);
+        osc.stop(t + dur + 0.03);
+      },
+
+      playBrush(ctx, t, vel = 0.016, freq = 5200) {
+        if (!this.noiseBuf) return;
+        const src = ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+        const filt = ctx.createBiquadFilter();
+        filt.type = 'bandpass';
+        filt.frequency.setValueAtTime(freq, t);
+        filt.Q.setValueAtTime(1.4, t);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vel, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+        src.connect(filt);
+        filt.connect(g);
+        g.connect(this.busFilter);
+        src.start(t);
+      },
+
+      scheduleStep(ctx, stepIdx, t) {
+        const tr = this.TRACKS[this.mood] || this.TRACKS.morning;
+        const barIdx = Math.floor(stepIdx / 8) % tr.bars.length;
+        const beat = stepIdx % 8;
+        const bar = tr.bars[barIdx];
+        const eighth = 60 / tr.bpm / 2;
+
+        if (this.mood === 'morning') {
+          // Bouncy acoustic guitar fingerpicking + upright bass + cheerful morning melody
+          if (beat === 0 || beat === 4) {
+            this.playBass(ctx, bar.bass + (beat === 4 ? 7 : 0), t, eighth * 3.2, 0.085);
+          }
+          const arp = bar.chord[beat % bar.chord.length];
+          if (beat === 0 || beat === 2 || beat === 3 || beat === 5 || beat === 6) {
+            this.playPluck(ctx, arp, t, eighth * 1.9, beat === 0 ? 0.048 : 0.036);
+          }
+          if (beat === 2 || beat === 6) {
+            this.playBrush(ctx, t, 0.015, 5800);
+          }
+          const m = bar.mel[beat];
+          if (m !== null) {
+            this.playPluck(ctx, m, t, eighth * 2.4, 0.072);
+            if (beat === 0 || beat === 4) {
+              this.playRhodes(ctx, m, t, eighth * 2.2, 0.022);
+            }
+          }
+        } else if (this.mood === 'golden') {
+          // Warm classical guitar bossa syncopation + soft Rhodes pads
+          if (beat === 0 || beat === 3 || beat === 6) {
+            this.playBass(ctx, bar.bass + (beat === 6 ? 7 : 0), t, eighth * 2.4, 0.09);
+          }
+          if (beat === 0) {
+            bar.chord.forEach((n, idx) => this.playRhodes(ctx, n, t + idx * 0.018, eighth * 7.2, 0.030));
+          }
+          if (beat === 0 || beat === 2 || beat === 3 || beat === 5 || beat === 7) {
+            const gNote = bar.chord[beat % bar.chord.length];
+            this.playPluck(ctx, gNote, t, eighth * 2.1, 0.042);
+          }
+          if (beat === 2 || beat === 5) {
+            this.playBrush(ctx, t, 0.011, 4600);
+          }
+          const m = bar.mel[beat];
+          if (m !== null) {
+            this.playPluck(ctx, m, t, eighth * 2.8, 0.068);
+          }
+        } else {
+          // Evening — Stylish night café jazz piano + walking bass + brushed ride
+          if (beat === 0) {
+            this.playBass(ctx, bar.bass, t, eighth * 3.8, 0.095);
+            bar.chord.forEach((n, idx) => this.playJazzPiano(ctx, n, t + idx * 0.022, eighth * 4.5, 0.034));
+          } else if (beat === 4) {
+            this.playBass(ctx, bar.walk || bar.bass + 7, t, eighth * 3.6, 0.088);
+          } else if (beat === 5) {
+            bar.chord.forEach((n, idx) => this.playJazzPiano(ctx, n, t + idx * 0.015, eighth * 2.6, 0.024));
+          }
+          if (beat === 0 || beat === 2 || beat === 3 || beat === 4 || beat === 6 || beat === 7) {
+            this.playBrush(ctx, t, (beat === 2 || beat === 6) ? 0.016 : 0.009, 6200);
+          }
+          const m = bar.mel[beat];
+          if (m !== null) {
+            this.playJazzPiano(ctx, m, t, eighth * 2.9, 0.064);
+          }
+        }
+      },
+
+      tick() {
+        if (!this.running || !this.enabled || document.hidden) return;
+        const ctx = AudioSFX.ctx;
+        if (!ctx || ctx.state !== 'running') return;
+        const tr = this.TRACKS[this.mood] || this.TRACKS.morning;
+        const baseEighth = 60 / tr.bpm / 2;
+
+        if (this.nextNoteTime < ctx.currentTime - 0.25) {
+          this.nextNoteTime = ctx.currentTime + 0.04;
+        }
+        while (this.nextNoteTime < ctx.currentTime + 0.18) {
+          const isOdd = (this.stepIndex % 2) === 1;
+          const swingShift = isOdd ? baseEighth * (tr.swing || 0) : 0;
+          this.scheduleStep(ctx, this.stepIndex, this.nextNoteTime + swingShift);
+          this.nextNoteTime += baseEighth;
+          this.stepIndex = (this.stepIndex + 1) % (tr.bars.length * 8);
+        }
+      },
+
+      targetGain() {
+        if (!this.enabled || document.hidden) return 0.0001;
+        return state.paused ? 0.26 : 0.48;
+      },
+
+      updateVolume(rampSec = 0.25) {
+        const ctx = AudioSFX.ctx;
+        if (!ctx || !this.masterGain) return;
+        try {
+          const now = ctx.currentTime;
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
+          this.masterGain.gain.linearRampToValueAtTime(this.targetGain(), now + rampSec);
+        } catch (e) {}
+      },
+
+      start(mood = state.mood) {
+        this.mood = this.TRACKS[mood] ? mood : 'morning';
+        this.started = true;
+        if (!this.enabled || document.hidden) return;
+        const ctx = this.ensureGraph();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        this.running = true;
+        this.nextNoteTime = ctx.currentTime + 0.06;
+        this.updateVolume(0.55);
+        if (!this.schedulerId) {
+          this.schedulerId = setInterval(() => this.tick(), 75);
+        }
+      },
+
+      setMood(newMood) {
+        const valid = this.TRACKS[newMood] ? newMood : 'morning';
+        if (this.mood === valid) return;
+        this.mood = valid;
+        this.stepIndex = 0;
+        const ctx = AudioSFX.ctx;
+        if (this.running && this.enabled && !document.hidden && ctx && this.masterGain) {
+          try {
+            const now = ctx.currentTime;
+            this.masterGain.gain.cancelScheduledValues(now);
+            this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
+            this.masterGain.gain.linearRampToValueAtTime(0.04, now + 0.18);
+            this.masterGain.gain.linearRampToValueAtTime(this.targetGain(), now + 0.55);
+            this.nextNoteTime = now + 0.18;
+          } catch (e) {}
+        }
+      },
+
+      pauseForBackground() {
+        this.running = false;
+        this.updateVolume(0.12);
+      },
+
+      resumeFromBackground() {
+        if (!this.started || !this.enabled || document.hidden) return;
+        const ctx = this.ensureGraph();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        this.running = true;
+        this.nextNoteTime = ctx.currentTime + 0.08;
+        this.updateVolume(0.45);
+        if (!this.schedulerId) {
+          this.schedulerId = setInterval(() => this.tick(), 75);
+        }
+      },
+
+      toggle() {
+        this.enabled = !this.enabled;
+        const icon = document.getElementById('musicIcon');
+        if (icon) icon.textContent = this.enabled ? '🎵' : '🔇';
+        if (this.enabled) {
+          this.start(state.mood);
+          showToast(`🎵 Café Music ON (${MOODS[state.mood].label})`, true);
+        } else {
+          this.running = false;
+          this.updateVolume(0.18);
+          showToast('🔇 Café Music Muted', true);
+        }
+        CloudSave.markDirty(false);
+      }
     };
 
     // -------------------------------------------------------------------------
@@ -4739,6 +5161,7 @@
           mood: MOODS[state.mood] ? state.mood : 'morning',
           viewMode: state.viewMode === '2d' ? '2d' : 'perspective',
           soundEnabled: !!AudioSFX.enabled,
+          musicEnabled: !!CafeBGM.enabled,
           updatedAt: Date.now()
         };
       },
@@ -4805,6 +5228,7 @@
           state.mood = data.mood;
           const m = MOODS[state.mood];
           document.getElementById('moodToggleBtn').innerHTML = `${m.icon} <span id="moodLabel">${m.label}</span>`;
+          CafeBGM.setMood(state.mood);
         }
         if (data.viewMode === '2d' || data.viewMode === 'perspective') {
           state.viewMode = data.viewMode;
@@ -4813,6 +5237,15 @@
         if (typeof data.soundEnabled === 'boolean') {
           AudioSFX.enabled = data.soundEnabled;
           document.getElementById('soundIcon').textContent = AudioSFX.enabled ? '🔊' : '🔇';
+        }
+        if (typeof data.musicEnabled === 'boolean') {
+          CafeBGM.enabled = data.musicEnabled;
+          const mi = document.getElementById('musicIcon');
+          if (mi) mi.textContent = CafeBGM.enabled ? '🎵' : '🔇';
+          if (!CafeBGM.enabled) {
+            CafeBGM.running = false;
+            CafeBGM.updateVolume(0.12);
+          }
         }
 
         updateHUD();
@@ -5165,6 +5598,7 @@
       state.mood = MOOD_ORDER[idx];
       const m = MOODS[state.mood];
       document.getElementById('moodToggleBtn').innerHTML = `${m.icon} <span id="moodLabel">${m.label}</span>`;
+      CafeBGM.setMood(state.mood);
       showToast(`${m.icon} Café Lighting: ${m.label}`, true);
       CloudSave.markDirty(false);
     }
@@ -5334,10 +5768,12 @@
     document.getElementById('pauseBtn').addEventListener('click', () => {
       state.paused = !state.paused;
       document.getElementById('pause-overlay').classList.toggle('show', state.paused);
+      CafeBGM.updateVolume(0.25);
     });
     document.getElementById('resumeBtn').addEventListener('click', () => {
       state.paused = false;
       document.getElementById('pause-overlay').classList.remove('show');
+      CafeBGM.updateVolume(0.25);
     });
     document.getElementById('pauseRestartBtn').addEventListener('click', () => restartGame(false));
     document.getElementById('continueGrindBtn').addEventListener('click', continueGrinding);
@@ -5346,6 +5782,7 @@
         restartGame(true);
       }
     });
+    document.getElementById('musicBtn').addEventListener('click', () => CafeBGM.toggle());
     document.getElementById('soundBtn').addEventListener('click', () => {
       AudioSFX.enabled = !AudioSFX.enabled;
       document.getElementById('soundIcon').textContent = AudioSFX.enabled ? '🔊' : '🔇';
@@ -5449,6 +5886,7 @@
         if (state.paused) {
           state.paused = false;
           document.getElementById('pause-overlay').classList.remove('show');
+          CafeBGM.updateVolume(0.25);
           return;
         }
       }
@@ -5460,9 +5898,11 @@
       if (k === 'shift')                   state.input.shift = true;
       if (k === 'v') toggleViewMode();
       if (k === 'l') cycleMood();
+      if (k === 'm') CafeBGM.toggle();
       if (k === 'p') {
         state.paused = !state.paused;
         document.getElementById('pause-overlay').classList.toggle('show', state.paused);
+        CafeBGM.updateVolume(0.25);
       }
       if (k === 'f') document.getElementById('fullscreenBtn').click();
       if (k >= '1' && k <= '5') {
@@ -5479,6 +5919,19 @@
       if (k === 'shift')                   state.input.shift = false;
     });
 
+    function unlockCafeBGM(e) {
+      if (e && e.target && e.target.closest && e.target.closest('#musicBtn')) return;
+      if (CafeBGM.enabled && !CafeBGM.started && !document.hidden) {
+        CafeBGM.start(state.mood);
+      }
+      if (CafeBGM.started) {
+        window.removeEventListener('pointerdown', unlockCafeBGM);
+        window.removeEventListener('keydown', unlockCafeBGM);
+      }
+    }
+    window.addEventListener('pointerdown', unlockCafeBGM);
+    window.addEventListener('keydown', unlockCafeBGM);
+
     function clearMovementInputs() {
       state.input.up = false;
       state.input.down = false;
@@ -5493,6 +5946,7 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         clearMovementInputs();
+        CafeBGM.pauseForBackground();
         CloudSave.saveLocal();
         if (CloudSave.dirty && CloudSave.user) CloudSave.syncToCloud(false);
       } else {
@@ -5503,6 +5957,7 @@
         updateDrinkDemandBadges();
         if (state.questModalOpen) renderQuestModal();
         if (state.staffModalOpen) renderStaffModal();
+        CafeBGM.resumeFromBackground();
       }
     });
     window.addEventListener('pagehide', () => {
