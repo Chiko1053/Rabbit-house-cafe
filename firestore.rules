@@ -1,0 +1,19 @@
+rules_version = '2';
+
+// Rabbit House Café — Per-Player Cloud Save Rules
+// Each Google-authenticated player can only read & write their own save document.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /players/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if request.auth != null
+                   && request.auth.uid == userId
+                   && request.resource.data.money is int
+                   && request.resource.data.money >= 0
+                   && request.resource.data.served is int
+                   && request.resource.data.served >= 0
+                   && request.resource.data.staffRoles is list
+                   && request.resource.data.staffRoles.size() <= 24;
+    }
+  }
+}
