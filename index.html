@@ -6795,80 +6795,235 @@
         };
       }
 
-      // Organic hand-pixelled multi-puff cherry blossom canopy builder with unified sunlit lighting
-      function drawOrganicSakuraMass(g, L, puffs) {
-        function fillCircle(c, x, y, r) {
-          c.beginPath();
-          c.arc(x, y, r, 0, Math.PI * 2);
-          c.fill();
+      // Painterly pixel-art Japanese sakura foliage engine:
+      // Builds airy, feathery blossom clouds from hundreds of tiny irregular 3-7px petal tufts,
+      // shaded per-bough with unified top-left sunlight, organic petal-cluster dithering,
+      // delicate integrated blossom sparkles (no harsh black outlines), and selective rim outlines.
+      function paintSakuraBoughs(targetCtx, W, H, boughs, opts = {}) {
+        const isBack = !!opts.isBack;
+        const outlineMode = opts.outline !== false;
+        const seedBase = opts.seed || 17;
+
+        // Deterministic fast integer hash -> [0, 1)
+        function hash2(x, y) {
+          let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seedBase, 1442695041);
+          n = (n ^ (n >>> 13)) * 1274126177;
+          return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
         }
-        // Pass 1: Deep rose-plum canopy underside shadow (unified base)
-        L.stamp(g, (c) => {
-          puffs.forEach(([x, y, r]) => {
-            fillCircle(c, x + 2, y + Math.round(r * 0.28), r * 0.98);
-            fillCircle(c, x - r * 0.42, y + Math.round(r * 0.22), r * 0.65);
-            fillCircle(c, x + r * 0.44, y + Math.round(r * 0.24), r * 0.65);
-          });
-        }, '#ab4d78', 106);
+        // Smooth clustered 2D value noise (gives organic leafy/petal-cluster boundaries!)
+        function clusterNoise(x, y, scale) {
+          const sx = x / scale, sy = y / scale;
+          const ix = Math.floor(sx), iy = Math.floor(sy);
+          const fx = sx - ix, fy = sy - iy;
+          const ux = fx * fx * (3 - 2 * fx);
+          const uy = fy * fy * (3 - 2 * fy);
+          const a = hash2(ix, iy);
+          const b = hash2(ix + 1, iy);
+          const c = hash2(ix, iy + 1);
+          const d = hash2(ix + 1, iy + 1);
+          return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+        }
 
-        // Pass 2: Rich rose mid-shadow (merges lower & mid canopy smoothly)
-        L.stamp(g, (c) => {
-          puffs.forEach(([x, y, r]) => {
-            if (y < 142) {
-              fillCircle(c, x, y + Math.round(r * 0.1), r * 0.96);
-              fillCircle(c, x - r * 0.44, y + r * 0.1, r * 0.62);
-              fillCircle(c, x + r * 0.42, y + r * 0.1, r * 0.6);
+        // Authentic luminous Japanese cherry blossom 6-tone palette
+        const palette = isBack
+          ? ['#692647', '#8f3a63', '#b55683', '#d47ca6', '#e89ec1', '#f5bfd9'].map(hexToRgb)
+          : ['#7a2b52', '#ab4775', '#d971a0', '#f59ec4', '#ffc7e0', '#fff0f7'].map(hexToRgb);
+
+        const toneBuf = new Int8Array(W * H).fill(-1);
+        const litBuf = new Float32Array(W * H);
+
+        // Stamp a tiny irregular hand-pixelled blossom rosette tuft (radius 3..7px)
+        function stampTuft(cx, cy, r, boughCx, boughCy, boughRx, boughRy, boughLitBias) {
+          const rInt = Math.ceil(r) + 1;
+          const x0 = Math.max(0, Math.floor(cx - rInt));
+          const x1 = Math.min(W - 1, Math.ceil(cx + rInt));
+          const y0 = Math.max(0, Math.floor(cy - rInt));
+          const y1 = Math.min(H - 1, Math.ceil(cy + rInt));
+          const invRx = 1 / Math.max(12, boughRx);
+          const invRy = 1 / Math.max(10, boughRy);
+
+          for (let y = y0; y <= y1; y++) {
+            const dy = y - cy;
+            const rowOff = y * W;
+            for (let x = x0; x <= x1; x++) {
+              const dx = x - cx;
+              // Slightly scalloped irregular rosette distance (breaks smooth circles!)
+              const wobble = 0.84 + 0.30 * clusterNoise(x, y, 4.2);
+              const d2 = (dx * dx + dy * dy * 1.12) / (r * r * wobble * wobble);
+              if (d2 > 1.0) continue;
+
+              // Unified illumination across the ENTIRE bough (top-left sunlight, NOT per-tuft spheres!)
+              const nx = (x - boughCx) * invRx;
+              const ny = (y - boughCy) * invRy;
+              // Top-left sunlit ridge vs shaded underside
+              let lit = 0.56 - ny * 0.44 - nx * 0.16 + boughLitBias;
+              // Global crown height boost (top of tree catches bright sky light)
+              lit += Math.max(-0.14, Math.min(0.18, (88 - y) / 260));
+              // Organic mid-scale & micro-scale blossom clump modulation (breaks banding into petal clusters!)
+              const clump = (clusterNoise(x, y, 7.5) - 0.5) * 0.34 + (clusterNoise(x, y, 3.2) - 0.5) * 0.18;
+              lit += clump;
+              // Subtle 4x4 Bayer pixel dither only along transitions
+              const bayer = (BAYER4[y & 3][x & 3] / 16 - 0.5) * 0.14;
+              const v = Math.max(0, Math.min(0.999, lit + bayer));
+
+              const tone = Math.min(5, Math.max(0, Math.floor(v * 6)));
+              const idx = rowOff + x;
+              // Later (front-tier) boughs overwrite cleanly with organic depth
+              toneBuf[idx] = tone;
+              litBuf[idx] = lit;
             }
-          });
-        }, '#df7ea9', 106);
+          }
+        }
 
-        // Pass 3: Luminous classic sakura pink across unified sunlit canopy body
-        L.stamp(g, (c) => {
-          puffs.forEach(([x, y, r]) => {
-            if (y < 126) {
-              fillCircle(c, x - 1, y - Math.round(r * 0.08), r * 0.9);
-              fillCircle(c, x - r * 0.42, y - r * 0.04, r * 0.56);
-              fillCircle(c, x + r * 0.36, y - r * 0.06, r * 0.52);
-            }
-          });
-        }, '#faa8cd', 108);
+        // Paint each bough tier in back-to-front order
+        boughs.forEach((b, bi) => {
+          const { cx, cy, rx, ry } = b;
+          const tilt = b.tilt || 0;
+          const litBias = b.litBias || 0;
+          const cosT = Math.cos(tilt), sinT = Math.sin(tilt);
 
-        // Pass 4: Bright pastel blush on upper & sunlit boughs (global top-left light!)
-        L.stamp(g, (c) => {
-          puffs.forEach(([x, y, r]) => {
-            if (y < 94) {
-              fillCircle(c, x - r * 0.14, y - r * 0.22, r * 0.72);
-              fillCircle(c, x + r * 0.2, y - r * 0.2, r * 0.52);
-            }
-          });
-        }, '#ffd4e7', 110);
+          // 1) Interior leafy fill made of dense overlapping medium tufts (6-9px)
+          const areaCount = Math.max(26, Math.round((rx * ry) / 26));
+          for (let i = 0; i < areaCount; i++) {
+            const h1 = hash2(bi * 97 + i, 13);
+            const h2 = hash2(bi * 97 + i, 29);
+            const h3 = hash2(bi * 97 + i, 53);
+            const rad = Math.sqrt(h1) * 0.88;
+            const ang = h2 * Math.PI * 2;
+            const lx = Math.cos(ang) * rx * rad;
+            const ly = Math.sin(ang) * ry * rad;
+            const tx = cx + lx * cosT - ly * sinT;
+            const ty = cy + lx * sinT + ly * cosT;
+            const tr = 5.2 + h3 * 4.2;
+            stampTuft(tx, ty, tr, cx, cy, rx, ry, litBias);
+          }
 
-        // Pass 5: Radiant snow-petal sunlight ONLY on highest crown peaks!
-        L.stamp(g, (c) => {
-          puffs.forEach(([x, y, r]) => {
-            if (y < 52) {
-              fillCircle(c, x - r * 0.22, y - r * 0.34, r * 0.46);
-            }
-          });
-        }, '#fff2f8', 114);
+          // 2) Feathery lacy perimeter tufts (3.5-6.5px) around rim so silhouette looks leafy & organic!
+          const rimCount = Math.max(22, Math.round((rx + ry) * 0.52));
+          for (let i = 0; i < rimCount; i++) {
+            const ang = (i / rimCount) * Math.PI * 2 + (hash2(bi * 41 + i, 71) - 0.5) * 0.24;
+            const radJitter = 0.84 + hash2(bi * 41 + i, 89) * 0.24;
+            const lx = Math.cos(ang) * rx * radJitter;
+            const ly = Math.sin(ang) * ry * radJitter;
+            const tx = cx + lx * cosT - ly * sinT;
+            const ty = cy + lx * sinT + ly * cosT;
+            const tr = 3.2 + hash2(bi * 41 + i, 103) * 3.2;
+            stampTuft(tx, ty, tr, cx, cy, rx, ry, litBias);
+          }
 
-        // Pass 6: Clustered pixel-art blossom texture & dithered foliage edge transitions
-        puffs.forEach(([x, y, r], idx) => {
-          const count = Math.max(12, Math.round(r * 0.95));
-          for (let i = 0; i < count; i++) {
-            const ang = i * 2.39996 + idx * 1.17;
-            const dist = 0.18 + ((i * 29 + idx * 17) % 82) / 100;
-            const tx = Math.round(x + Math.cos(ang) * r * dist);
-            const ty = Math.round(y + Math.sin(ang) * r * dist);
-            let col;
-            if (ty < 54) col = (i % 3 === 0) ? '#ffffff' : '#ffe3f0';
-            else if (ty < 92) col = (i % 3 === 0) ? '#ffe8f3' : (i % 3 === 1 ? '#ffc9e1' : '#f293bd');
-            else if (ty < 124) col = (i % 3 === 0) ? '#ffd1e6' : (i % 3 === 1 ? '#e887b2' : '#c7618f');
-            else col = (i % 2 === 0) ? '#d975a1' : '#9c406b';
-            px(g, tx, ty, 3, 2, col);
-            if (i % 2 === 0) px(g, tx + 1, ty - 1, 2, 3, col);
+          // 3) Tiny delicate stray blossom sprigs (2-3.5px) hovering 1-3px off the feathery tips!
+          const sprigCount = Math.max(6, Math.round((rx + ry) * 0.14));
+          for (let i = 0; i < sprigCount; i++) {
+            const ang = hash2(bi * 67 + i, 131) * Math.PI * 2;
+            const radOut = 1.03 + hash2(bi * 67 + i, 149) * 0.13;
+            const lx = Math.cos(ang) * rx * radOut;
+            const ly = Math.sin(ang) * ry * radOut;
+            const tx = cx + lx * cosT - ly * sinT;
+            const ty = cy + lx * sinT + ly * cosT;
+            const tr = 2.0 + hash2(bi * 67 + i, 163) * 1.4;
+            stampTuft(tx, ty, tr, cx, cy, rx, ry, litBias + 0.08);
           }
         });
+
+        // Carve optional airy sky-window pockets so branches peek gracefully through the canopy!
+        if (opts.airPockets) {
+          opts.airPockets.forEach(([px0, py0, prx, pry], pi) => {
+            const x0 = Math.max(0, Math.floor(px0 - prx - 3));
+            const x1 = Math.min(W - 1, Math.ceil(px0 + prx + 3));
+            const y0 = Math.max(0, Math.floor(py0 - pry - 3));
+            const y1 = Math.min(H - 1, Math.ceil(py0 + pry + 3));
+            for (let y = y0; y <= y1; y++) {
+              for (let x = x0; x <= x1; x++) {
+                const dx = (x - px0) / prx;
+                const dy = (y - py0) / pry;
+                const j = 0.78 + 0.42 * clusterNoise(x + pi * 19, y, 3.6);
+                if (dx * dx + dy * dy < j * j) {
+                  toneBuf[y * W + x] = -1;
+                }
+              }
+            }
+          });
+        }
+
+        // Rasterize pixels + 1px selective rim outline (soft rosy top, deep berry-plum bottom!)
+        const out = makeCanvas(W, H);
+        const oImg = out.ctx.createImageData(W, H);
+        const od = oImg.data;
+        const rimTopRgb = hexToRgb(isBack ? '#9e4770' : '#cc6c97');
+        const rimMidRgb = hexToRgb(isBack ? '#782c52' : '#9c3e6b');
+        const rimBotRgb = hexToRgb(isBack ? '#4f1b36' : '#5e2040');
+
+        for (let y = 0; y < H; y++) {
+          const rowOff = y * W;
+          for (let x = 0; x < W; x++) {
+            const idx = rowOff + x;
+            const t = toneBuf[idx];
+            const p4 = idx * 4;
+            if (t >= 0) {
+              const rgb = palette[t];
+              od[p4] = rgb[0]; od[p4 + 1] = rgb[1]; od[p4 + 2] = rgb[2]; od[p4 + 3] = 255;
+            } else if (outlineMode) {
+              // Selective pixel outline on 4-connected perimeter pixels
+              const up = y > 0 ? toneBuf[idx - W] : -1;
+              const dn = y < H - 1 ? toneBuf[idx + W] : -1;
+              const lt = x > 0 ? toneBuf[idx - 1] : -1;
+              const rt = x < W - 1 ? toneBuf[idx + 1] : -1;
+              const maxNbr = Math.max(up, dn, lt, rt);
+              if (maxNbr >= 0) {
+                // Bottom edge (neighbor above is filled) gets deep plum shadow; sunlit top edge gets soft rose!
+                let col;
+                if (up >= 0 && dn < 0) col = rimBotRgb;
+                else if (maxNbr >= 4) col = rimTopRgb;
+                else if (maxNbr >= 2) col = rimMidRgb;
+                else col = rimBotRgb;
+                od[p4] = col[0]; od[p4 + 1] = col[1]; od[p4 + 2] = col[2]; od[p4 + 3] = 255;
+              }
+            }
+          }
+        }
+        out.ctx.putImageData(oImg, 0, 0);
+
+        // Integrated delicate pixel-art cherry blossom sparkles (melts organically on sunlit boughs!)
+        if (!isBack) {
+          const og = out.ctx;
+          boughs.forEach((b, bi) => {
+            const count = Math.max(3, Math.round((b.rx + b.ry) * 0.08));
+            for (let i = 0; i < count; i++) {
+              const ang = hash2(bi * 53 + i, 211) * Math.PI * 2;
+              const rad = Math.sqrt(hash2(bi * 53 + i, 227)) * 0.80;
+              const fx = Math.round(b.cx + Math.cos(ang) * b.rx * rad);
+              const fy = Math.round(b.cy + Math.sin(ang) * b.ry * rad);
+              if (fx < 3 || fx >= W - 3 || fy < 3 || fy >= H - 3) continue;
+              const t = toneBuf[fy * W + fx];
+              if (t < 3) continue;
+              // Tiny soft 4-5px blossom highlight matching local sunlit brightness
+              const petalCol = t >= 4 ? '#fff9fc' : '#ffd9eb';
+              const centerCol = t >= 4 ? '#ffe28a' : '#f29bc2';
+              px(og, fx - 1, fy - 1, 1, 1, petalCol);
+              px(og, fx + 1, fy - 1, 1, 1, petalCol);
+              px(og, fx - 1, fy + 1, 1, 1, petalCol);
+              px(og, fx + 1, fy + 1, 1, 1, petalCol);
+              px(og, fx,     fy,     1, 1, centerCol);
+            }
+          });
+        }
+
+        targetCtx.drawImage(out.canvas, 0, 0);
+      }
+
+      // Compatibility wrapper used by the Staff Coming Soon wall corner branches
+      function drawOrganicSakuraMass(g, L, puffs) {
+        const W = g.canvas.width;
+        const H = g.canvas.height;
+        const boughs = puffs.map(([x, y, r]) => ({
+          cx: x,
+          cy: y,
+          rx: Math.round(r * 1.18),
+          ry: Math.round(r * 0.92),
+          tilt: 0,
+          litBias: 0.04
+        }));
+        paintSakuraBoughs(g, W, H, boughs, { isBack: false, outline: true, seed: 31 });
       }
 
       function rebuildGachaScene(W, H) {
@@ -7046,166 +7201,218 @@
           if (i % 4 === 0) px(g, px0 + 1, py0 + 1, 2, 1, '#e878a8');
         }
 
+        // Soft cool dappled canopy shadow cast beneath the cherry blossom tree
+        g.save();
+        g.fillStyle = 'rgba(98, 66, 108, 0.18)';
+        g.beginPath();
+        g.ellipse(treeX + 6, treeBaseY + 12, 128, 19, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = 'rgba(98, 66, 108, 0.14)';
+        g.beginPath();
+        g.ellipse(treeX - 18, treeBaseY + 10, 86, 13, 0, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+
         gachaState.bgLayer = bg.canvas;
 
-        // 2) SAKURA TREE BACK CANOPY LAYER (deep shaded rear blooms behind Chino!)
+        // 2) SAKURA TREE BACK CANOPY LAYER (deep mauve-rose rear blossom boughs behind branches & Chino!)
         const tBack = makeCanvas(W, H);
         const tbg = tBack.ctx;
-        const Lb = createHardLayer(W, H);
-        const backPuffs = [
-          [treeX - 188, 92, 24], [treeX - 160, 118, 22], [treeX - 134, 140, 20],
-          [treeX - 102, 132, 24], [treeX - 70, 146, 20], [treeX - 144, 66, 28],
-          [treeX + 54,  136, 22], [treeX + 86,  144, 24], [treeX + 118, 134, 22],
-          [treeX + 148, 122, 24], [treeX + 178, 104, 24], [treeX + 196, 82, 20],
-          [treeX + 24,  118, 26], [treeX - 38,  112, 26]
+        const backBoughs = [
+          // Deep recessed lower-left & mid-left shaded foliage
+          { cx: treeX - 146, cy: 138, rx: 44, ry: 24, tilt: -0.14, litBias: -0.14 },
+          { cx: treeX - 88,  cy: 146, rx: 46, ry: 24, tilt: -0.06, litBias: -0.16 },
+          // Shaded interior core behind main branch fork
+          { cx: treeX - 16,  cy: 122, rx: 56, ry: 32, tilt: 0.02,  litBias: -0.18 },
+          // Deep shaded right arch behind branches & framing above Chino
+          { cx: treeX + 68,  cy: 138, rx: 48, ry: 24, tilt: 0.10,  litBias: -0.15 },
+          { cx: treeX + 132, cy: 134, rx: 46, ry: 24, tilt: 0.16,  litBias: -0.12 },
+          // Upper-back crown depth
+          { cx: treeX - 58,  cy: 72,  rx: 56, ry: 30, tilt: -0.08, litBias: -0.06 },
+          { cx: treeX + 46,  cy: 76,  rx: 54, ry: 28, tilt: 0.08,  litBias: -0.08 }
         ];
-        drawOrganicSakuraMass(tbg, Lb, backPuffs);
+        paintSakuraBoughs(tbg, W, H, backBoughs, { isBack: true, outline: true, seed: 19 });
         gachaState.treeBackLayer = tBack.canvas;
 
-        // 3) SAKURA TREE FOREGROUND TRUNK + ORGANIC MULTI-PUFF BLOSSOM CANOPY
-        //    Right trunk edge near (treeX + 27) cleanly occludes the left ~62% of Chino!
+        // 3) SAKURA TREE FOREGROUND TRUNK + GRACEFUL CURVING BRANCHES + FEATHERY MULTI-TIER CANOPY
+        //    Right trunk edge passes cleanly through x ≈ treeX + 25..27 so Kafū Chino peeks seamlessly!
         const tFront = makeCanvas(W, H);
         const tfg = tFront.ctx;
         const Lf = createHardLayer(W, H);
 
+        // Helper: draws a smooth tapering curved wooden branch via sampled normals
+        function fillCurvedBranch(c, x0, y0, cx0, cy0, x1, y1, r0, r1) {
+          const steps = 14;
+          const leftPts = [];
+          const rightPts = [];
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const mt = 1 - t;
+            const bx = mt * mt * x0 + 2 * mt * t * cx0 + t * t * x1;
+            const by = mt * mt * y0 + 2 * mt * t * cy0 + t * t * y1;
+            let tx = 2 * mt * (cx0 - x0) + 2 * t * (x1 - cx0);
+            let ty = 2 * mt * (cy0 - y0) + 2 * t * (y1 - cy0);
+            const tl = Math.hypot(tx, ty) || 1;
+            tx /= tl; ty /= tl;
+            const nx = -ty, ny = tx;
+            const rad = r0 + (r1 - r0) * t;
+            leftPts.push([bx + nx * rad, by + ny * rad]);
+            rightPts.push([bx - nx * rad, by - ny * rad]);
+          }
+          c.beginPath();
+          c.moveTo(leftPts[0][0], leftPts[0][1]);
+          for (let i = 1; i <= steps; i++) c.lineTo(leftPts[i][0], leftPts[i][1]);
+          for (let i = steps; i >= 0; i--) c.lineTo(rightPts[i][0], rightPts[i][1]);
+          c.closePath();
+          c.fill();
+        }
+
         const trunkBuf = makeCanvas(W, H);
         const tg = trunkBuf.ctx;
+
+        // 3a. Base mahogany silhouette: gnarled roots + gracefully tapered trunk + sweeping curved boughs
         Lf.stamp(tg, (c) => {
+          // Main trunk & flared organic roots (sleek ~40px mid-trunk, right bark aligns at treeX + 25..27!)
           c.beginPath();
-          // Organic gnarled roots & curving sakura trunk
-          c.moveTo(treeX - 66, treeBaseY + 7);
-          c.quadraticCurveTo(treeX - 42, treeBaseY - 4, treeX - 31, treeBaseY - 44);
-          c.quadraticCurveTo(treeX - 24, treeBaseY - 108, treeX - 32, treeBaseY - 168);
-          // Sweeping gnarled left boughs reaching into blossom clusters
-          c.lineTo(treeX - 138, 102);
-          c.lineTo(treeX - 126, 88);
-          c.lineTo(treeX - 62, 122);
-          c.lineTo(treeX - 88, 66);
-          c.lineTo(treeX - 72, 60);
-          c.lineTo(treeX - 24, 136);
-          // Central crown fork
-          c.lineTo(treeX - 6, 76);
-          c.lineTo(treeX + 14, 80);
-          c.lineTo(treeX + 14, 136);
-          // Graceful right sweeping limbs arching high above Chino!
-          c.lineTo(treeX + 132, 90);
-          c.lineTo(treeX + 140, 104);
-          c.lineTo(treeX + 76, 132);
-          c.quadraticCurveTo(treeX + 46, 148, treeX + 26, treeBaseY - 148);
-          // Smooth right trunk contour (Chino peeks right from behind x ≈ treeX + 27!)
-          c.quadraticCurveTo(treeX + 27, treeBaseY - 92, treeX + 30, treeBaseY - 42);
-          c.quadraticCurveTo(treeX + 40, treeBaseY - 8, treeX + 68, treeBaseY + 7);
-          // Organic curving root toes gripping the grassy knoll
-          c.quadraticCurveTo(treeX + 44, treeBaseY + 11, treeX + 28, treeBaseY + 2);
-          c.quadraticCurveTo(treeX + 12, treeBaseY + 14, treeX - 4, treeBaseY + 4);
-          c.quadraticCurveTo(treeX - 24, treeBaseY + 13, treeX - 38, treeBaseY + 3);
-          c.quadraticCurveTo(treeX - 52, treeBaseY + 10, treeX - 66, treeBaseY + 7);
+          c.moveTo(treeX - 58, treeBaseY + 7);
+          c.quadraticCurveTo(treeX - 34, treeBaseY - 4, treeX - 24, treeBaseY - 40);
+          c.quadraticCurveTo(treeX - 15, treeBaseY - 102, treeX - 21, 174);
+          c.quadraticCurveTo(treeX - 24, 152, treeX - 12, 138);
+          c.lineTo(treeX + 14, 138);
+          c.quadraticCurveTo(treeX + 25, 158, treeX + 25, treeBaseY - 134);
+          // Smooth right bark edge (Chino peeks from behind x ≈ treeX + 25..27 & grips here!)
+          c.quadraticCurveTo(treeX + 26, treeBaseY - 88, treeX + 28, treeBaseY - 40);
+          c.quadraticCurveTo(treeX + 36, treeBaseY - 8, treeX + 60, treeBaseY + 7);
+          // Organic root toes gripping mossy knoll
+          c.quadraticCurveTo(treeX + 40, treeBaseY + 11, treeX + 24, treeBaseY + 2);
+          c.quadraticCurveTo(treeX + 10, treeBaseY + 13, treeX - 2, treeBaseY + 4);
+          c.quadraticCurveTo(treeX - 18, treeBaseY + 12, treeX - 32, treeBaseY + 3);
+          c.quadraticCurveTo(treeX - 46, treeBaseY + 10, treeX - 58, treeBaseY + 7);
           c.closePath();
           c.fill();
-        }, '#59333c', 105);
 
-        // Deep shaded right bark face
+          // Sweeping gnarled primary & secondary cherry-tree boughs arching into canopy!
+          // 1) Long graceful far-left arching bough
+          fillCurvedBranch(c, treeX - 10, 174, treeX - 66, 146, treeX - 144, 124, 12, 3.2);
+          fillCurvedBranch(c, treeX - 64, 145, treeX - 98, 118, treeX - 124, 94, 6.2, 2.4);
+          fillCurvedBranch(c, treeX - 100, 134, treeX - 138, 136, treeX - 168, 132, 4.2, 1.6);
+          // 2) Upper-left arching crown limb
+          fillCurvedBranch(c, treeX - 8, 164, treeX - 42, 118, treeX - 82, 76, 10, 3.0);
+          fillCurvedBranch(c, treeX - 42, 114, treeX - 30, 86, treeX - 44, 60, 5.5, 2.0);
+          // 3) Central rising crown limb
+          fillCurvedBranch(c, treeX + 4, 160, treeX + 14, 112, treeX - 4, 62, 9.5, 2.8);
+          fillCurvedBranch(c, treeX + 8, 108, treeX + 34, 88, treeX + 54, 68, 5.5, 2.2);
+          // 4) Graceful sweeping right arch framing Kafū Chino underneath!
+          fillCurvedBranch(c, treeX + 12, 172, treeX + 64, 140, treeX + 142, 118, 11, 3.0);
+          fillCurvedBranch(c, treeX + 66, 140, treeX + 96, 112, treeX + 114, 88, 5.8, 2.2);
+          fillCurvedBranch(c, treeX + 102, 126, treeX + 138, 130, treeX + 168, 126, 4.0, 1.6);
+        }, '#5c333f', 104);
+
+        // 3b. Deep espresso-plum shadow along right side of trunk & undersides of boughs
         Lf.stamp(tg, (c) => {
           c.beginPath();
-          c.moveTo(treeX + 4, treeBaseY - 155);
-          c.quadraticCurveTo(treeX + 15, treeBaseY - 90, treeX + 13, treeBaseY + 4);
-          c.lineTo(treeX + 62, treeBaseY + 6);
-          c.quadraticCurveTo(treeX + 36, treeBaseY - 22, treeX + 28, treeBaseY - 90);
-          c.quadraticCurveTo(treeX + 28, treeBaseY - 132, treeX + 44, 152);
+          c.moveTo(treeX + 6, 152);
+          c.quadraticCurveTo(treeX + 13, treeBaseY - 96, treeX + 11, treeBaseY + 4);
+          c.lineTo(treeX + 55, treeBaseY + 6);
+          c.quadraticCurveTo(treeX + 34, treeBaseY - 18, treeX + 26, treeBaseY - 88);
+          c.quadraticCurveTo(treeX + 25, 164, treeX + 36, 156);
           c.closePath();
           c.fill();
-        }, '#3d2029', 112);
+          // Smooth underside branch shadows hugging the curved boughs
+          fillCurvedBranch(c, treeX - 10, 179, treeX - 66, 152, treeX - 140, 127, 6.2, 1.6);
+          fillCurvedBranch(c, treeX + 16, 177, treeX + 66, 146, treeX + 140, 121, 6.2, 1.6);
+        }, '#391d27', 110);
 
-        // Warm sunlit mahogany bark on left side
+        // 3c. Warm sunlit rose-chestnut left trunk face & upper branch highlights
         Lf.stamp(tg, (c) => {
           c.beginPath();
-          c.moveTo(treeX - 26, treeBaseY - 156);
-          c.quadraticCurveTo(treeX - 22, treeBaseY - 96, treeX - 24, treeBaseY - 40);
-          c.quadraticCurveTo(treeX - 32, treeBaseY - 8, treeX - 56, treeBaseY + 5);
-          c.lineTo(treeX - 20, treeBaseY + 4);
-          c.quadraticCurveTo(treeX - 12, treeBaseY - 60, treeX - 10, treeBaseY - 148);
+          c.moveTo(treeX - 18, 168);
+          c.quadraticCurveTo(treeX - 14, treeBaseY - 100, treeX - 20, treeBaseY - 38);
+          c.quadraticCurveTo(treeX - 28, treeBaseY - 8, treeX - 49, treeBaseY + 5);
+          c.lineTo(treeX - 18, treeBaseY + 4);
+          c.quadraticCurveTo(treeX - 10, treeBaseY - 58, treeX - 5, 162);
           c.closePath();
           c.fill();
-        }, '#804f57', 112);
+          fillCurvedBranch(c, treeX - 14, 168, treeX - 66, 141, treeX - 130, 122, 4.0, 1.2);
+          fillCurvedBranch(c, treeX + 10, 166, treeX + 62, 135, treeX + 130, 116, 3.8, 1.2);
+          fillCurvedBranch(c, treeX - 10, 158, treeX - 43, 114, treeX - 78, 76, 3.8, 1.2);
+        }, '#86505b', 112);
 
-        // Soft lavender sky-rim light along left trunk silhouette
+        // 3d. Delicate soft lavender-pink sky rim along sunlit left trunk silhouette
         Lf.stamp(tg, (c) => {
-          c.beginPath();
-          c.moveTo(treeX - 27, treeBaseY - 144);
-          c.lineTo(treeX - 23, treeBaseY - 144);
-          c.lineTo(treeX - 21, treeBaseY - 44);
-          c.lineTo(treeX - 25, treeBaseY - 44);
-          c.closePath();
-          c.fill();
-        }, '#b08b9e', 115);
+          fillCurvedBranch(c, treeX - 20, 178, treeX - 17, treeBaseY - 94, treeX - 22, treeBaseY - 44, 1.8, 1.6);
+        }, '#b88c9e', 114);
 
-        // Cherry-bark horizontal lenticels + charming small trunk knot
-        for (let by = treeBaseY - 142; by < treeBaseY - 10; by += 11) {
-          const lx = treeX - 16 + ((by * 7) % 18);
-          px(tg, lx, by, 10, 1, '#2b151c');
-          px(tg, lx + 1, by + 1, 7, 1, '#94636a');
+        // 3e. Subtle curved vertical bark grain + authentic horizontal sakura lenticels + tiny knot
+        for (let by = 186; by < treeBaseY - 12; by += 12) {
+          const curveShift = Math.round(Math.sin((by - 180) * 0.025) * 3);
+          const lx = treeX - 12 + curveShift + ((by * 5) % 16);
+          const lw = 6 + ((by * 3) % 5);
+          px(tg, lx, by, lw, 1, '#2b151d');
+          px(tg, lx + 1, by + 1, Math.max(3, lw - 2), 1, '#99656f');
         }
-        px(tg, treeX - 10, treeBaseY - 88, 6, 8, '#2b151c');
-        px(tg, treeX - 9, treeBaseY - 87, 4, 6, '#4a2931');
-        px(tg, treeX - 8, treeBaseY - 85, 2, 3, '#2b151c');
+        // Subtle vertical bark crevice shadow near root flare
+        px(tg, treeX - 2, treeBaseY - 26, 2, 22, '#2d161e');
+        px(tg, treeX - 1, treeBaseY - 24, 1, 18, '#472530');
+        // Small charming sakura bark knot
+        px(tg, treeX - 6, treeBaseY - 92, 5, 7, '#29141b');
+        px(tg, treeX - 5, treeBaseY - 91, 3, 5, '#4c2933');
+        px(tg, treeX - 4, treeBaseY - 89, 2, 2, '#29141b');
 
-        const trunkOutlined = addPixelOutline(trunkBuf.canvas, '#261219', false);
+        const trunkOutlined = addPixelOutline(trunkBuf.canvas, '#241118', false);
         tfg.drawImage(trunkOutlined, 0, 0);
 
-        // Foreground ORGANIC multi-cluster cherry blossom canopy (60+ scalloped blossom tufts!)
-        const frontCanopy = makeCanvas(W, H);
-        const fcg = frontCanopy.ctx;
-        const frontPuffs = [
-          // Upper billowing sunlit crown
-          [treeX - 196, 56, 26], [treeX - 166, 36, 30], [treeX - 130, 22, 32],
-          [treeX - 92,  14, 34], [treeX - 48,  10, 36], [treeX - 2,   8,  36],
-          [treeX + 44,  12, 34], [treeX + 88,  18, 32], [treeX + 132, 28, 30],
-          [treeX + 172, 46, 28], [treeX + 206, 68, 22],
-          // Mid volumetric blossom boughs (with slight airy gaps showing dark branches!)
-          [treeX - 184, 88, 24], [treeX - 146, 74, 28], [treeX - 106, 58, 28],
-          [treeX - 62,  52, 30], [treeX - 18,  48, 30], [treeX + 28,  52, 30],
-          [treeX + 74,  58, 28], [treeX + 118, 68, 28], [treeX + 158, 82, 24],
-          [treeX + 190, 98, 20],
-          // Lower scalloped overhanging floral clusters framing the tree & Chino
-          [treeX - 156, 110, 22], [treeX - 122, 102, 24], [treeX - 82, 92, 24],
-          [treeX - 42,  96,  24], [treeX + 2,   90,  26], [treeX + 46, 96, 24],
-          [treeX + 88,  102, 24], [treeX + 128, 108, 22], [treeX + 162, 114, 18],
-          // Delicate cascading blossom fringes
-          [treeX - 108, 126, 18], [treeX - 58, 122, 20], [treeX - 14, 126, 20],
-          [treeX + 34,  124, 18], [treeX + 78, 128, 18], [treeX + 116, 130, 16],
-          [treeX - 36,  144, 14], [treeX + 58, 142, 14]
+        // 3f. FOREGROUND LUSH MULTI-TIERED PAINTERLY SAKURA CANOPY
+        //     Graceful asymmetric crown peaking near y ≈ 24..30 so blue sky breathes cleanly above!
+        const frontBoughs = [
+          // Tier 1 (Mid-lower outer sweeping boughs with soft drooping tips)
+          { cx: treeX - 166, cy: 122, rx: 48, ry: 25, tilt: -0.18, litBias: -0.05 },
+          { cx: treeX - 118, cy: 108, rx: 54, ry: 27, tilt: -0.10, litBias: 0.00 },
+          { cx: treeX + 160, cy: 120, rx: 48, ry: 25, tilt: 0.16,  litBias: -0.06 },
+          { cx: treeX + 110, cy: 108, rx: 54, ry: 27, tilt: 0.10,  litBias: -0.02 },
+          // Tier 2 (Lush mid-upper bough clouds arching across trunk fork)
+          { cx: treeX - 88,  cy: 74,  rx: 56, ry: 30, tilt: -0.12, litBias: 0.06 },
+          { cx: treeX + 76,  cy: 76,  rx: 56, ry: 30, tilt: 0.12,  litBias: 0.04 },
+          { cx: treeX - 18,  cy: 86,  rx: 60, ry: 30, tilt: -0.04, litBias: 0.03 },
+          // Tier 3 (Soaring sunlit crown clouds — cleanly below y = 12 so sky shows above!)
+          { cx: treeX - 50,  cy: 48,  rx: 54, ry: 26, tilt: -0.08, litBias: 0.12 },
+          { cx: treeX + 14,  cy: 44,  rx: 58, ry: 26, tilt: 0.05,  litBias: 0.13 },
+          { cx: treeX + 66,  cy: 56,  rx: 44, ry: 22, tilt: 0.12,  litBias: 0.09 },
+          // Tier 4 (Delicate front overhanging blossom clusters framing Chino & lower limbs)
+          { cx: treeX - 46,  cy: 122, rx: 38, ry: 20, tilt: -0.08, litBias: -0.03 },
+          { cx: treeX + 42,  cy: 120, rx: 40, ry: 20, tilt: 0.08,  litBias: -0.02 }
         ];
-        drawOrganicSakuraMass(fcg, Lf, frontPuffs);
-
-        // Crisp hand-placed 5-petal hero cherry blossoms dotting canopy edges
-        const heroBlooms = [
-          [treeX - 178, 98,  5.5], [treeX - 134, 126, 6.2], [treeX - 88,  112, 6.0],
-          [treeX - 42,  146, 5.8], [treeX - 8,   136, 6.2], [treeX + 44,  144, 6.0],
-          [treeX + 88,  136, 6.2], [treeX + 132, 126, 5.8], [treeX + 174, 108, 5.5],
-          [treeX - 118, 68,  5.6], [treeX + 18,  72,  5.8], [treeX + 104, 74,  5.6]
+        // Subtle natural sky/branch peek pockets between tiers so the cherry-wood boughs breathe!
+        const airPockets = [
+          [treeX - 58, 108, 12, 7],
+          [treeX + 26, 102, 13, 7],
+          [treeX + 82, 104, 11, 6]
         ];
-        heroBlooms.forEach(([bx, by, br]) => drawPixelSakuraFlower(fcg, bx, by, br));
+        paintSakuraBoughs(tfg, W, H, frontBoughs, {
+          isBack: false,
+          outline: true,
+          seed: 43,
+          airPockets
+        });
 
-        // Dainty dangling cherry blossom twigs on both sides
-        px(fcg, treeX + 128, 134, 2, 22, '#5e353b');
-        drawPixelSakuraFlower(fcg, treeX + 129, 156, 5.2);
-        drawPixelSakuraFlower(fcg, treeX + 124, 146, 4.6);
-        px(fcg, treeX - 136, 130, 2, 18, '#5e353b');
-        drawPixelSakuraFlower(fcg, treeX - 135, 148, 5.0);
+        // Re-peek delicate dark cherry branch tips right inside the airy canopy pockets for 3D depth!
+        Lf.stamp(tfg, (c) => {
+          fillCurvedBranch(c, treeX - 48, 118, treeX - 56, 108, treeX - 66, 100, 3.0, 1.4);
+          fillCurvedBranch(c, treeX + 18, 112, treeX + 28, 102, treeX + 38, 94, 2.8, 1.3);
+          fillCurvedBranch(c, treeX + 74, 114, treeX + 84, 106, treeX + 94, 98, 2.6, 1.2);
+        }, '#4a2631', 110);
 
-        const canopyOutlined = addPixelOutline(frontCanopy.canvas, '#782d52', false);
-        tfg.drawImage(canopyOutlined, 0, 0);
-
-        // Tiny organic blades of grass hugging the gnarled root toes
-        for (let gx = treeX - 62; gx <= treeX + 64; gx += 9) {
+        // Tiny organic blades of grass & fallen petals hugging the gnarled root toes
+        for (let gx = treeX - 58; gx <= treeX + 60; gx += 8) {
           const gy = treeBaseY + 2 + ((gx * 3) % 4);
-          px(tfg, gx, gy, 2, 5, '#599466');
+          px(tfg, gx, gy, 2, 5, '#558f62');
           px(tfg, gx + 2, gy + 1, 2, 4, '#a6e0a2');
+          if (gx % 16 === 0) px(tfg, gx + 3, gy + 3, 2, 2, '#ffc9e2');
         }
 
         gachaState.treeFrontLayer = tFront.canvas;
 
-        // Position anchor for Kafū Chino peeking right behind trunk right edge (treeX + 27)
+        // Position anchor for Kafū Chino peeking right behind trunk right edge (treeX + 25..27)
         gachaState.chinoAnchorX = treeX - 17;
         gachaState.chinoAnchorY = treeBaseY - 166;
 
@@ -7577,7 +7784,7 @@
           [W - 86, 54, 20], [W - 126, 70, 18], [W - 152, 84, 14], [W - 14, 74, 16]
         ];
         drawOrganicSakuraMass(cg, L, wallPuffs);
-        g.drawImage(addPixelOutline(canopyBuf.canvas, '#6b2848', false), 0, 0);
+        g.drawImage(canopyBuf.canvas, 0, 0);
 
         // Hero crisp 5-petal sakura blossoms dotting the branches
         [
