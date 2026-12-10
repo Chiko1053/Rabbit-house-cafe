@@ -348,7 +348,7 @@
     /* ==================== PC HINT STRIP ==================== */
     .hint-strip {
       position: fixed;
-      bottom: 10px;
+      bottom: 86px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 18;
@@ -374,6 +374,158 @@
       color: var(--brass-hi);
     }
 
+    /* ==================== FLOATING BOTTOM BUFF BAR ==================== */
+    #buff-bar {
+      position: fixed;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(560px, calc(100vw - 16px));
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      padding: 6px;
+      background: linear-gradient(180deg, rgba(44, 26, 17, 0.94) 0%, rgba(24, 14, 9, 0.96) 100%);
+      border: 2px solid var(--walnut-ink);
+      box-shadow: inset 0 1px 0 var(--walnut-light), 0 6px 18px rgba(0, 0, 0, 0.62);
+      border-radius: 10px;
+    }
+
+    body.mode-mobile #buff-bar {
+      left: 6px;
+      right: 6px;
+      bottom: 6px;
+      transform: none;
+      width: auto;
+      gap: 5px;
+      padding: 5px;
+    }
+
+    .buff-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 20px 6px 9px;
+      background: linear-gradient(180deg, #5c3926 0%, #362014 100%);
+      border: 2px solid var(--walnut-ink);
+      box-shadow: inset 0 1px 0 #8a5c40, 0 3px 0 var(--walnut-ink);
+      border-radius: 7px;
+      color: var(--cream);
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      overflow: hidden;
+      transition: transform 0.1s ease, filter 0.12s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    .buff-btn:hover:not(.active) {
+      filter: brightness(1.13);
+      border-color: #6fdbf5;
+      transform: translateY(-1px);
+    }
+
+    .buff-btn:active:not(.active) {
+      transform: translateY(1px);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+
+    .buff-btn.unaffordable {
+      opacity: 0.66;
+    }
+
+    .buff-btn.active {
+      opacity: 1;
+      border-color: #8ce9ff;
+      background: linear-gradient(180deg, #215266 0%, #143240 100%);
+      box-shadow:
+        inset 0 1px 0 #9eedff,
+        0 0 12px rgba(124, 232, 255, 0.35),
+        0 3px 0 var(--walnut-ink);
+      cursor: default;
+    }
+
+    .buff-btn.shake {
+      animation: btnShake 0.28s ease;
+      border-color: var(--crimson-hi);
+    }
+
+    .buff-btn::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 4px;
+      width: var(--buff-pct, 0%);
+      background: linear-gradient(90deg, #35b2d6 0%, #9eedff 100%);
+      pointer-events: none;
+      transition: width 0.2s linear;
+    }
+
+    .buff-time-tag {
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      font-size: 0.59rem;
+      font-weight: 900;
+      color: var(--cream-dim);
+      background: var(--walnut-deep);
+      border: 1px solid var(--walnut-light);
+      padding: 0 5px;
+      border-radius: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .buff-btn.active .buff-time-tag {
+      color: #0b2029;
+      background: linear-gradient(180deg, #9eedff 0%, #4ec4e6 100%);
+      border-color: var(--walnut-ink);
+    }
+
+    .buff-cost-tag {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      font-size: 0.65rem;
+      font-weight: 900;
+      color: #8ce9ff;
+      text-shadow: 1px 1px 0 var(--walnut-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .buff-btn.active .buff-cost-tag {
+      color: #9ff7b5;
+      font-size: 0.58rem;
+      letter-spacing: 0.04em;
+    }
+
+    .buff-icon {
+      font-size: 1.15rem;
+      line-height: 1;
+      filter: drop-shadow(0 1px 0 var(--walnut-ink));
+    }
+
+    .buff-label {
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.15;
+      color: var(--cream);
+      text-shadow: 1px 1px 0 var(--walnut-ink);
+    }
+
+    body.mode-mobile .buff-btn {
+      padding: 18px 4px 8px;
+      min-height: 62px;
+    }
+
+    body.mode-mobile .buff-label {
+      font-size: 0.64rem;
+    }
+
     @keyframes urgentPulse {
       0%, 100% { filter: brightness(1.0); }
       50% { filter: brightness(1.16); }
@@ -389,7 +541,7 @@
     /* ==================== MOBILE TOUCH D-PAD ==================== */
     #touch-dpad {
       position: fixed;
-      bottom: 14px;
+      bottom: 84px;
       left: 8px;
       z-index: 25;
       display: none;
@@ -918,7 +1070,7 @@
       .brand-badge { display: none; }
       .hud-pill { font-size: 0.66rem; padding: 2px 5px; }
       .cafe-btn { font-size: 0.65rem; padding: 3px 6px; }
-      .hint-strip { font-size: 0.6rem; bottom: 8px; }
+      .hint-strip { font-size: 0.6rem; bottom: 82px; }
     }
   </style>
 </head>
@@ -994,6 +1146,30 @@
   <div class="hint-strip">
     Click customer order to brew &amp; serve • Pet the rabbit! • <kbd>L</kbd> Lighting • <kbd>V</kbd> View • <kbd>M</kbd> Music • <kbd>WASD</kbd>+<kbd>Shift</kbd>
   </div>
+
+  <!-- ==================== FLOATING BOTTOM BUFF BAR ==================== -->
+  <section id="buff-bar" aria-label="Café Buffs">
+    <button class="buff-btn" data-buff="rush_hour" id="buff-rush_hour">
+      <span class="buff-time-tag" id="buff-time-rush_hour">5m</span>
+      <span class="buff-cost-tag" id="buff-cost-rush_hour">💎10</span>
+      <span class="buff-icon">🔥</span>
+      <span class="buff-label">Rush Hour</span>
+    </button>
+
+    <button class="buff-btn" data-buff="working_rush" id="buff-working_rush">
+      <span class="buff-time-tag" id="buff-time-working_rush">5m</span>
+      <span class="buff-cost-tag" id="buff-cost-working_rush">💎10</span>
+      <span class="buff-icon">⚡</span>
+      <span class="buff-label">Working in a Rush</span>
+    </button>
+
+    <button class="buff-btn" data-buff="generous_guests" id="buff-generous_guests">
+      <span class="buff-time-tag" id="buff-time-generous_guests">5m</span>
+      <span class="buff-cost-tag" id="buff-cost-generous_guests">💎20</span>
+      <span class="buff-icon">🎁</span>
+      <span class="buff-label">Generous Guests</span>
+    </button>
+  </section>
 
   <!-- ==================== STAFF HIRING & UPGRADE MODAL ==================== -->
   <div class="modal-backdrop" id="staffModal" role="dialog" aria-modal="true" aria-labelledby="staffModalTitle">
@@ -1223,34 +1399,34 @@
         }
       },
       trainee: {
-        // Cocoa Hoto — Pastel pink Rabbit House vest, red bow-tie, long black skirt, floral clip
+        // Mina — Warm honey-brown ponytail, amber café vest, forest green bow-tie
         outfitType: 'staff_trainee',
-        hairStyle: 'bob', hairBase: '#d48d72', hairDark: '#995c47', hairHi: '#f5bba6',
-        eyeColor: '#8c4b6e', eyeHi: '#c77aa3', skinBase: '#fce4d2', skinShade: '#e3bca0', accessory: 'flowerclip',
+        hairStyle: 'ponytail', hairBase: '#a86c3e', hairDark: '#6e4221', hairHi: '#d99d6c',
+        eyeColor: '#7a4c28', eyeHi: '#b87e4d', skinBase: '#fce4d2', skinShade: '#e3bca0', accessory: 'none',
         outfit: {
-          shirt: '#ffffff', vest: '#f2a2b0', vestHi: '#ffc2cd', vestDark: '#c97585',
-          apron: '#211f26', apronShade: '#141318', bow: '#c92e3e', pants: '#1e1d24', shoes: '#3b2218'
+          shirt: '#ffffff', vest: '#c98c4b', vestHi: '#e8b474', vestDark: '#915d29',
+          apron: '#241c18', apronShade: '#140f0d', bow: '#366b47', pants: '#1e1a18', shoes: '#3b2218'
         }
       },
       employee: {
-        // Chino Kafū — Pale cobalt-blue Rabbit House vest, dark blue bow-tie, periwinkle hair, X-clips & Tippy on head!
+        // Nora — Espresso short hair, rounded glasses, sage-green barista vest, warm gold bow-tie
         outfitType: 'staff_employee',
-        hairStyle: 'long', hairBase: '#95b2e3', hairDark: '#5e7ab5', hairHi: '#d4e4ff',
-        eyeColor: '#3560a8', eyeHi: '#78abf5', skinBase: '#fdf0e6', skinShade: '#e3cbb8',
-        accessory: 'xclips', tippyHat: true,
+        hairStyle: 'short', hairBase: '#3a3230', hairDark: '#1d1817', hairHi: '#695c58',
+        eyeColor: '#2f6b5c', eyeHi: '#66b09d', skinBase: '#fae2cf', skinShade: '#deb89b',
+        accessory: 'glasses',
         outfit: {
-          shirt: '#ffffff', vest: '#79a8de', vestHi: '#a9cef7', vestDark: '#4d79b0',
-          apron: '#1e2029', apronShade: '#12131a', bow: '#244585', pants: '#1c1e26', shoes: '#2b1b14'
+          shirt: '#ffffff', vest: '#4e8565', vestHi: '#7ab592', vestDark: '#2f5941',
+          apron: '#1e2124', apronShade: '#121417', bow: '#c9933b', pants: '#1c1e24', shoes: '#2b1b14'
         }
       },
       manager: {
-        // Rize Tedeza — Lavender Rabbit House vest, dark violet bow-tie, sweeping purple twintails
+        // Clara — Mahogany wavy hair, vintage beret, burgundy café vest, navy bow-tie
         outfitType: 'staff_manager',
-        hairStyle: 'twintails', hairBase: '#634494', hairDark: '#382261', hairHi: '#a382db',
-        eyeColor: '#56368a', eyeHi: '#9b78db', skinBase: '#fce5d4', skinShade: '#e0bda4', accessory: 'none',
+        hairStyle: 'wavy', hairBase: '#73382c', hairDark: '#421c15', hairHi: '#ad6151',
+        eyeColor: '#593424', eyeHi: '#945f47', skinBase: '#fce5d4', skinShade: '#e0bda4', accessory: 'beret',
         outfit: {
-          shirt: '#ffffff', vest: '#a98fd4', vestHi: '#d1bef5', vestDark: '#785ca6',
-          apron: '#1e1c24', apronShade: '#121017', bow: '#4d2b80', gold: '#ffe699',
+          shirt: '#ffffff', vest: '#9e3f4e', vestHi: '#cc6676', vestDark: '#6b2530',
+          apron: '#1c1a1f', apronShade: '#110f14', bow: '#2d354f', gold: '#ffe699',
           pants: '#1c1a24', shoes: '#261712'
         }
       }
@@ -1341,9 +1517,9 @@
 
     const MAX_STAFF_LEVEL = 5;
     const STAFF_CATALOG = {
-      trainee:  { role: 'trainee',  name: 'Cocoa (Trainee)',  cost: 25,  upgradeCosts: [40, 75, 130, 210],  speed: 86,  brewTime: 1.35, tipPerLevel: 1, spdBars: 3, brewBars: 2, desc: 'Cheerful pink-vest barista who warmly serves guests.' },
-      employee: { role: 'employee', name: 'Chino (Barista)',  cost: 60,  upgradeCosts: [95, 165, 270, 420], speed: 118, brewTime: 0.80, tipPerLevel: 1, spdBars: 4, brewBars: 5, desc: 'Master siphon brewer in pale-blue vest & X-hairclips.' },
-      manager:  { role: 'manager',  name: 'Rize (Senior)',    cost: 120, upgradeCosts: [180, 300, 480, 720], speed: 148, brewTime: 0.55, tipPerLevel: 2, spdBars: 5, brewBars: 5, desc: 'Disciplined lavender-vest ace — slows guest patience drain!' }
+      trainee:  { role: 'trainee',  name: 'Mina (Trainee)',  cost: 25,  upgradeCosts: [40, 75, 130, 210],  speed: 86,  brewTime: 1.35, tipPerLevel: 1, spdBars: 3, brewBars: 2, desc: 'Cheerful amber-vest trainee who warmly serves guests.' },
+      employee: { role: 'employee', name: 'Nora (Barista)',  cost: 60,  upgradeCosts: [95, 165, 270, 420], speed: 118, brewTime: 0.80, tipPerLevel: 1, spdBars: 4, brewBars: 5, desc: 'Focused specialty brewer in sage-green vest & glasses.' },
+      manager:  { role: 'manager',  name: 'Clara (Senior)',  cost: 120, upgradeCosts: [180, 300, 480, 720], speed: 148, brewTime: 0.55, tipPerLevel: 2, spdBars: 5, brewBars: 5, desc: 'Seasoned floor lead in burgundy vest — slows guest patience drain!' }
     };
     const MAX_TOTAL_STAFF = Object.keys(STAFF_CATALOG).length;
 
@@ -1406,6 +1582,23 @@
       }
     ];
 
+    const BUFF_CATALOG = {
+      rush_hour:       { id: 'rush_hour',       name: 'Rush Hour',         icon: '🔥', cost: 10, duration: 300 },
+      working_rush:    { id: 'working_rush',    name: 'Working in a Rush', icon: '⚡', cost: 10, duration: 300 },
+      generous_guests: { id: 'generous_guests', name: 'Generous Guests',   icon: '🎁', cost: 20, duration: 300 }
+    };
+    const BUFF_KEYS = Object.keys(BUFF_CATALOG);
+
+    function createFreshBuffs() {
+      const b = {};
+      BUFF_KEYS.forEach((k) => { b[k] = 0; });
+      return b;
+    }
+
+    function isBuffActive(buffId) {
+      return !!(state.activeBuffs && state.activeBuffs[buffId] > 0);
+    }
+
     function getLocalDateKey(d = new Date()) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -1424,11 +1617,13 @@
       };
     }
 
-    function rollCustomerDiamondTip() {
+    function rollCustomerDiamondTip(extraChance = 0) {
+      const baseTotal = 0.16;
+      const scale = extraChance > 0 ? (baseTotal + extraChance) / baseTotal : 1;
       const r = Math.random();
-      if (r < 0.01) return 5; // 1% chance -> 5 diamonds
-      if (r < 0.06) return 2; // 5% chance -> 2 diamonds
-      if (r < 0.16) return 1; // 10% chance -> 1 diamond
+      if (r < 0.01 * scale) return 5; // 1% base -> 5 diamonds
+      if (r < 0.06 * scale) return 2; // 5% base -> 2 diamonds
+      if (r < 0.16 * scale) return 1; // 10% base -> 1 diamond
       return 0;
     }
 
@@ -1575,6 +1770,7 @@
       hire()   { this.tone(440, 'triangle', 0.12, 0.08, 0); this.tone(554, 'triangle', 0.12, 0.08, 0.07); this.tone(659, 'triangle', 0.20, 0.09, 0.14); },
       upgrade(){ this.tone(523, 'triangle', 0.10, 0.08, 0); this.tone(659, 'triangle', 0.10, 0.08, 0.06); this.tone(784, 'triangle', 0.12, 0.085, 0.12); this.tone(1046, 'sine', 0.24, 0.095, 0.18); },
       diamond(){ this.tone(1046, 'sine', 0.10, 0.07, 0); this.tone(1318, 'sine', 0.12, 0.07, 0.05); this.tone(1568, 'sine', 0.16, 0.075, 0.10); this.tone(2093, 'sine', 0.22, 0.065, 0.15); },
+      buff()   { this.tone(587, 'triangle', 0.10, 0.075, 0); this.tone(784, 'triangle', 0.12, 0.075, 0.05); this.tone(988, 'sine', 0.14, 0.08, 0.10); this.tone(1175, 'sine', 0.24, 0.08, 0.16); },
       sad()    { this.tone(330, 'sine', 0.16, 0.06, 0); this.tone(247, 'sine', 0.24, 0.06, 0.12); }
     };
 
@@ -2025,6 +2221,8 @@
       maxHearts: 5,
       dailyQuests: createFreshDailyQuests(),
       dailyQuestSaveAccum: 0,
+      activeBuffs: createFreshBuffs(),
+      buffUiAccum: 0,
       nextId: 1,
       spawnTimer: 0.9,
       selectedCustomerId: null,
@@ -3765,13 +3963,19 @@
     }
 
     function completeOrderForCustomer(c, earned) {
-      state.money += earned;
-      state.totalEarned += earned;
+      const generousActive = isBuffActive('generous_guests');
+      const bonusCashTip = generousActive && Math.random() < 0.05
+        ? Math.max(5, DRINKS[c.order] ? DRINKS[c.order].price : 5)
+        : 0;
+      const totalMoneyGain = earned + bonusCashTip;
+
+      state.money += totalMoneyGain;
+      state.totalEarned += totalMoneyGain;
       state.served += 1;
       state.combo += 1;
       if (state.combo > state.bestCombo) state.bestCombo = state.combo;
 
-      const diamondTip = rollCustomerDiamondTip();
+      const diamondTip = rollCustomerDiamondTip(generousActive ? 0.05 : 0);
       if (diamondTip > 0) {
         state.diamonds += diamondTip;
       }
@@ -3805,10 +4009,17 @@
         spawnBurstParticles(c.x, c.y - 18, 9, ['#ffe699', '#fffaf0', '#83c28f', '#f2808b']);
         spawnFloatingText(c.x, c.y - 40, `+$${earned}`, '#8ef5a3');
 
+        let tipOffsetY = 54;
+        if (bonusCashTip > 0) {
+          spawnBurstParticles(c.x, c.y - 22, 8, ['#ffecaa', '#e5b75a', '#ffffff']);
+          spawnFloatingText(c.x, c.y - tipOffsetY, `+$${bonusCashTip} Tip!`, '#ffecaa');
+          tipOffsetY += 14;
+        }
+
         if (diamondTip > 0) {
           AudioSFX.diamond();
           spawnBurstParticles(c.x, c.y - 24, 10, ['#7ce8ff', '#d4f8ff', '#ffffff', '#4cc3f7']);
-          spawnFloatingText(c.x, c.y - 54, `+${diamondTip}💎`, '#7ce8ff');
+          spawnFloatingText(c.x, c.y - tipOffsetY, `+${diamondTip}💎`, '#7ce8ff');
           bumpDiamondPill();
         }
 
@@ -4038,6 +4249,34 @@
         }
       }
 
+      // Active café buff countdown timers
+      let anyBuffActive = false;
+      let expiredBuffName = null;
+      for (let bi = 0; bi < BUFF_KEYS.length; bi++) {
+        const bk = BUFF_KEYS[bi];
+        if (state.activeBuffs[bk] > 0) {
+          state.activeBuffs[bk] = Math.max(0, state.activeBuffs[bk] - dt);
+          if (state.activeBuffs[bk] > 0) {
+            anyBuffActive = true;
+          } else {
+            expiredBuffName = BUFF_CATALOG[bk].name;
+          }
+        }
+      }
+      if (expiredBuffName) {
+        if (!isHidden) {
+          updateBuffBar();
+          showToast(`⏱ ${expiredBuffName} ended.`, true);
+        }
+        CloudSave.markDirty(false);
+      } else if (anyBuffActive && !isHidden && !opts.deferDOM) {
+        state.buffUiAccum += dt;
+        if (state.buffUiAccum >= 0.25) {
+          state.buffUiAccum = 0;
+          updateBuffBar();
+        }
+      }
+
       // Smooth HUD money count-up
       if (state.displayMoney !== state.money) {
         if (isHidden) {
@@ -4160,8 +4399,9 @@
         }
       }
 
-      // 2. Customer Spawning
-      state.spawnTimer -= dt;
+      // 2. Customer Spawning (Rush Hour increases customer arrival rate by 50%)
+      const customerSpawnRate = isBuffActive('rush_hour') ? 1.5 : 1.0;
+      state.spawnTimer -= dt * customerSpawnRate;
       if (state.spawnTimer <= 0) {
         spawnCustomer();
         state.spawnTimer = Math.max(2.6, 4.6 - state.served * 0.04) + Math.random() * 1.4;
@@ -4223,7 +4463,8 @@
         }
       }
 
-      // 4. Update Staff AI
+      // 4. Update Staff AI (Working in a Rush boosts employee movement & brewing speed by 50%)
+      const staffWorkMult = isBuffActive('working_rush') ? 1.5 : 1.0;
       state.staff.forEach((st) => {
         const stats = getStaffStats(st.role, st.level);
         if (st.state === 'idle') {
@@ -4242,7 +4483,7 @@
           if (!st.targetCustomer || st.targetCustomer.state !== 'waiting') {
             st.targetCustomer = null; st.state = 'idle'; return;
           }
-          if (followWaypoints(st, stats.speed, dt)) {
+          if (followWaypoints(st, stats.speed * staffWorkMult, dt)) {
             st.state = 'brewing'; st.facing = 'up'; st.walkCycle = 0;
             st.brewTimer = stats.brewTime; st.brewTotal = stats.brewTime;
           }
@@ -4250,7 +4491,7 @@
           if (!st.targetCustomer || st.targetCustomer.state !== 'waiting') {
             st.targetCustomer = null; st.state = 'idle'; return;
           }
-          st.brewTimer -= dt;
+          st.brewTimer -= dt * staffWorkMult;
           if (st.brewTimer <= 0) {
             st.carryingDrink = st.targetCustomer.order;
             st.state = 'delivering';
@@ -4263,7 +4504,7 @@
           if (!st.targetCustomer || st.targetCustomer.state !== 'waiting') {
             st.targetCustomer = null; st.carryingDrink = null; st.state = 'idle'; return;
           }
-          if (followWaypoints(st, stats.speed, dt)) {
+          if (followWaypoints(st, stats.speed * staffWorkMult, dt)) {
             const drink = DRINKS[st.targetCustomer.order];
             completeOrderForCustomer(st.targetCustomer, drink.price + stats.tipBonus);
             AudioSFX.serve(state.combo);
@@ -4552,10 +4793,10 @@
       }
 
       const hudH = document.getElementById('hud-bar').offsetHeight || 54;
-      const hintEl = document.querySelector('.hint-strip');
-      const hintH = (hintEl && hintEl.offsetHeight) ? hintEl.offsetHeight + 14 : 12;
+      const buffBarEl = document.getElementById('buff-bar');
+      const buffBarH = (buffBarEl && buffBarEl.offsetHeight) ? buffBarEl.offsetHeight : 68;
       const safeTop = hudH + 10;
-      const safeBot = hintH;
+      const safeBot = buffBarH + 14;
       const availH = Math.max(140, vh - safeTop - safeBot);
 
       const fitScale = Math.min(vw / W, availH / H);
@@ -4597,7 +4838,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 16. UI, STAFF PORTRAITS & INPUT HANDLERS
+    // 16. UI, BUFF BAR, STAFF PORTRAITS & INPUT HANDLERS
     // -------------------------------------------------------------------------
     let toastTimer = null;
     function showToast(msg, isInfo = false) {
@@ -4619,6 +4860,68 @@
       comboBannerTimer = setTimeout(() => el.classList.remove('show'), 1350);
     }
 
+    function updateBuffBar() {
+      BUFF_KEYS.forEach((id) => {
+        const spec = BUFF_CATALOG[id];
+        const btn = document.getElementById(`buff-${id}`);
+        const timeEl = document.getElementById(`buff-time-${id}`);
+        const costEl = document.getElementById(`buff-cost-${id}`);
+        if (!btn) return;
+        const rem = Math.max(0, state.activeBuffs ? (state.activeBuffs[id] || 0) : 0);
+        const active = rem > 0;
+        const affordable = state.diamonds >= spec.cost;
+
+        btn.classList.toggle('active', active);
+        btn.classList.toggle('unaffordable', !active && !affordable);
+        const pct = active ? Math.min(100, Math.max(0, (rem / spec.duration) * 100)) : 0;
+        btn.style.setProperty('--buff-pct', `${pct.toFixed(1)}%`);
+
+        if (timeEl) {
+          timeEl.textContent = active ? formatQuestTime(Math.ceil(rem)) : `${Math.round(spec.duration / 60)}m`;
+        }
+        if (costEl) {
+          costEl.textContent = active ? 'ACTIVE' : `💎${spec.cost}`;
+        }
+      });
+    }
+
+    function activateBuff(buffId) {
+      if (state.paused || state.gameOver) return;
+      const spec = BUFF_CATALOG[buffId];
+      if (!spec) return;
+      AudioSFX.init();
+      const btn = document.getElementById(`buff-${buffId}`);
+
+      if (isBuffActive(buffId)) {
+        showToast(`${spec.icon} ${spec.name} is already active!`, true);
+        return;
+      }
+
+      if (state.diamonds < spec.cost) {
+        AudioSFX.wrong();
+        showToast(`Need 💎${spec.cost} for ${spec.name}!`, false);
+        if (btn) {
+          btn.classList.remove('shake');
+          void btn.offsetWidth;
+          btn.classList.add('shake');
+          setTimeout(() => btn.classList.remove('shake'), 300);
+        }
+        return;
+      }
+
+      state.diamonds -= spec.cost;
+      state.displayDiamonds = state.diamonds;
+      state.activeBuffs[buffId] = spec.duration;
+      state.buffUiAccum = 0;
+
+      AudioSFX.buff();
+      bumpDiamondPill();
+      spawnBurstParticles(state.owner.x, state.owner.y - 24, 12, ['#7ce8ff', '#ffecaa', '#ffffff']);
+      showToast(`${spec.icon} ${spec.name} activated!`, true);
+      updateHUD();
+      CloudSave.markDirty(true);
+    }
+
     function updateHUD() {
       document.getElementById('hudMoney').textContent = `$${state.displayMoney}`;
       document.getElementById('hudDiamonds').textContent = state.displayDiamonds;
@@ -4635,6 +4938,7 @@
         badge.textContent = readyCount > 0 ? String(readyCount) : '';
         badge.classList.toggle('visible', readyCount > 0);
       }
+      updateBuffBar();
     }
 
     function formatQuestTime(sec) {
@@ -4789,7 +5093,7 @@
           </div>
           ${actionBtnHTML}
         `;
-        // Paint live 64-bit rounded chibi portrait (including Tippy on Chino's head!)
+        // Paint live 64-bit rounded chibi portrait
         const pc = row.querySelector('.staff-portrait');
         const pctx = pc.getContext('2d');
         pctx.imageSmoothingEnabled = false;
@@ -4847,6 +5151,10 @@
         DAILY_QUESTS.forEach((q) => {
           dqClaimed[q.id] = !!(state.dailyQuests.claimed && state.dailyQuests.claimed[q.id]);
         });
+        const savedBuffs = {};
+        BUFF_KEYS.forEach((k) => {
+          savedBuffs[k] = Math.max(0, Math.round(state.activeBuffs ? (state.activeBuffs[k] || 0) : 0));
+        });
         return {
           version: 3,
           money: Math.max(0, Math.floor(state.money || 0)),
@@ -4862,6 +5170,7 @@
             playSeconds: Math.max(0, Math.floor(state.dailyQuests.playSeconds || 0)),
             claimed: dqClaimed
           },
+          activeBuffs: savedBuffs,
           mood: MOODS[state.mood] ? state.mood : 'morning',
           viewMode: state.viewMode === '2d' ? '2d' : 'perspective',
           soundEnabled: !!AudioSFX.enabled,
@@ -4911,6 +5220,17 @@
         }
         state.dailyQuests = freshDQ;
         state.dailyQuestSaveAccum = 0;
+
+        // Restore remaining active buff durations
+        const freshBuffs = createFreshBuffs();
+        if (data.activeBuffs && typeof data.activeBuffs === 'object') {
+          BUFF_KEYS.forEach((k) => {
+            const maxDur = BUFF_CATALOG[k].duration;
+            freshBuffs[k] = Math.max(0, Math.min(maxDur, Number(data.activeBuffs[k]) || 0));
+          });
+        }
+        state.activeBuffs = freshBuffs;
+        state.buffUiAccum = 0;
 
         // Rebuild hired staff roster safely (max 1 per role; migrate legacy duplicate hires into levels)
         state.staff = [];
@@ -5363,6 +5683,8 @@
         state.bestCombo = 0; state.staff = [];
         state.dailyQuests = createFreshDailyQuests();
         state.dailyQuestSaveAccum = 0;
+        state.activeBuffs = createFreshBuffs();
+        state.buffUiAccum = 0;
       }
       state.combo = 0;
       state.hearts = state.maxHearts; state.gameOver = false; state.paused = false;
@@ -5392,6 +5714,7 @@
       }
     }
 
+    document.querySelectorAll('.buff-btn').forEach((b) => b.addEventListener('click', () => activateBuff(b.dataset.buff)));
     document.getElementById('moodToggleBtn').addEventListener('click', cycleMood);
     document.getElementById('viewToggleBtn').addEventListener('click', toggleViewMode);
     document.getElementById('pcModeBtn').addEventListener('click', () => setLayoutMode('pc'));
