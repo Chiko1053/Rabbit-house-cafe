@@ -776,7 +776,7 @@
       pointer-events: none;
     }
 
-    /* ==================== STAFF SCREEN (DEV BUNNY CUTSCENE & STILL IN DEVELOPMENT) ==================== */
+    /* ==================== STAFF SCREEN (CHERRY BLOSSOM WALL - COMING SOON) ==================== */
     #staff-screen {
       background: #1b1726;
     }
@@ -789,82 +789,6 @@
       justify-content: space-between;
       padding: 12px 16px;
       pointer-events: none;
-    }
-
-    #closeStaffScreenBtn.hidden-during-cutscene {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    #staff-dialogue-box {
-      position: fixed;
-      left: 50%;
-      bottom: 22px;
-      transform: translateX(-50%) translateY(18px);
-      width: min(640px, calc(100vw - 28px));
-      z-index: 5;
-      padding: 18px 22px 16px;
-      background: linear-gradient(180deg, rgba(31, 25, 48, 0.96) 0%, rgba(18, 14, 30, 0.98) 100%);
-      border: 3px solid #f0c975;
-      box-shadow:
-        inset 0 0 0 2px #2b2142,
-        0 0 0 3px #120d1f,
-        0 10px 28px rgba(0, 0, 0, 0.72);
-      border-radius: 10px;
-      color: #fff8ec;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.2s ease;
-    }
-
-    #staff-dialogue-box.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .staff-dlg-name {
-      position: absolute;
-      top: -15px;
-      left: 16px;
-      padding: 2px 12px;
-      background: linear-gradient(180deg, #5c4287 0%, #362454 100%);
-      border: 2px solid #f0c975;
-      border-radius: 6px;
-      color: #ffecaa;
-      font-size: 0.76rem;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      text-shadow: 1px 1px 0 #140d21;
-    }
-
-    .staff-dlg-text {
-      font-size: 1.15rem;
-      font-weight: 900;
-      line-height: 1.35;
-      letter-spacing: 0.02em;
-      text-shadow: 1.5px 1.5px 0 #120c1f;
-      min-height: 1.6em;
-    }
-
-    .staff-dlg-caret {
-      display: inline-block;
-      margin-left: 6px;
-      color: #8ce9ff;
-      animation: dlgBlink 0.75s infinite;
-    }
-
-    @keyframes dlgBlink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0.15; }
-    }
-
-    #snap-flash-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 75;
-      pointer-events: none;
-      opacity: 0;
-      background: radial-gradient(circle, #ffffff 0%, #fff4cc 48%, #9eedff 100%);
     }
 
     @keyframes urgentPulse {
@@ -1572,18 +1496,13 @@
     </div>
   </section>
 
-  <!-- ==================== STAFF SCREEN (DEV BUNNY CUTSCENE / STILL IN DEVELOPMENT) ==================== -->
-  <section class="sub-screen" id="staff-screen" aria-label="Staff Section" aria-hidden="true">
-    <canvas class="sub-screen-canvas" id="staffCanvas" aria-label="Staff Development Scene"></canvas>
+  <!-- ==================== STAFF SCREEN (CHERRY BLOSSOM WALL - COMING SOON) ==================== -->
+  <section class="sub-screen" id="staff-screen" aria-label="Staff Coming Soon" aria-hidden="true">
+    <canvas class="sub-screen-canvas" id="staffCanvas" aria-label="Staff Coming Soon Cherry Blossom Wall"></canvas>
 
     <div class="staff-topbar">
       <button class="screen-back-btn" id="closeStaffScreenBtn" type="button">← Back</button>
       <div class="hud-pill diamond-pill shop-diamond-pill" title="Diamonds">💎<span class="val" id="staffDiamonds">0</span></div>
-    </div>
-
-    <div id="staff-dialogue-box" role="status" aria-live="polite">
-      <div class="staff-dlg-name" id="staffDlgSpeaker">🐰 Dev Bunny</div>
-      <div class="staff-dlg-text"><span id="staffDlgText"></span><span class="staff-dlg-caret">▼</span></div>
     </div>
   </section>
 
@@ -1596,8 +1515,6 @@
       <div class="hud-pill diamond-pill shop-diamond-pill" title="Diamonds">💎<span class="val" id="gachaDiamonds">0</span></div>
     </div>
   </section>
-
-  <div id="snap-flash-overlay" aria-hidden="true"></div>
 
   <!-- ==================== STAFF HIRING & UPGRADE MODAL ==================== -->
   <div class="modal-backdrop" id="staffModal" role="dialog" aria-modal="true" aria-labelledby="staffModalTitle">
@@ -2679,9 +2596,6 @@
       time: 0,
       paused: false,
       activeScreen: 'cafe',
-      staffCutsceneSeen: false,
-      secretDelivery: null,
-      snapFlashAlpha: 0,
       staffModalOpen: false,
       accountModalOpen: false,
       questModalOpen: false,
@@ -4863,142 +4777,34 @@
         }
       }
 
-      // 1. Owner Movement (or scripted Secret Manager rabbit handoff after Staff 4th-wall cutscene!)
+      // 1. Owner Movement
       const o = state.owner;
-      const sd = state.secretDelivery;
-      const ownerScripted = !!(sd && sd.phase !== 'manager_leave');
-
-      if (sd) {
-        sd.timer += dt;
-        // Fade out snap flash smoothly
-        if (state.snapFlashAlpha > 0) {
-          state.snapFlashAlpha = Math.max(0, state.snapFlashAlpha - dt * 2.1);
-          const fl = document.getElementById('snap-flash-overlay');
-          if (fl) fl.style.opacity = state.snapFlashAlpha.toFixed(3);
-        }
-
-        // Secret Manager entering into bottom-right corner
-        if (sd.phase === 'on_head' || sd.phase === 'take_down' || sd.phase === 'walk_to_manager') {
-          const mdx = sd.mgrTargetX - sd.mgrX;
-          const mdy = sd.mgrTargetY - sd.mgrY;
-          const mdist = Math.hypot(mdx, mdy);
-          if (mdist > 2) {
-            const mstep = Math.min(mdist, 76 * dt);
-            sd.mgrX += (mdx / mdist) * mstep;
-            sd.mgrY += (mdy / mdist) * mstep;
-            sd.mgrWalk += dt * 9;
-            sd.mgrFacing = 'left';
-          } else {
-            sd.mgrX = sd.mgrTargetX;
-            sd.mgrY = sd.mgrTargetY;
-            sd.mgrWalk = 0;
-            sd.mgrFacing = 'left';
-          }
-        }
-
-        if (sd.phase === 'on_head') {
-          o.walkCycle = 0;
-          o.facing = sd.timer > 0.75 ? 'right' : 'down';
-          if (sd.timer >= 1.5) {
-            sd.phase = 'take_down';
-            sd.timer = 0;
-            AudioSFX.rabbit();
-            if (!isHidden) spawnFloatingText(o.x, o.y - 54, '🐰?!', '#ffe89c');
-          }
-        } else if (sd.phase === 'take_down') {
-          o.walkCycle = 0;
-          o.facing = 'right';
-          if (sd.timer >= 0.85) {
-            sd.phase = 'walk_to_manager';
-            sd.timer = 0;
-            // Clear obstacle-free path via open front aisle to Secret Manager in bottom-right corner
-            sd.waypoints = [];
-            if (o.y < 326) sd.waypoints.push({ x: 368, y: 340 });
-            sd.waypoints.push({ x: sd.mgrTargetX - 36, y: sd.mgrTargetY });
-          }
-        } else if (sd.phase === 'walk_to_manager') {
-          if (sd.waypoints.length > 0) {
-            const wp = sd.waypoints[0];
-            const dx = wp.x - o.x;
-            const dy = wp.y - o.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist <= 4) {
-              o.x = wp.x; o.y = wp.y;
-              sd.waypoints.shift();
-            } else {
-              const step = Math.min(dist, 128 * dt);
-              o.x += (dx / dist) * step;
-              o.y += (dy / dist) * step;
-              o.walkCycle += dt * 11;
-              o.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
-            }
-          }
-          if (sd.waypoints.length === 0) {
-            sd.phase = 'handoff';
-            sd.timer = 0;
-            o.walkCycle = 0;
-            o.facing = 'right';
-            sd.mgrFacing = 'left';
-            AudioSFX.clink();
+      let mx = (state.input.right ? 1 : 0) - (state.input.left ? 1 : 0);
+      let my = (state.input.down ? 1 : 0) - (state.input.up ? 1 : 0);
+      const len = Math.hypot(mx, my);
+      if (len > 0) {
+        mx /= len; my /= len;
+        const spd = state.input.shift ? 188 : 116;
+        const nx = o.x + mx * spd * dt;
+        const ny = o.y + my * spd * dt;
+        if (!collidesWorld(nx, o.y, 11)) o.x = nx;
+        if (!collidesWorld(o.x, ny, 11)) o.y = ny;
+        o.walkCycle += dt * (state.input.shift ? 15 : 10);
+        o.facing = Math.abs(mx) > Math.abs(my) ? (mx > 0 ? 'right' : 'left') : (my > 0 ? 'down' : 'up');
+        if (state.input.shift) {
+          o.stepDustTimer += dt;
+          if (o.stepDustTimer > 0.14) {
+            o.stepDustTimer = 0;
             if (!isHidden) {
-              spawnBurstParticles(sd.mgrX - 16, sd.mgrY - 22, 8, ['#ffffff', '#ffecaa', '#ffb8d6']);
-              spawnFloatingText(sd.mgrX, sd.mgrY - 52, '🕶️ Leave it to me.', '#d8ecff');
+              state.particles.push({
+                wx: o.x, wy: o.y, vx: -mx * 12, vy: -6,
+                size: 2, color: '#e6d3b3', life: 0, maxLife: 0.35
+              });
             }
           }
-        } else if (sd.phase === 'handoff') {
-          o.walkCycle = 0;
-          o.facing = 'right';
-          sd.mgrFacing = 'left';
-          if (sd.timer >= 1.2) {
-            sd.phase = 'manager_leave';
-            sd.timer = 0;
-            o.happyTimer = 0.8;
-            AudioSFX.door();
-            if (!isHidden) spawnFloatingText(sd.mgrX, sd.mgrY - 46, '♥', '#ff9eb8');
-          }
-        } else if (sd.phase === 'manager_leave') {
-          sd.mgrX += 74 * dt;
-          sd.mgrY += 4 * dt;
-          sd.mgrWalk += dt * 9.5;
-          sd.mgrFacing = 'right';
-          if (sd.mgrX > 654) {
-            state.secretDelivery = null;
-          }
         }
-      } else if (state.snapFlashAlpha > 0) {
-        state.snapFlashAlpha = Math.max(0, state.snapFlashAlpha - dt * 2.5);
-        const fl = document.getElementById('snap-flash-overlay');
-        if (fl) fl.style.opacity = state.snapFlashAlpha.toFixed(3);
-      }
-
-      if (!ownerScripted) {
-        let mx = (state.input.right ? 1 : 0) - (state.input.left ? 1 : 0);
-        let my = (state.input.down ? 1 : 0) - (state.input.up ? 1 : 0);
-        const len = Math.hypot(mx, my);
-        if (len > 0) {
-          mx /= len; my /= len;
-          const spd = state.input.shift ? 188 : 116;
-          const nx = o.x + mx * spd * dt;
-          const ny = o.y + my * spd * dt;
-          if (!collidesWorld(nx, o.y, 11)) o.x = nx;
-          if (!collidesWorld(o.x, ny, 11)) o.y = ny;
-          o.walkCycle += dt * (state.input.shift ? 15 : 10);
-          o.facing = Math.abs(mx) > Math.abs(my) ? (mx > 0 ? 'right' : 'left') : (my > 0 ? 'down' : 'up');
-          if (state.input.shift) {
-            o.stepDustTimer += dt;
-            if (o.stepDustTimer > 0.14) {
-              o.stepDustTimer = 0;
-              if (!isHidden) {
-                state.particles.push({
-                  wx: o.x, wy: o.y, vx: -mx * 12, vy: -6,
-                  size: 2, color: '#e6d3b3', life: 0, maxLife: 0.35
-                });
-              }
-            }
-          }
-        } else {
-          o.walkCycle = 0;
-        }
+      } else {
+        o.walkCycle = 0;
       }
       if (o.happyTimer > 0) o.happyTimer = Math.max(0, o.happyTimer - dt);
 
@@ -5050,7 +4856,7 @@
 
       const managerStaff = getStaffByRole('manager');
       const managerSlow = managerStaff ? getStaffStats('manager', managerStaff.level).patienceSlow : 0;
-      const patienceMult = ownerScripted ? 0 : Math.max(0.45, 1 - managerSlow);
+      const patienceMult = Math.max(0.45, 1 - managerSlow);
 
       // 3. Update Customers
       for (let i = state.customers.length - 1; i >= 0; i--) {
@@ -5264,84 +5070,6 @@
       }
     }
 
-    function startSecretManagerRabbitEvent() {
-      const o = state.owner;
-      // Ensure owner is on clean open aisle floor for the comedy delivery sequence
-      if (collidesWorld(o.x, o.y, 12)) {
-        o.x = 368;
-        o.y = 220;
-      }
-      o.facing = 'down';
-      o.walkCycle = 0;
-      state.snapFlashAlpha = 0.95;
-      const fl = document.getElementById('snap-flash-overlay');
-      if (fl) fl.style.opacity = '0.95';
-
-      state.secretDelivery = {
-        phase: 'on_head',
-        timer: 0,
-        mgrX: 642,
-        mgrY: 340,
-        mgrTargetX: 594,
-        mgrTargetY: 340,
-        mgrFacing: 'left',
-        mgrWalk: 0,
-        waypoints: []
-      };
-      AudioSFX.rabbit();
-      spawnBurstParticles(o.x, o.y - 44, 14, ['#ffffff', '#ffecaa', '#9eedff', '#ffb8d6']);
-      spawnFloatingText(o.x, o.y - 56, '✨ Poof!', '#ffecaa');
-    }
-
-    function drawMiniFluffyRabbit(targetCtx, sx, sy, sc) {
-      targetCtx.save();
-      targetCtx.translate(Math.round(sx), Math.round(sy));
-      targetCtx.scale(sc, sc);
-      const bounce = Math.sin(state.time * 7.5) * 0.7;
-      // Soft ears
-      targetCtx.fillStyle = '#361a24';
-      targetCtx.beginPath();
-      targetCtx.ellipse(-3.6, -7.8 + bounce, 2.3, 4.6, -0.2, 0, Math.PI * 2);
-      targetCtx.ellipse( 3.6, -7.8 + bounce, 2.3, 4.6,  0.2, 0, Math.PI * 2);
-      targetCtx.fill();
-      targetCtx.fillStyle = '#ffffff';
-      targetCtx.beginPath();
-      targetCtx.ellipse(-3.6, -7.8 + bounce, 1.5, 3.8, -0.2, 0, Math.PI * 2);
-      targetCtx.ellipse( 3.6, -7.8 + bounce, 1.5, 3.8,  0.2, 0, Math.PI * 2);
-      targetCtx.fill();
-      targetCtx.fillStyle = '#ffb3cc';
-      targetCtx.beginPath();
-      targetCtx.ellipse(-3.6, -7.5 + bounce, 0.75, 2.3, -0.2, 0, Math.PI * 2);
-      targetCtx.ellipse( 3.6, -7.5 + bounce, 0.75, 2.3,  0.2, 0, Math.PI * 2);
-      targetCtx.fill();
-      // Round fluffy white body/head outline & fill
-      targetCtx.fillStyle = '#361a24';
-      targetCtx.beginPath();
-      targetCtx.ellipse(0, -1 + bounce, 7.6, 5.8, 0, 0, Math.PI * 2);
-      targetCtx.fill();
-      targetCtx.fillStyle = '#ffffff';
-      targetCtx.beginPath();
-      targetCtx.ellipse(0, -1.2 + bounce, 6.6, 4.9, 0, 0, Math.PI * 2);
-      targetCtx.fill();
-      targetCtx.fillStyle = '#ebe4f0';
-      targetCtx.beginPath();
-      targetCtx.ellipse(0, 1.4 + bounce, 5.6, 2.1, 0, 0, Math.PI * 2);
-      targetCtx.fill();
-      // Tiny cute eyes, pink cheeks & nose
-      targetCtx.fillStyle = '#2e151f';
-      targetCtx.fillRect(-3.4, -2.5 + bounce, 1.6, 1.8);
-      targetCtx.fillRect( 1.8, -2.5 + bounce, 1.6, 1.8);
-      targetCtx.fillStyle = '#ffffff';
-      targetCtx.fillRect(-3.4, -2.5 + bounce, 0.7, 0.7);
-      targetCtx.fillRect( 1.8, -2.5 + bounce, 0.7, 0.7);
-      targetCtx.fillStyle = '#ffa1be';
-      targetCtx.fillRect(-5.0, -0.8 + bounce, 1.8, 1.0);
-      targetCtx.fillRect( 3.2, -0.8 + bounce, 1.8, 1.0);
-      targetCtx.fillStyle = '#f07898';
-      targetCtx.fillRect(-0.8, -1.0 + bounce, 1.6, 1.0);
-      targetCtx.restore();
-    }
-
     function renderScene() {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, W, H);
@@ -5383,54 +5111,8 @@
               brewProgress: ownerBp,
               seed: 1
             });
-
-          // Draw fluffy white rabbit on Owner's head / being taken down / carried in arms!
-          const sd = state.secretDelivery;
-          if (sd) {
-            if (sd.phase === 'on_head') {
-              drawMiniFluffyRabbit(ctx, pt.x, pt.y - 34 * pt.s, pt.s);
-            } else if (sd.phase === 'take_down') {
-              const p = Math.min(1, sd.timer / 0.85);
-              const rx = pt.x + (Math.sin(p * Math.PI) * 11 + p * 8) * pt.s;
-              const ry = pt.y - (34 - p * 17) * pt.s;
-              drawMiniFluffyRabbit(ctx, rx, ry, pt.s);
-            } else if (sd.phase === 'walk_to_manager') {
-              const dirX = state.owner.facing === 'left' ? -8 : (state.owner.facing === 'right' ? 8 : 0);
-              const stepBob = Math.abs(Math.sin(state.owner.walkCycle)) * -1.8;
-              drawMiniFluffyRabbit(ctx, pt.x + dirX * pt.s, pt.y - (17 + stepBob) * pt.s, pt.s * 0.96);
-            }
-          }
         }
       });
-
-      // Mysterious Secret Manager in Black Suit standing in the corner to take the rabbit!
-      if (state.secretDelivery) {
-        const sd = state.secretDelivery;
-        drawables.push({
-          y: sd.mgrY,
-          draw: () => {
-            const mpt = project(sd.mgrX, sd.mgrY);
-            drawHighDetailCharacter(ctx, mpt.x, mpt.y, mpt.s, CHARACTER_PRESETS.secretManager,
-              sd.mgrFacing, sd.mgrWalk, {
-                seed: 77
-              });
-            if (sd.phase === 'handoff') {
-              const p = Math.min(1, sd.timer / 0.5);
-              const opt = project(state.owner.x, state.owner.y);
-              const startX = opt.x + 8 * opt.s;
-              const startY = opt.y - 17 * opt.s;
-              const endX = mpt.x - 8 * mpt.s;
-              const endY = mpt.y - 17 * mpt.s;
-              const rx = startX + (endX - startX) * p;
-              const ry = startY + (endY - startY) * p - Math.sin(p * Math.PI) * 5 * mpt.s;
-              drawMiniFluffyRabbit(ctx, rx, ry, mpt.s * 0.96);
-            } else if (sd.phase === 'manager_leave') {
-              const stepBob = Math.abs(Math.sin(sd.mgrWalk)) * -1.8;
-              drawMiniFluffyRabbit(ctx, mpt.x + 7 * mpt.s, mpt.y - (17 + stepBob) * mpt.s, mpt.s * 0.96);
-            }
-          }
-        });
-      }
 
       state.staff.forEach((st) => {
         drawables.push({
@@ -7760,7 +7442,7 @@
       }
 
       // -----------------------------------------------------------------------
-      // F. STAFF DOCK ICON + 4TH-WALL DEV BUNNY CUTSCENE + SAKURA WOOD WALL
+      // F. STAFF DOCK ICON + SAKURA WOOD WALL (COMING SOON)
       // -----------------------------------------------------------------------
       function paintStaffDockIcon(canvas) {
         if (!canvas) return;
@@ -7798,544 +7480,14 @@
       }
 
       const staffState = {
-        mode: 'cutscene', // 'cutscene' (1st visit) | 'devwall' (2nd+ visit)
         time: 0,
-        keyTapAccum: 0,
-        alertPlayed: false,
-        snapPlayed: false,
-        snapDone: false,
-        lastDlgPhase: '',
-        lastDlgChars: 0,
         cacheW: 0,
         cacheH: 0,
-        devRoomBg: null,
         devWallBg: null,
-        deskBunnyFrames: null,
-        closeBunnyFrames: null,
-        wallPetals: [],
-        codeSparks: []
+        wallPetals: []
       };
 
-      function startStaffCutscene() {
-        staffState.mode = state.staffCutsceneSeen ? 'devwall' : 'cutscene';
-        staffState.time = 0;
-        staffState.keyTapAccum = 0;
-        staffState.alertPlayed = false;
-        staffState.snapPlayed = false;
-        staffState.snapDone = false;
-        staffState.lastDlgPhase = '';
-        staffState.lastDlgChars = 0;
-        staffState.codeSparks = [];
-
-        const backBtn = document.getElementById('closeStaffScreenBtn');
-        if (backBtn) {
-          backBtn.classList.toggle('hidden-during-cutscene', staffState.mode === 'cutscene');
-        }
-        const dlgBox = document.getElementById('staff-dialogue-box');
-        if (dlgBox) dlgBox.classList.remove('show');
-        const dlgTxt = document.getElementById('staffDlgText');
-        if (dlgTxt) dlgTxt.textContent = '';
-      }
-
-      function buildDevBunnySprites() {
-        function fillPoly(c, pts) {
-          c.beginPath();
-          c.moveTo(pts[0][0], pts[0][1]);
-          for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
-          c.closePath();
-          c.fill();
-        }
-        function fillEl(c, x, y, rx, ry, rot = 0) {
-          c.beginPath();
-          c.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
-          c.fill();
-        }
-
-        // A) Seated at Desk Bunny Girl (116x138) — coding frantically & startled notice!
-        function makeDeskFrame(kind) {
-          const SW = 116, SH = 138;
-          const cx = 58;
-          const buf = makeCanvas(SW, SH);
-          const g = buf.ctx;
-          const L = createHardLayer(SW, SH);
-          const isNotice = kind === 'notice';
-          const bounceY = kind === 'codeB' ? 1 : 0;
-
-          // Cozy dark-slate gaming/dev chair backrest behind her
-          L.stamp(g, (c) => {
-            c.beginPath();
-            c.roundRect(cx - 26, 56, 52, 68, 9);
-            c.fill();
-          }, '#23283d', 105);
-          px(g, cx - 21, 61, 42, 52, '#333b59');
-          px(g, cx - 18, 64, 36, 4, '#5ecdf2');
-
-          // Tall fluffy white bunny ears (bounce when coding, shoot straight up on notice!)
-          const earTiltL = isNotice ? -0.05 : (kind === 'codeB' ? -0.34 : -0.22);
-          const earTiltR = isNotice ?  0.05 : (kind === 'codeB' ?  0.34 :  0.22);
-          const earY = isNotice ? 18 : 23 + bounceY;
-          L.stamp(g, (c) => {
-            fillEl(c, cx - 11, earY, 6, 17, earTiltL);
-            fillEl(c, cx + 11, earY, 6, 17, earTiltR);
-          }, '#ffffff', 105);
-          L.stamp(g, (c) => {
-            fillEl(c, cx - 11, earY + 1, 2.8, 11, earTiltL);
-            fillEl(c, cx + 11, earY + 1, 2.8, 11, earTiltR);
-          }, '#ffb6d0', 112);
-
-          // Cozy oversized twilight-indigo dev hoodie torso & hood
-          L.stamp(g, (c) => {
-            fillPoly(c, [[cx - 24, 78 + bounceY], [cx + 24, 78 + bounceY], [cx + 28, 128], [cx - 28, 128]]);
-            fillEl(c, cx, 78 + bounceY, 22, 10);
-          }, '#3d4a75', 105);
-          L.stamp(g, (c) => {
-            fillPoly(c, [[cx + 6, 80 + bounceY], [cx + 24, 80 + bounceY], [cx + 28, 128], [cx + 10, 128]]);
-          }, '#293254', 112);
-          // Cozy white-cyan hoodie collar & drawstrings
-          px(g, cx - 12, 79 + bounceY, 24, 4, '#5c6fa6');
-          px(g, cx - 6, 84 + bounceY, 2, 14, '#9eedff');
-          px(g, cx + 4, 84 + bounceY, 2, 14, '#9eedff');
-          // Cute tiny pixel coffee-cup decal on hoodie chest
-          px(g, cx - 4, 100 + bounceY, 8, 6, '#fff4e0');
-          px(g, cx - 3, 102 + bounceY, 6, 3, '#7a4b2b');
-
-          // Silvery-periwinkle-violet back hair dome
-          L.stamp(g, (c) => {
-            fillEl(c, cx, 53 + bounceY, 24, 22);
-            fillEl(c, cx - 18, 68 + bounceY, 9, 13, 0.2);
-            fillEl(c, cx + 18, 68 + bounceY, 9, 13, -0.2);
-          }, '#4e5d96', 105);
-          L.stamp(g, (c) => {
-            fillEl(c, cx, 50 + bounceY, 22, 19);
-          }, '#7c8fd1', 110);
-
-          if (isNotice) {
-            // TURNS AROUND LOOKING RIGHT AT THE PLAYER! Startled cute anime face!
-            L.stamp(g, (c) => {
-              fillEl(c, cx, 56, 17, 17);
-            }, '#fff2e8', 105);
-            // Wide startled sparkling cyan-gold eyes behind sleek coding glasses!
-            [-7, 7].forEach((ox) => {
-              const ex = cx + ox, ey = 56;
-              px(g, ex - 4, ey - 4, 8, 8, '#ffffff');
-              px(g, ex - 2, ey - 2, 5, 5, '#2b67d1');
-              px(g, ex - 1, ey, 3, 3, '#7ae8ff');
-              px(g, ex - 1, ey - 1, 2, 2, '#131d47');
-              px(g, ex - 2, ey - 2, 1, 1, '#ffffff');
-              // Sleek dark glasses rim
-              px(g, ex - 5, ey - 5, 10, 1, '#1d2238');
-              px(g, ex - 5, ey + 4, 10, 1, '#1d2238');
-              px(g, ex - 5, ey - 5, 1, 10, '#1d2238');
-              px(g, ex + 4, ey - 5, 1, 10, '#1d2238');
-            });
-            px(g, cx - 2, 55, 4, 1, '#1d2238');
-            // Pink blush & tiny surprised 'o' mouth + blue sweatdrop!
-            px(g, cx - 13, 62, 4, 2, '#ff9ebb');
-            px(g, cx + 9,  62, 4, 2, '#ff9ebb');
-            px(g, cx - 2, 65, 4, 4, '#eb6c80');
-            px(g, cx - 1, 66, 2, 2, '#ff9eb2');
-            px(g, cx + 15, 48, 3, 5, '#7ce8ff');
-            px(g, cx + 16, 47, 1, 2, '#ffffff');
-            // Sweeping violet bangs above startled eyes
-            L.stamp(g, (c) => {
-              fillEl(c, cx, 42, 20, 9);
-              fillPoly(c, [[cx - 17, 42], [cx - 8, 41], [cx - 11, 52], [cx - 16, 49]]);
-              fillPoly(c, [[cx - 7, 41], [cx + 2, 41], [cx - 2, 52], [cx - 6, 48]]);
-              fillPoly(c, [[cx + 2, 41], [cx + 12, 41], [cx + 8, 52], [cx + 4, 48]]);
-              fillPoly(c, [[cx + 10, 41], [cx + 18, 43], [cx + 16, 52], [cx + 11, 49]]);
-            }, '#7c8fd1', 105);
-            // Frozen startled hands lifted slightly off keyboard
-            L.stamp(g, (c) => {
-              fillEl(c, cx - 23, 94, 6, 5);
-              fillEl(c, cx + 23, 94, 6, 5);
-            }, '#ffefe5', 108);
-          } else {
-            // CODING HARD (3/4 front-leaning focus towards monitors right above desk!)
-            // Subtle side cheek & determined eyes glued to glowing screens
-            L.stamp(g, (c) => { fillEl(c, cx, 55 + bounceY, 17, 16); }, '#fff0e6', 105);
-            // Focused eyes + glowing cyan screen reflection on glasses!
-            [-7, 7].forEach((ox) => {
-              const ex = cx + ox, ey = 56 + bounceY;
-              px(g, ex - 4, ey - 3, 8, 6, '#e6f9ff');
-              px(g, ex - 2, ey - 1, 4, 4, '#255cc4');
-              px(g, ex - 1, ey + 1, 2, 2, '#7ce8ff');
-              // Bright screen reflection bar across glasses lenses!
-              px(g, ex - 4, ey - 2, 7, 1, '#ffffff');
-              px(g, ex - 5, ey - 4, 10, 1, '#1d2238');
-              px(g, ex - 5, ey + 3, 10, 1, '#1d2238');
-              px(g, ex - 5, ey - 4, 1, 8, '#1d2238');
-              px(g, ex + 4, ey - 4, 1, 8, '#1d2238');
-            });
-            px(g, cx - 2, 55 + bounceY, 4, 1, '#1d2238');
-            // Determined scrunched mouth + blush
-            px(g, cx - 12, 62 + bounceY, 4, 2, '#ffa6c0');
-            px(g, cx + 8,  62 + bounceY, 4, 2, '#ffa6c0');
-            px(g, cx - 3, 65 + bounceY, 6, 1, '#6b3b47');
-            // Bangs + luminous hair highlight
-            L.stamp(g, (c) => {
-              fillEl(c, cx, 42 + bounceY, 21, 9.5);
-              fillPoly(c, [[cx - 18, 42 + bounceY], [cx - 9, 41 + bounceY], [cx - 11, 52 + bounceY], [cx - 17, 49 + bounceY]]);
-              fillPoly(c, [[cx - 8, 41 + bounceY], [cx + 2, 41 + bounceY], [cx - 2, 52 + bounceY], [cx - 7, 48 + bounceY]]);
-              fillPoly(c, [[cx + 2, 41 + bounceY], [cx + 12, 41 + bounceY], [cx + 8, 52 + bounceY], [cx + 4, 48 + bounceY]]);
-              fillPoly(c, [[cx + 11, 42 + bounceY], [cx + 19, 43 + bounceY], [cx + 17, 52 + bounceY], [cx + 12, 49 + bounceY]]);
-            }, '#7c8fd1', 105);
-            L.stamp(g, (c) => {
-              fillEl(c, cx - 7, 40 + bounceY, 6, 2, -0.2);
-              fillEl(c, cx + 7, 40 + bounceY, 6, 2,  0.2);
-            }, '#b8ccff', 112);
-
-            // FURIOUS TYPING HANDS alternating up/down fast!
-            const lHandY = kind === 'codeA' ? 108 : 117;
-            const rHandY = kind === 'codeA' ? 117 : 108;
-            L.stamp(g, (c) => {
-              fillEl(c, cx - 22, lHandY, 6.5, 5.2);
-              fillEl(c, cx + 22, rHandY, 6.5, 5.2);
-            }, '#ffefe5', 108);
-            // Hoodie cuffs right behind hands
-            L.stamp(g, (c) => {
-              fillEl(c, cx - 25, lHandY - 4, 7, 5);
-              fillEl(c, cx + 25, rHandY - 4, 7, 5);
-            }, '#53659c', 110);
-          }
-
-          return addPixelOutline(buf.canvas, '#1a1c33', false);
-        }
-
-        // B) Close-Up 4th-Wall Bunny Girl Portraits (216x204) leaning right up to the screen!
-        function makeCloseFrame(pose) {
-          const SW = 216, SH = 204;
-          const cx = 108;
-          const buf = makeCanvas(SW, SH);
-          const g = buf.ctx;
-          const L = createHardLayer(SW, SH);
-
-          // 1) Big fluffy white bunny ears flopping playfully forward!
-          const lTilt = pose === 'flustered' ? -0.34 : -0.22;
-          const rTilt = pose === 'flustered' ?  0.34 :  0.22;
-          L.stamp(g, (c) => {
-            fillEl(c, cx - 24, 30, 11, 28, lTilt);
-            fillEl(c, cx + 24, 30, 11, 28, rTilt);
-          }, '#ffffff', 105);
-          L.stamp(g, (c) => {
-            fillEl(c, cx - 24, 32, 5.5, 18, lTilt);
-            fillEl(c, cx + 24, 32, 5.5, 18, rTilt);
-          }, '#ffb6d0', 112);
-
-          // 2) Flowing silver-violet back hair framing her close-up shoulders
-          L.stamp(g, (c) => {
-            fillEl(c, cx, 86, 48, 42);
-            fillEl(c, cx - 38, 122, 18, 28, 0.22);
-            fillEl(c, cx + 38, 122, 18, 28, -0.22);
-          }, '#4c5c96', 105);
-          L.stamp(g, (c) => {
-            fillEl(c, cx, 82, 44, 38);
-            fillEl(c, cx - 35, 118, 15, 24, 0.18);
-            fillEl(c, cx + 35, 118, 15, 24, -0.18);
-          }, '#7a8ed4', 110);
-
-          // 3) Cozy Oversized Twilight-Slate Dev Hoodie Shoulders & Neck
-          L.stamp(g, (c) => { c.fillRect(cx - 8, 126, 16, 16); }, '#ffe9db', 110);
-          px(g, cx - 8, 127, 16, 5, '#e3baa5');
-          L.stamp(g, (c) => {
-            fillPoly(c, [[cx - 56, 142], [cx + 56, 142], [cx + 68, 203], [cx - 68, 203]]);
-            fillEl(c, cx, 146, 52, 18);
-          }, '#3d4a75', 105);
-          L.stamp(g, (c) => {
-            fillPoly(c, [[cx + 16, 142], [cx + 56, 142], [cx + 68, 203], [cx + 22, 203]]);
-          }, '#293254', 112);
-          // Cozy ribbed hood collar + sky-cyan drawstrings
-          L.stamp(g, (c) => { fillEl(c, cx, 144, 24, 9); }, '#5c6fa6', 108);
-          px(g, cx - 10, 148, 3, 28, '#9eedff');
-          px(g, cx + 7,  148, 3, 28, '#9eedff');
-          px(g, cx - 11, 174, 5, 4, '#ffffff');
-          px(g, cx + 6,  174, 5, 4, '#ffffff');
-
-          // 4) LARGE EXPRESSIVE ANIME CLOSE-UP FACE!
-          L.stamp(g, (c) => {
-            fillEl(c, cx, 92, 34, 35);
-            c.beginPath();
-            c.moveTo(cx - 32, 95);
-            c.quadraticCurveTo(cx - 24, 128, cx, 132);
-            c.quadraticCurveTo(cx + 24, 128, cx + 32, 95);
-            c.closePath();
-            c.fill();
-          }, '#fff2e8', 105);
-          L.stamp(g, (c) => { fillEl(c, cx, 75, 31, 10); }, '#f3d7c8', 118);
-
-          // Big Sparkling Cyan-Sapphire Anime Eyes behind sleek round Dev Glasses!
-          const eyeY = 95;
-          [-16, 16].forEach((ox, idx) => {
-            const ex = cx + ox;
-            if (pose === 'snap' && idx === 1) {
-              // Confident cute wink on right eye during the finger snap!
-              px(g, ex - 8, eyeY + 1, 4, 3, '#1d2242');
-              px(g, ex - 4, eyeY - 2, 8, 3, '#1d2242');
-              px(g, ex + 4, eyeY + 1, 4, 3, '#1d2242');
-            } else {
-              // Crisp white sclera + soft lavender top cast shadow
-              px(g, ex - 8, eyeY - 7, 16, 15, '#ffffff');
-              px(g, ex - 8, eyeY - 7, 16, 3, '#d7e0f5');
-              // Jewel sapphire-to-aqua iris
-              px(g, ex - 6, eyeY - 5, 12, 13, '#1d3278');
-              px(g, ex - 6, eyeY - 2, 12, 10, '#316be0');
-              px(g, ex - 5, eyeY + 3, 10, 5, '#6ce6ff');
-              px(g, ex - 3, eyeY + 5, 6, 2, '#d8fbff');
-              // Deep pupil
-              px(g, ex - 3, eyeY - 1, 6, 5, '#121c47');
-              // Big crisp white specular star highlights
-              px(g, ex - 5, eyeY - 4, 4, 4, '#ffffff');
-              px(g, ex + 3, eyeY + 3, 2, 2, '#ffffff');
-              // Sculpted indigo lash arch
-              px(g, ex - 8, eyeY - 9, 16, 3, '#1a2042');
-              px(g, ex - 10, eyeY - 7, 3, 3, '#1a2042');
-              px(g, ex + 7, eyeY - 7, 3, 3, '#1a2042');
-              px(g, ex - 6, eyeY + 8, 12, 1, '#6879a8');
-            }
-            // Sleek round coding glasses frame + subtle lens glint
-            L.stamp(g, (c) => {
-              c.beginPath();
-              c.ellipse(ex, eyeY + 1, 12.5, 11, 0, 0, Math.PI * 2);
-              c.lineWidth = 2.0;
-              c.stroke();
-            }, '#232845', 110);
-            px(g, ex - 8, eyeY - 6, 3, 1, '#d8f6ff');
-          });
-          px(g, cx - 4, eyeY, 8, 2, '#232845');
-
-          // Expressive eyebrows
-          if (pose === 'flustered') {
-            px(g, cx - 22, 81, 10, 2, '#47558c');
-            px(g, cx + 12, 81, 10, 2, '#47558c');
-            // Cute panic sweatdrop!
-            px(g, cx + 28, 79, 5, 8, '#7ce8ff');
-            px(g, cx + 29, 77, 3, 3, '#7ce8ff');
-            px(g, cx + 29, 80, 2, 3, '#ffffff');
-          } else {
-            px(g, cx - 23, 80, 11, 2, '#47558c');
-            px(g, cx + 12, 80, 11, 2, '#47558c');
-          }
-
-          // Rosy flustered anime pixel cheeks!
-          px(g, cx - 27, 108, 10, 4, '#ff98b8');
-          px(g, cx + 17, 108, 10, 4, '#ff98b8');
-          px(g, cx - 24, 109, 3, 2, '#ffd4e3');
-          px(g, cx + 20, 109, 3, 2, '#ffd4e3');
-
-          // Nose dot + expressive anime mouth
-          px(g, cx, 108, 2, 2, '#deb09b');
-          if (pose === 'flustered') {
-            // Talking flustered open 'D' mouth!
-            px(g, cx - 7, 115, 14, 2, '#7a2f40');
-            px(g, cx - 6, 117, 12, 6, '#e8687e');
-            px(g, cx - 4, 119, 8, 4, '#ff9eb2');
-            px(g, cx - 4, 123, 8, 2, '#7a2f40');
-          } else if (pose === 'plead') {
-            // Cute apologetic smile!
-            px(g, cx - 6, 117, 2, 2, '#7a2f40');
-            px(g, cx - 4, 119, 8, 2, '#7a2f40');
-            px(g, cx + 4, 117, 2, 2, '#7a2f40');
-          } else {
-            // Confident cheeky little grin for the finger snap!
-            px(g, cx - 6, 117, 2, 2, '#7a2f40');
-            px(g, cx - 4, 118, 8, 3, '#ff9eb2');
-            px(g, cx - 4, 120, 8, 2, '#7a2f40');
-            px(g, cx + 4, 116, 3, 2, '#7a2f40');
-          }
-
-          // 5) SILKY SILVER-VIOLET FRONT BANGS & CHEEK-FRAMING LOCKS (separate paths!)
-          L.stamp(g, (c) => {
-            fillEl(c, cx, 61, 40, 21);
-            fillPoly(c, [[cx - 36, 58], [cx - 20, 56], [cx - 24, 88], [cx - 34, 81]]);
-            fillPoly(c, [[cx - 21, 56], [cx - 8, 56], [cx - 12, 85], [cx - 19, 78]]);
-            fillPoly(c, [[cx - 8, 56], [cx + 7, 56], [cx, 89], [cx - 6, 80]]);
-            fillPoly(c, [[cx + 6, 56], [cx + 21, 56], [cx + 15, 86], [cx + 9, 79]]);
-            fillPoly(c, [[cx + 19, 56], [cx + 36, 58], [cx + 34, 81], [cx + 24, 88]]);
-            // Cheek-framing side locks strictly outside face
-            fillPoly(c, [[cx - 41, 64], [cx - 31, 74], [cx - 30, 126], [cx - 40, 118], [cx - 44, 88]]);
-            fillPoly(c, [[cx + 41, 64], [cx + 31, 74], [cx + 30, 126], [cx + 40, 118], [cx + 44, 88]]);
-          }, '#7c90d4', 105);
-          // Radiant luminous cyan-lavender angel-ring hair highlights!
-          L.stamp(g, (c) => {
-            fillEl(c, cx - 17, 60, 12, 4.5, -0.22);
-            fillEl(c, cx + 17, 60, 12, 4.5,  0.22);
-            fillEl(c, cx, 55, 9, 3.2);
-          }, '#c2d7ff', 110);
-          px(g, cx - 21, 59, 9, 2, '#edf6ff');
-          px(g, cx + 12, 59, 9, 2, '#edf6ff');
-
-          // 6) FOREGROUND HANDS BREAKING THE 4TH WALL (NO GLASS CRACKS!)
-          if (pose === 'flustered') {
-            // Both cute palms pressed playfully up right against the front of the screen!
-            [cx - 64, cx + 64].forEach((hx, side) => {
-              const s = side === 0 ? 1 : -1;
-              L.stamp(g, (c) => {
-                // Oversized hoodie sleeve cuff
-                fillEl(c, hx - s * 4, 174, 17, 16);
-              }, '#4d5d91', 105);
-              L.stamp(g, (c) => {
-                // Cute palm & spread fingers pressed gently up against screen
-                fillEl(c, hx, 152, 13, 14);
-                fillEl(c, hx - s * 9, 137, 4, 9, -s * 0.25);
-                fillEl(c, hx - s * 3, 133, 4, 10, -s * 0.08);
-                fillEl(c, hx + s * 4, 134, 4, 10,  s * 0.08);
-                fillEl(c, hx + s * 10, 139, 3.6, 8, s * 0.25);
-                fillEl(c, hx + s * 13, 153, 4.2, 6, s * 0.6);
-              }, '#ffefe5', 105);
-              px(g, hx - 5, 150, 10, 4, '#f5d2c4');
-            });
-          } else if (pose === 'plead') {
-            // Left hand gently pressed up, right hand gesturing politely toward café!
-            L.stamp(g, (c) => { fillEl(c, cx - 60, 178, 16, 15); }, '#4d5d91', 105);
-            L.stamp(g, (c) => { fillEl(c, cx - 58, 158, 12, 13); fillEl(c, cx - 64, 145, 4, 9, -0.2); fillEl(c, cx - 56, 143, 4, 9); fillEl(c, cx - 49, 146, 4, 8, 0.2); }, '#ffefe5', 105);
-            L.stamp(g, (c) => { fillEl(c, cx + 62, 174, 16, 15); }, '#4d5d91', 105);
-            L.stamp(g, (c) => { fillEl(c, cx + 64, 154, 13, 12, 0.3); fillEl(c, cx + 76, 146, 9, 4.2, -0.25); }, '#ffefe5', 105);
-          } else {
-            // FINGER SNAP POSE! Right hand raised prominently snapping thumb & middle finger!
-            L.stamp(g, (c) => { fillEl(c, cx + 56, 168, 15, 16, -0.2); }, '#4d5d91', 105);
-            L.stamp(g, (c) => {
-              fillEl(c, cx + 58, 142, 12, 14);
-              // Raised index finger + thumb & middle finger pressed mid-snap!
-              fillEl(c, cx + 54, 122, 4.2, 12, -0.15);
-              fillEl(c, cx + 63, 128, 4.5, 9, 0.35);
-              fillEl(c, cx + 49, 136, 6.5, 4.2, -0.4);
-            }, '#ffefe5', 105);
-          }
-
-          return addPixelOutline(buf.canvas, '#181a30', false);
-        }
-
-        return {
-          desk: {
-            codeA: makeDeskFrame('codeA'),
-            codeB: makeDeskFrame('codeB'),
-            notice: makeDeskFrame('notice')
-          },
-          close: {
-            flustered: makeCloseFrame('flustered'),
-            plead: makeCloseFrame('plead'),
-            snap: makeCloseFrame('snap')
-          }
-        };
-      }
-
-      function rebuildDevRoomBackdrop(W, H) {
-        const bg = makeCanvas(W, H);
-        const g = bg.ctx;
-
-        // Cozy dimly lit twilight developer studio behind Rabbit House Café
-        drawBayerGradientV(g, 0, 0, W, H, [
-          [0.0, '#1e1c36'],
-          [0.45, '#2b284a'],
-          [0.82, '#3a2a38'],
-          [1.0, '#24171f']
-        ]);
-
-        // Subtle wallpaper stripes & wooden wainscoting
-        for (let wx = 0; wx < W; wx += 22) {
-          px(g, wx, 0, 2, 172, '#242240');
-        }
-        px(g, 0, 170, W, H - 170, '#422820');
-        px(g, 0, 168, W, 4, '#291612');
-        px(g, 0, 169, W, 2, '#734733');
-
-        // Left wall corkboard covered in developer sticky notes!
-        const cbX = 28, cbY = 34, cbW = 104, cbH = 74;
-        px(g, cbX - 3, cbY - 3, cbW + 6, cbH + 6, '#3b2116');
-        px(g, cbX, cbY, cbW, cbH, '#b88456');
-        px(g, cbX + 2, cbY + 2, cbW - 4, cbH - 4, '#cfa072');
-        // Sticky notes pinned to corkboard
-        const notes = [
-          [cbX + 8, cbY + 8, 26, 22, '#fff08a'],
-          [cbX + 40, cbY + 12, 24, 24, '#ffb5d2'],
-          [cbX + 70, cbY + 8, 26, 22, '#9eedff'],
-          [cbX + 14, cbY + 38, 28, 24, '#b8f7c4'],
-          [cbX + 52, cbY + 42, 34, 22, '#fff08a']
-        ];
-        notes.forEach(([nx, ny, nw, nh, col]) => {
-          px(g, nx + 1, ny + 1, nw, nh, '#8c613d');
-          px(g, nx, ny, nw, nh, col);
-          px(g, nx + Math.round(nw / 2) - 1, ny + 1, 2, 2, '#d93848');
-          px(g, nx + 4, ny + 7, nw - 8, 2, '#5c4b42');
-          px(g, nx + 4, ny + 12, nw - 12, 2, '#7a665a');
-        });
-
-        // Right wall wooden bookshelf packed with colorful dev books & tiny rabbit plush!
-        const bsX = W - 126, bsY = 32, bsW = 98, bsH = 102;
-        px(g, bsX, bsY, bsW, bsH, '#361d14');
-        px(g, bsX + 4, bsY + 4, bsW - 8, bsH - 8, '#4f2c1f');
-        [bsY + 34, bsY + 66, bsY + 96].forEach((sy, rIdx) => {
-          px(g, bsX + 3, sy, bsW - 6, 4, '#7d4a30');
-          const bCols = ['#d94e5a', '#4ea0d9', '#52b87c', '#e6b84c', '#9866cf', '#e87fa8'];
-          for (let bx = bsX + 7, bi = rIdx * 3; bx < bsX + bsW - 14; bx += 9, bi++) {
-            const bh = 16 + ((bi * 5) % 9);
-            px(g, bx, sy - bh, 7, bh, bCols[bi % bCols.length]);
-            px(g, bx + 1, sy - bh + 2, 5, 2, '#fff6dc');
-          }
-        });
-        // Tiny coffee mug & sleeping white plush bunny on top of bookshelf
-        px(g, bsX + 18, bsY - 12, 14, 12, '#ffffff');
-        px(g, bsX + 20, bsY - 18, 3, 6, '#ffffff');
-        px(g, bsX + 27, bsY - 18, 3, 6, '#ffffff');
-        px(g, bsX + 21, bsY - 9, 2, 2, '#2e1522');
-        px(g, bsX + 27, bsY - 9, 2, 2, '#2e1522');
-
-        // Wide foreground developer desk across bottom
-        const deskY = 192;
-        px(g, 14, deskY, W - 28, 12, '#7d4a30');
-        px(g, 14, deskY, W - 28, 2, '#b0704b');
-        px(g, 14, deskY + 12, W - 28, H - deskY - 12, '#472619');
-        px(g, 14, deskY + 10, W - 28, 3, '#2b140d');
-
-        // Stack of empty café coffee cups + giant steaming dev mug on left side of desk!
-        const cupX = 54, cupY = deskY - 14;
-        [0, 14].forEach((ox) => {
-          px(g, cupX + ox, cupY + 4, 10, 11, '#fff4e0');
-          px(g, cupX + ox + 1, cupY + 7, 8, 4, '#c78c52');
-        });
-        px(g, cupX + 6, cupY - 6, 10, 10, '#fff4e0');
-        px(g, cupX + 7, cupY - 3, 8, 3, '#c78c52');
-        // Giant active dev coffee mug
-        px(g, cupX + 34, cupY - 1, 13, 15, '#5882b8');
-        px(g, cupX + 47, cupY + 3, 4, 7, '#5882b8');
-        px(g, cupX + 47, cupY + 5, 2, 3, '#2b284a');
-        px(g, cupX + 36, cupY + 3, 9, 5, '#ffffff');
-        px(g, cupX + 39, cupY + 4, 3, 3, '#d93848');
-
-        // Warm brass desk lamp on left edge
-        px(g, 24, deskY - 4, 18, 5, '#3b2116');
-        px(g, 31, deskY - 38, 3, 34, '#c9933b');
-        px(g, 24, deskY - 46, 22, 10, '#f2c563');
-        px(g, 26, deskY - 37, 18, 3, '#fff6c2');
-
-        // DUAL GLOWING MONITOR FRAMES flanking the desk right & left!
-        const cx = Math.round(W / 2);
-        const monCoords = [
-          [cx - 128, deskY - 62, 68, 48],
-          [cx + 60,  deskY - 62, 68, 48]
-        ];
-        monCoords.forEach(([mx, my, mw, mh]) => {
-          // Stand
-          px(g, mx + Math.round(mw / 2) - 4, my + mh, 8, 12, '#1e2233');
-          px(g, mx + Math.round(mw / 2) - 14, deskY - 2, 28, 4, '#2d334d');
-          // Bezel
-          px(g, mx - 3, my - 3, mw + 6, mh + 6, '#141726');
-          px(g, mx - 2, my - 2, mw + 4, mh + 4, '#2c334f');
-          // Dark IDE screen glass
-          px(g, mx, my, mw, mh, '#0f1629');
-        });
-
-        // Glowing mechanical keyboard centered in front of Bunny Dev!
-        px(g, cx - 36, deskY + 2, 72, 12, '#181c2e');
-        px(g, cx - 34, deskY + 4, 68, 8, '#2b324f');
-        for (let kx = cx - 32; kx < cx + 30; kx += 5) {
-          px(g, kx, deskY + 5, 4, 2, '#7ce8ff');
-          px(g, kx, deskY + 8, 4, 2, '#c89eff');
-        }
-
-        return bg.canvas;
-      }
-
-      // Cherry Blossom Wooden Wall with Hanging Board saying "Still in Development" (640x360 HD pixel art!)
+      // Cherry Blossom Wooden Wall with Hanging Board saying "Coming Soon" (640x360 HD pixel art!)
       function rebuildDevSakuraWall(W, H) {
         const bg = makeCanvas(W, H);
         const g = bg.ctx;
@@ -8433,7 +7585,7 @@
           [W - 36, 38, 6.2], [W - 82, 44, 5.8], [W - 122, 68, 6.0], [W - 152, 84, 5.2], [W - 104, 24, 5.6]
         ].forEach(([bx, by, br]) => drawPixelSakuraFlower(g, bx, by, br));
 
-        // 3) CENTER HANGING WOODEN BOARD SAYING "Still in Development"
+        // 3) CENTER HANGING WOODEN BOARD SAYING "Coming Soon"
         const cx = Math.round(W / 2);
         const cy = Math.round(H / 2) + 8;
         const bw = 286, bh = 122;
@@ -8483,14 +7635,14 @@
           px(bg2, sx, sy, 2, 2, '#ffe89c');
         });
 
-        // Crisp auto-corrected pixel-art board lettering: "Still in" / "Development"
-        drawPixelText(bg2, 'Still in',    cx, by + 28, 3, '#4f1e2c', '#f0cdb8', 1);
-        drawPixelText(bg2, 'Development', cx, by + 62, 3, '#752946', '#f0cdb8', 1);
+        // Crisp auto-corrected pixel-art board lettering: "Coming" / "Soon"
+        drawPixelText(bg2, 'Coming', cx, by + 23, 4, '#4f1e2c', '#f0cdb8', 1);
+        drawPixelText(bg2, 'Soon',   cx, by + 58, 4, '#752946', '#f0cdb8', 1);
         // Ornamental gold line & sakura centerpiece below text
-        px(bg2, cx - 72, by + 93, 60, 2, '#e3ad5b');
-        px(bg2, cx + 13, by + 93, 60, 2, '#e3ad5b');
-        px(bg2, cx - 2, by + 92, 5, 4, '#ff9ec4');
-        px(bg2, cx, by + 93, 1, 2, '#ffe570');
+        px(bg2, cx - 72, by + 95, 60, 2, '#e3ad5b');
+        px(bg2, cx + 13, by + 95, 60, 2, '#e3ad5b');
+        px(bg2, cx - 2, by + 94, 5, 4, '#ff9ec4');
+        px(bg2, cx, by + 95, 1, 2, '#ffe570');
 
         g.drawImage(addPixelOutline(board.canvas, '#291215', false), 0, 0);
 
@@ -8508,283 +7660,45 @@
         const vw = Math.max(320, window.innerWidth || 640);
         const vh = Math.max(240, window.innerHeight || 360);
 
-        // Mode 2 (2nd visit onward): High-Res 640x360 Cherry Blossom Wooden Wall + "Still in Development" board!
-        if (staffState.mode === 'devwall') {
-          const logicalH = 360;
-          const logicalW = Math.max(520, Math.min(760, Math.round(logicalH * (vw / vh))));
-          if (cvs.width !== logicalW || cvs.height !== logicalH) {
-            cvs.width = logicalW;
-            cvs.height = logicalH;
-          }
-          if (staffState.cacheW !== logicalW || staffState.cacheH !== logicalH || !staffState.devWallBg) {
-            staffState.cacheW = logicalW;
-            staffState.cacheH = logicalH;
-            staffState.devWallBg = rebuildDevSakuraWall(logicalW, logicalH);
-            staffState.wallPetals = [];
-            for (let i = 0; i < 34; i++) {
-              staffState.wallPetals.push({
-                x: Math.random() * logicalW,
-                y: Math.random() * logicalH,
-                vx: -(10 + Math.random() * 14),
-                vy: 12 + Math.random() * 14,
-                phase: Math.random() * Math.PI * 2,
-                col: i % 3 === 0 ? '#ffd6e8' : (i % 3 === 1 ? '#ffa6cb' : '#fff0f7')
-              });
-            }
-          }
-          staffState.time += dt;
-          const g = cvs.getContext('2d');
-          g.imageSmoothingEnabled = false;
-          g.drawImage(staffState.devWallBg, 0, 0);
-
-          // Gentle tumbling cherry blossom petals drifting past the wooden wall
-          staffState.wallPetals.forEach((p) => {
-            p.x += (p.vx + Math.sin(staffState.time * 1.4 + p.phase) * 7) * dt;
-            p.y += p.vy * dt;
-            if (p.y > logicalH + 6) { p.y = -5; p.x = Math.random() * (logicalW + 60); }
-            if (p.x < -8) { p.x = logicalW + 6; p.y = Math.random() * (logicalH * 0.7); }
-            const sx = Math.round(p.x), sy = Math.round(p.y);
-            const flip = Math.sin(staffState.time * 2.5 + p.phase) > 0;
-            px(g, sx, sy, flip ? 3 : 2, flip ? 2 : 3, p.col);
-            px(g, sx, sy, 1, 1, '#ffffff');
-          });
-          return;
-        }
-
-        // Mode 1 (1st visit): Developer Bunny Girl 4th-Wall Coding -> Notice -> Rush -> Talk -> Finger Snap Cutscene!
-        const logicalH = 270;
-        const logicalW = Math.max(380, Math.min(580, Math.round(logicalH * (vw / vh))));
+        // High-Res 640x360 Cherry Blossom Wooden Wall + "Coming Soon" board
+        const logicalH = 360;
+        const logicalW = Math.max(520, Math.min(760, Math.round(logicalH * (vw / vh))));
         if (cvs.width !== logicalW || cvs.height !== logicalH) {
           cvs.width = logicalW;
           cvs.height = logicalH;
         }
-        if (!staffState.deskBunnyFrames) {
-          const sp = buildDevBunnySprites();
-          staffState.deskBunnyFrames = sp.desk;
-          staffState.closeBunnyFrames = sp.close;
-        }
-        if (staffState.cacheW !== logicalW || staffState.cacheH !== logicalH || !staffState.devRoomBg) {
+        if (staffState.cacheW !== logicalW || staffState.cacheH !== logicalH || !staffState.devWallBg) {
           staffState.cacheW = logicalW;
           staffState.cacheH = logicalH;
-          staffState.devRoomBg = rebuildDevRoomBackdrop(logicalW, logicalH);
-        }
-
-        staffState.time += dt;
-        const t = staffState.time;
-        const g = cvs.getContext('2d');
-        g.imageSmoothingEnabled = false;
-        const cx = Math.round(logicalW / 2);
-
-        // Draw Dev Studio Backdrop
-        g.drawImage(staffState.devRoomBg, 0, 0);
-
-        // Animate dual monitor screens (scrolling neon code & café preview!)
-        const deskY = 192;
-        const monL = cx - 128, monR = cx + 60, monY = deskY - 62;
-        const codeScroll = t < 5.0 ? Math.floor(t * 14) : 70;
-        const lineCols = ['#7ce8ff', '#8cffb3', '#ffcf75', '#ffb3e6', '#ffffff'];
-        for (let row = 0; row < 8; row++) {
-          const ly = monY + 4 + row * 5;
-          const seedL = (row + codeScroll);
-          const indent = (seedL % 3) * 4;
-          const lw = 16 + ((seedL * 17) % 34);
-          px(g, monL + 4 + indent, ly, Math.min(lw, 60 - indent), 2, lineCols[seedL % lineCols.length]);
-          const lw2 = 14 + (((seedL + 5) * 19) % 36);
-          px(g, monR + 4 + ((seedL + 1) % 3) * 3, ly, Math.min(lw2, 58), 2, lineCols[(seedL + 2) % lineCols.length]);
-        }
-        // Subtle animated steam curling from her giant coffee mug
-        const stOff = Math.round(Math.sin(t * 3.5) * 2);
-        px(g, 92 + stOff, deskY - 22, 2, 4, 'rgba(255,250,240,0.65)');
-        px(g, 96 - stOff, deskY - 27, 2, 5, 'rgba(255,250,240,0.45)');
-
-        const dlgBox = document.getElementById('staff-dialogue-box');
-        const dlgTxt = document.getElementById('staffDlgText');
-
-        function drawDeskForegroundAndKeyboard(isTyping, typingPhase) {
-          // Redraw center wooden desk front & glowing RGB keyboard cleanly in front of her hoodie waist
-          px(g, cx - 58, deskY, 116, 12, '#7d4a30');
-          px(g, cx - 58, deskY, 116, 2, '#b0704b');
-          px(g, cx - 58, deskY + 12, 116, logicalH - deskY - 12, '#472619');
-          px(g, cx - 58, deskY + 10, 116, 3, '#2b140d');
-          // Glowing RGB mechanical keyboard sitting cleanly on the desk
-          px(g, cx - 36, deskY + 1, 72, 12, '#181c2e');
-          px(g, cx - 34, deskY + 3, 68, 8, '#2b324f');
-          for (let kx = cx - 32, ki = 0; kx < cx + 30; kx += 5, ki++) {
-            const flash = isTyping && ((ki + typingPhase) % 3 === 0);
-            px(g, kx, deskY + 4, 4, 2, flash ? '#ffffff' : '#7ce8ff');
-            px(g, kx, deskY + 7, 4, 2, flash ? '#ffe87a' : '#c89eff');
-          }
-          if (isTyping) {
-            // Animated furious typing hands pounding ON TOP of the glowing keyboard!
-            const lY = typingPhase % 2 === 0 ? deskY - 3 : deskY + 2;
-            const rY = typingPhase % 2 === 0 ? deskY + 2 : deskY - 3;
-            px(g, cx - 25, lY, 10, 7, '#1a1c33');
-            px(g, cx - 24, lY + 1, 8, 5, '#ffefe5');
-            px(g, cx + 15, rY, 10, 7, '#1a1c33');
-            px(g, cx + 16, rY + 1, 8, 5, '#ffefe5');
-          }
-        }
-
-        // PHASE 1 (0.0s - 5.0s): CODING HARD FOR 5 SECONDS!
-        if (t < 5.0) {
-          const typeTick = Math.floor(t * 13);
-          const fastFrame = typeTick % 2 === 0
-            ? staffState.deskBunnyFrames.codeA
-            : staffState.deskBunnyFrames.codeB;
-          const shakeX = (Math.floor(t * 24) % 2 === 0) ? 0 : 1;
-          g.drawImage(fastFrame, cx - 58 + shakeX, 76);
-          drawDeskForegroundAndKeyboard(true, typeTick);
-
-          // Rhythmic crisp keyboard clacks + floating pixel code sparks!
-          staffState.keyTapAccum += dt;
-          if (staffState.keyTapAccum >= 0.13) {
-            staffState.keyTapAccum = 0;
-            AudioSFX.keyTap();
-            staffState.codeSparks.push({
-              x: cx + (Math.random() - 0.5) * 62,
-              y: 184 + (Math.random() - 0.5) * 8,
-              vx: (Math.random() - 0.5) * 38,
-              vy: -24 - Math.random() * 24,
-              life: 0.45,
-              col: Math.random() > 0.5 ? '#7ce8ff' : '#ffe87a'
+          staffState.devWallBg = rebuildDevSakuraWall(logicalW, logicalH);
+          staffState.wallPetals = [];
+          for (let i = 0; i < 34; i++) {
+            staffState.wallPetals.push({
+              x: Math.random() * logicalW,
+              y: Math.random() * logicalH,
+              vx: -(10 + Math.random() * 14),
+              vy: 12 + Math.random() * 14,
+              phase: Math.random() * Math.PI * 2,
+              col: i % 3 === 0 ? '#ffd6e8' : (i % 3 === 1 ? '#ffa6cb' : '#fff0f7')
             });
           }
-          for (let i = staffState.codeSparks.length - 1; i >= 0; i--) {
-            const sp = staffState.codeSparks[i];
-            sp.x += sp.vx * dt;
-            sp.y += sp.vy * dt;
-            sp.life -= dt;
-            if (sp.life <= 0) staffState.codeSparks.splice(i, 1);
-            else px(g, sp.x, sp.y, 2, 2, sp.col);
-          }
-          // Cute pixel typing bubble above her desk
-          if (t > 0.4) {
-            const dots = '.'.repeat(1 + (Math.floor(t * 4) % 3));
-            const label = t < 2.5 ? `CLACK CLACK${dots}` : `ALMOST DONE${dots}`;
-            px(g, cx - 44, 52, 88, 15, '#191c33');
-            px(g, cx - 43, 53, 86, 13, '#fff6e8');
-            drawPixelText(g, label, cx, 56, 1, '#3d284a', null, 1);
-          }
-          if (dlgBox) dlgBox.classList.remove('show');
-
-        // PHASE 2 (5.0s - 6.1s): FREEZES & NOTICES THE PLAYER WATCHING!
-        } else if (t < 6.1) {
-          if (!staffState.alertPlayed) {
-            staffState.alertPlayed = true;
-            AudioSFX.alert();
-          }
-          const jumpY = t < 5.22 ? -Math.round(Math.sin(((t - 5.0) / 0.22) * Math.PI) * 8) : 0;
-          g.drawImage(staffState.deskBunnyFrames.notice, cx - 58, 76 + jumpY);
-          drawDeskForegroundAndKeyboard(false, 0);
-
-          // Classic pixel '!' exclamation alert above her bunny ears!
-          const pop = t < 5.3 ? 2 : 0;
-          px(g, cx - 9, 40 - pop, 18, 22, '#291018');
-          px(g, cx - 8, 41 - pop, 16, 20, '#ff4757');
-          px(g, cx - 2, 44 - pop, 4, 10, '#fff7cc');
-          px(g, cx - 2, 56 - pop, 4, 3,  '#fff7cc');
-
-        // PHASE 3 (6.1s - 6.75s): RUSHES UP CLOSE TO THE SCREEN (4TH WALL, NO CRACKS!)
-        } else if (t < 6.75) {
-          const p = Math.min(1, (t - 6.1) / 0.65);
-          const ease = 1 - Math.pow(1 - p, 3);
-          // Dynamic radial anime speed lines!
-          g.save();
-          g.strokeStyle = 'rgba(220, 244, 255, 0.35)';
-          g.lineWidth = 2;
-          for (let a = 0; a < 18; a++) {
-            const ang = (a * Math.PI * 2) / 18 + t * 0.6;
-            g.beginPath();
-            g.moveTo(cx + Math.cos(ang) * 90, 130 + Math.sin(ang) * 65);
-            g.lineTo(cx + Math.cos(ang) * 280, 130 + Math.sin(ang) * 200);
-            g.stroke();
-          }
-          g.restore();
-
-          // Smooth zoom into her close-up portrait right up against the foreground!
-          const sc = 0.55 + ease * 0.52;
-          const dw = Math.round(216 * sc);
-          const dh = Math.round(204 * sc);
-          const dy0 = Math.round(135 - dh * 0.48 + (1 - ease) * 34);
-          g.drawImage(staffState.closeBunnyFrames.flustered, Math.round(cx - dw / 2), dy0, dw, dh);
-
-        // PHASE 4 (6.75s - 11.45s): BREAKING 4TH WALL TALKING DIRECTLY TO PLAYER!
-        } else if (t < 11.45) {
-          // Soft dreamy bokeh vignette over studio behind her close-up
-          g.fillStyle = 'rgba(18, 15, 34, 0.42)';
-          g.fillRect(0, 0, logicalW, logicalH);
-
-          const isSecondLine = t >= 9.05;
-          const poseImg = isSecondLine ? staffState.closeBunnyFrames.plead : staffState.closeBunnyFrames.flustered;
-          const bob = Math.round(Math.sin(t * (isSecondLine ? 3.2 : 9.0)) * (isSecondLine ? 1.5 : 2.5));
-          const dw = 232, dh = 219;
-          g.drawImage(poseImg, Math.round(cx - dw / 2), 26 + bob, dw, dh);
-
-          // Update RPG bottom dialogue box with crisp typewriter text
-          const lineText = isSecondLine
-            ? 'Please go back to the café!'
-            : "We're not done yet!";
-          const lineElapsed = isSecondLine ? (t - 9.05) : (t - 6.75);
-          const phaseKey = isSecondLine ? 'line2' : 'line1';
-          if (staffState.lastDlgPhase !== phaseKey) {
-            staffState.lastDlgPhase = phaseKey;
-            staffState.lastDlgChars = 0;
-          }
-          const chars = Math.min(lineText.length, Math.floor(lineElapsed * 24) + 1);
-          if (chars > staffState.lastDlgChars) {
-            staffState.lastDlgChars = chars;
-            if (chars % 2 === 1) AudioSFX.voiceBlip();
-          }
-          if (dlgBox) dlgBox.classList.add('show');
-          if (dlgTxt) dlgTxt.textContent = lineText.slice(0, chars);
-
-        // PHASE 5 (11.45s - 12.45s): SHE SNAPS HER FINGERS -> TELEPORT BACK TO CAFÉ!
-        } else {
-          if (dlgBox) dlgBox.classList.remove('show');
-          g.fillStyle = 'rgba(18, 15, 34, 0.45)';
-          g.fillRect(0, 0, logicalW, logicalH);
-
-          const snapT = t - 11.45;
-          const dw = 232, dh = 219;
-          g.drawImage(staffState.closeBunnyFrames.snap, Math.round(cx - dw / 2), 26, dw, dh);
-
-          if (snapT >= 0.25) {
-            if (!staffState.snapPlayed) {
-              staffState.snapPlayed = true;
-              AudioSFX.snap();
-            }
-            // Dazzling golden-cyan pixel starburst ring right around her snapping fingers!
-            const fx = cx + 62;
-            const fy = 152;
-            const burstP = Math.min(1, (snapT - 0.25) / 0.45);
-            const r = Math.round(10 + burstP * 44);
-            for (let k = 0; k < 12; k++) {
-              const ang = (k * Math.PI * 2) / 12 + burstP * 0.4;
-              const rx = Math.round(fx + Math.cos(ang) * r);
-              const ry = Math.round(fy + Math.sin(ang) * r);
-              const col = k % 2 === 0 ? '#ffe87a' : '#8ce9ff';
-              px(g, rx - 2, ry, 5, 1, col);
-              px(g, rx, ry - 2, 1, 5, col);
-              px(g, rx, ry, 1, 1, '#ffffff');
-            }
-            // Crisp "*SNAP!*" pixel comic text!
-            drawPixelText(g, 'SNAP!', fx + 2, fy - 24 - Math.round(burstP * 8), 2, '#fff5a8', '#2e1640', 1);
-          }
-
-          // Smooth bright flash rising to peak -> teleport seamlessly back into Café!
-          if (snapT >= 0.45) {
-            const flashP = Math.min(1, (snapT - 0.45) / 0.35);
-            const fl = document.getElementById('snap-flash-overlay');
-            if (fl) fl.style.opacity = flashP.toFixed(3);
-            if (flashP >= 1 && !staffState.snapDone) {
-              staffState.snapDone = true;
-              state.staffCutsceneSeen = true;
-              CloudSave.markDirty(false);
-              closeSubScreens(false);
-              startSecretManagerRabbitEvent();
-            }
-          }
         }
+        staffState.time += dt;
+        const g = cvs.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        g.drawImage(staffState.devWallBg, 0, 0);
+
+        // Gentle tumbling cherry blossom petals drifting past the wooden wall
+        staffState.wallPetals.forEach((p) => {
+          p.x += (p.vx + Math.sin(staffState.time * 1.4 + p.phase) * 7) * dt;
+          p.y += p.vy * dt;
+          if (p.y > logicalH + 6) { p.y = -5; p.x = Math.random() * (logicalW + 60); }
+          if (p.x < -8) { p.x = logicalW + 6; p.y = Math.random() * (logicalH * 0.7); }
+          const sx = Math.round(p.x), sy = Math.round(p.y);
+          const flip = Math.sin(staffState.time * 2.5 + p.phase) > 0;
+          px(g, sx, sy, flip ? 3 : 2, flip ? 2 : 3, p.col);
+          px(g, sx, sy, 1, 1, '#ffffff');
+        });
       }
 
       function paintAllPixelUIIcons() {
@@ -8808,7 +7722,6 @@
         renderCharmShop,
         renderGachaScreen,
         renderStaffScreen,
-        startStaffCutscene,
         triggerShopHappy,
         invalidateCaches
       };
@@ -8848,7 +7761,6 @@
       if (buffEl) { buffEl.classList.remove('open'); buffEl.setAttribute('aria-hidden', 'true'); }
       if (gachaEl) { gachaEl.classList.remove('open'); gachaEl.setAttribute('aria-hidden', 'true'); }
       if (staffEl) { staffEl.classList.add('open'); staffEl.setAttribute('aria-hidden', 'false'); }
-      PixelStudio.startStaffCutscene();
       updateHUD();
       PixelStudio.renderStaffScreen(0);
     }
@@ -8882,11 +7794,9 @@
       const buffEl = document.getElementById('buff-shop-screen');
       const staffEl = document.getElementById('staff-screen');
       const gachaEl = document.getElementById('gacha-screen');
-      const dlgBox = document.getElementById('staff-dialogue-box');
       if (buffEl) { buffEl.classList.remove('open'); buffEl.setAttribute('aria-hidden', 'true'); }
       if (staffEl) { staffEl.classList.remove('open'); staffEl.setAttribute('aria-hidden', 'true'); }
       if (gachaEl) { gachaEl.classList.remove('open'); gachaEl.setAttribute('aria-hidden', 'true'); }
-      if (dlgBox) dlgBox.classList.remove('show');
       lastSimNow = performance.now();
       ensureCanvasSize();
       updateHUD();
@@ -9241,7 +8151,6 @@
             claimed: dqClaimed
           },
           activeBuffs: savedBuffs,
-          staffCutsceneSeen: !!state.staffCutsceneSeen,
           mood: MOODS[state.mood] ? state.mood : 'morning',
           viewMode: state.viewMode === '2d' ? '2d' : 'perspective',
           soundEnabled: !!AudioSFX.enabled,
@@ -9302,7 +8211,6 @@
         }
         state.activeBuffs = freshBuffs;
         state.buffUiAccum = 0;
-        state.staffCutsceneSeen = !!data.staffCutsceneSeen;
 
         // Rebuild hired staff roster safely (max 1 per role; migrate legacy duplicate hires into levels)
         state.staff = [];
@@ -9757,9 +8665,7 @@
         state.dailyQuestSaveAccum = 0;
         state.activeBuffs = createFreshBuffs();
         state.buffUiAccum = 0;
-        state.staffCutsceneSeen = false;
       }
-      state.secretDelivery = null;
       state.combo = 0;
       state.hearts = state.maxHearts; state.gameOver = false; state.paused = false;
       state.staffModalOpen = false; state.accountModalOpen = false;
@@ -9981,7 +8887,6 @@
         if (state.questModalOpen) { closeQuestModal(); return; }
         if (state.staffModalOpen) { closeStaffModal(); return; }
         if (state.activeScreen !== 'cafe') {
-          if (state.activeScreen === 'staff' && !state.staffCutsceneSeen) return;
           closeSubScreens(true);
           return;
         }
