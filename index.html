@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Rabbit House Café — 64-Bit HD Chibi Pixel Art Edition</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%234a2e1f'/%3E%3Crect x='4' y='2' width='2' height='5' fill='%23fff'/%3E%3Crect x='10' y='2' width='2' height='5' fill='%23fff'/%3E%3Crect x='3' y='6' width='10' height='7' rx='3' fill='%23fff'/%3E%3Crect x='5' y='8' width='1.5' height='1.5' fill='%23361a24'/%3E%3Crect x='9.5' y='8' width='1.5' height='1.5' fill='%23361a24'/%3E%3Crect x='7' y='10' width='2' height='1' fill='%23ff9eb8'/%3E%3C/svg%3E" />
   <meta name="description" content="Cozy 64-bit HD pixel art café management game set inside the authentic Rabbit House Café from Is the Order a Rabbit?, with rounded chibi anime sprites, Perspective & 2D Top-Down views, and dynamic lighting moods." />
   <style>
     /* =========================================================================
@@ -263,7 +264,7 @@
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.16s ease, transform 0.16s ease;
-      z-index: 30;
+      z-index: 80;
       white-space: nowrap;
     }
 
@@ -348,7 +349,7 @@
     /* ==================== PC HINT STRIP ==================== */
     .hint-strip {
       position: fixed;
-      bottom: 86px;
+      bottom: 72px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 18;
@@ -374,17 +375,17 @@
       color: var(--brass-hi);
     }
 
-    /* ==================== FLOATING BOTTOM BUFF BAR ==================== */
-    #buff-bar {
+    /* ==================== FLOATING BOTTOM NAVIGATION DOCK (BUFF | GACHA) ==================== */
+    #bottom-dock {
       position: fixed;
       bottom: 8px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(560px, calc(100vw - 16px));
+      width: min(460px, calc(100vw - 16px));
       z-index: 20;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
       padding: 6px;
       background: linear-gradient(180deg, rgba(44, 26, 17, 0.94) 0%, rgba(24, 14, 9, 0.96) 100%);
       border: 2px solid var(--walnut-ink);
@@ -392,59 +393,273 @@
       border-radius: 10px;
     }
 
-    body.mode-mobile #buff-bar {
-      left: 6px;
-      right: 6px;
+    body.mode-mobile #bottom-dock {
+      left: 8px;
+      right: 8px;
       bottom: 6px;
       transform: none;
       width: auto;
-      gap: 5px;
+      gap: 6px;
       padding: 5px;
+    }
+
+    .dock-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 8px 14px;
+      min-height: 46px;
+      border: 2px solid var(--walnut-ink);
+      border-radius: 8px;
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-shadow: 1px 1px 0 var(--walnut-ink);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, filter 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .dock-btn.dock-buff {
+      background: linear-gradient(180deg, #8c3d38 0%, #521f22 100%);
+      box-shadow: inset 0 1px 0 #d98277, 0 3px 0 var(--walnut-ink);
+    }
+
+    .dock-btn.dock-gacha {
+      background: linear-gradient(180deg, #5e4473 0%, #342147 100%);
+      box-shadow: inset 0 1px 0 #d4a6e8, 0 3px 0 var(--walnut-ink);
+    }
+
+    .dock-btn:hover {
+      filter: brightness(1.13);
+      border-color: var(--brass-hi);
+      transform: translateY(-1px);
+    }
+
+    .dock-btn:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+
+    .dock-icon {
+      width: 28px;
+      height: 28px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 0 rgba(20, 10, 8, 0.75));
+    }
+
+    .dock-badge {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #9eedff 0%, #35b2d6 100%);
+      border: 1.5px solid var(--walnut-ink);
+      color: #0b2029;
+      font-size: 0.62rem;
+      font-weight: 900;
+      text-shadow: none;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dock-badge.visible {
+      display: inline-flex;
+    }
+
+    /* ==================== FULL-SCREEN SUB-SCREENS (CHARM SHOP & GACHA) ==================== */
+    .sub-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      background: #1b100b;
+    }
+
+    .sub-screen.open {
+      display: flex;
+    }
+
+    .sub-screen-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .screen-back-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: linear-gradient(180deg, #6e452d 0%, #442818 100%);
+      border: 2px solid var(--walnut-ink);
+      box-shadow: inset 0 1px 0 #a36c4c, 0 3px 0 var(--walnut-ink), 0 4px 12px rgba(0, 0, 0, 0.48);
+      border-radius: 7px;
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      text-shadow: 1px 1px 0 var(--walnut-ink);
+      transition: filter 0.12s ease, transform 0.08s ease;
+    }
+
+    .screen-back-btn:hover {
+      filter: brightness(1.14);
+      border-color: var(--brass-hi);
+    }
+
+    .screen-back-btn:active {
+      transform: translateY(1px);
+    }
+
+    .shop-diamond-pill {
+      pointer-events: auto;
+      justify-self: end;
+      padding: 5px 12px;
+      font-size: 0.84rem;
+      box-shadow: inset 0 1px 0 rgba(164, 240, 255, 0.3), 0 3px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ==================== CHARM SHOP (BUFF SCREEN) ==================== */
+    .shop-topbar {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: start;
+      gap: 8px;
+      padding: 8px 16px 2px;
+      pointer-events: none;
+    }
+
+    .shop-topbar-left {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 6px;
+    }
+
+    .shop-topbar-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-top: 6px;
+    }
+
+    .charm-sign-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    #charmShopSignCanvas {
+      width: min(350px, 50vw);
+      max-height: 118px;
+      height: auto;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 5px 10px rgba(15, 7, 5, 0.6));
+    }
+
+    .shop-main-body {
+      position: relative;
+      z-index: 3;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      justify-content: flex-end;
+      align-items: stretch;
+      padding: 8px 20px 18px;
+      pointer-events: none;
+    }
+
+    #charm-buff-column {
+      pointer-events: auto;
+      width: min(410px, 44vw);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
     }
 
     .buff-btn {
       position: relative;
+      flex: 1;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 3px;
-      padding: 20px 6px 9px;
-      background: linear-gradient(180deg, #5c3926 0%, #362014 100%);
-      border: 2px solid var(--walnut-ink);
-      box-shadow: inset 0 1px 0 #8a5c40, 0 3px 0 var(--walnut-ink);
-      border-radius: 7px;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px 20px;
+      background: linear-gradient(180deg, rgba(78, 46, 30, 0.93) 0%, rgba(44, 24, 15, 0.96) 100%);
+      border: 2.5px solid var(--walnut-ink);
+      box-shadow:
+        inset 0 1.5px 0 #a36c49,
+        inset 0 0 0 1px rgba(242, 198, 122, 0.18),
+        0 5px 0 var(--walnut-ink),
+        0 10px 22px rgba(0, 0, 0, 0.45);
+      border-radius: 11px;
       color: var(--cream);
       font-family: inherit;
       cursor: pointer;
       touch-action: manipulation;
       overflow: hidden;
+      text-align: left;
       transition: transform 0.1s ease, filter 0.12s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
     }
 
     .buff-btn:hover:not(.active) {
-      filter: brightness(1.13);
-      border-color: #6fdbf5;
-      transform: translateY(-1px);
+      filter: brightness(1.1);
+      border-color: #ffd38f;
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 1.5px 0 #ffdfa6,
+        0 0 14px rgba(255, 200, 130, 0.25),
+        0 6px 0 var(--walnut-ink),
+        0 12px 24px rgba(0, 0, 0, 0.5);
     }
 
     .buff-btn:active:not(.active) {
       transform: translateY(1px);
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.55);
     }
 
     .buff-btn.unaffordable {
-      opacity: 0.66;
+      opacity: 0.96;
+    }
+
+    .buff-btn.unaffordable .buff-cost-tag {
+      border-color: #3a687a;
+      color: #93c8d9;
+      opacity: 0.85;
     }
 
     .buff-btn.active {
       opacity: 1;
       border-color: #8ce9ff;
-      background: linear-gradient(180deg, #215266 0%, #143240 100%);
+      background: linear-gradient(180deg, rgba(31, 82, 102, 0.95) 0%, rgba(18, 49, 64, 0.97) 100%);
       box-shadow:
-        inset 0 1px 0 #9eedff,
-        0 0 12px rgba(124, 232, 255, 0.35),
-        0 3px 0 var(--walnut-ink);
+        inset 0 1.5px 0 #9eedff,
+        0 0 16px rgba(124, 232, 255, 0.4),
+        0 5px 0 var(--walnut-ink);
       cursor: default;
     }
 
@@ -458,24 +673,56 @@
       position: absolute;
       left: 0;
       bottom: 0;
-      height: 4px;
+      height: 5px;
       width: var(--buff-pct, 0%);
       background: linear-gradient(90deg, #35b2d6 0%, #9eedff 100%);
       pointer-events: none;
       transition: width 0.2s linear;
     }
 
+    .buff-name-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .lucky-charm-icon {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 2px 0 rgba(22, 10, 6, 0.8));
+    }
+
+    .buff-label {
+      font-size: 1.05rem;
+      font-weight: 900;
+      line-height: 1.2;
+      color: var(--cream);
+      text-shadow: 1.5px 1.5px 0 var(--walnut-ink);
+      letter-spacing: 0.02em;
+    }
+
+    .buff-meta-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .buff-time-tag {
-      position: absolute;
-      top: 4px;
-      left: 5px;
-      font-size: 0.59rem;
+      font-size: 0.72rem;
       font-weight: 900;
       color: var(--cream-dim);
       background: var(--walnut-deep);
-      border: 1px solid var(--walnut-light);
-      padding: 0 5px;
-      border-radius: 3px;
+      border: 1.5px solid var(--walnut-light);
+      padding: 2px 8px;
+      border-radius: 5px;
       font-variant-numeric: tabular-nums;
     }
 
@@ -486,10 +733,15 @@
     }
 
     .buff-cost-tag {
-      position: absolute;
-      top: 4px;
-      right: 5px;
-      font-size: 0.65rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 68px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #1b4152 0%, #102834 100%);
+      border: 1.5px solid #4fa8c2;
+      font-size: 0.86rem;
       font-weight: 900;
       color: #8ce9ff;
       text-shadow: 1px 1px 0 var(--walnut-ink);
@@ -497,33 +749,26 @@
     }
 
     .buff-btn.active .buff-cost-tag {
-      color: #9ff7b5;
-      font-size: 0.58rem;
-      letter-spacing: 0.04em;
-    }
-
-    .buff-icon {
-      font-size: 1.15rem;
-      line-height: 1;
-      filter: drop-shadow(0 1px 0 var(--walnut-ink));
-    }
-
-    .buff-label {
+      background: linear-gradient(180deg, #27593a 0%, #173a25 100%);
+      border-color: #7ee39b;
+      color: #b5ffc8;
       font-size: 0.72rem;
-      font-weight: 900;
-      text-align: center;
-      line-height: 1.15;
-      color: var(--cream);
-      text-shadow: 1px 1px 0 var(--walnut-ink);
+      letter-spacing: 0.06em;
     }
 
-    body.mode-mobile .buff-btn {
-      padding: 18px 4px 8px;
-      min-height: 62px;
+    /* ==================== GACHA SCREEN (SAKURA COMING SOON) ==================== */
+    #gacha-screen {
+      background: #6ac4f2;
     }
 
-    body.mode-mobile .buff-label {
-      font-size: 0.64rem;
+    .gacha-topbar {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      pointer-events: none;
     }
 
     @keyframes urgentPulse {
@@ -541,7 +786,7 @@
     /* ==================== MOBILE TOUCH D-PAD ==================== */
     #touch-dpad {
       position: fixed;
-      bottom: 84px;
+      bottom: 74px;
       left: 8px;
       z-index: 25;
       display: none;
@@ -1070,7 +1315,18 @@
       .brand-badge { display: none; }
       .hud-pill { font-size: 0.66rem; padding: 2px 5px; }
       .cafe-btn { font-size: 0.65rem; padding: 3px 6px; }
-      .hint-strip { font-size: 0.6rem; bottom: 82px; }
+      .hint-strip { font-size: 0.6rem; bottom: 68px; }
+      .dock-btn { min-height: 42px; font-size: 0.82rem; padding: 6px 10px; gap: 6px; }
+      .dock-icon { width: 24px; height: 24px; }
+      .shop-topbar { padding: 6px 10px 2px; }
+      #charmShopSignCanvas { width: min(260px, 56vw); }
+      .shop-main-body { padding: 6px 10px 12px; }
+      #charm-buff-column { width: min(260px, 54vw); gap: 8px; }
+      .buff-btn { padding: 10px 10px 14px; gap: 8px; }
+      .lucky-charm-icon { width: 34px; height: 34px; }
+      .buff-label { font-size: 0.82rem; }
+      .buff-cost-tag { min-width: 56px; padding: 3px 7px; font-size: 0.74rem; }
+      .buff-time-tag { font-size: 0.64rem; padding: 1px 6px; }
     }
   </style>
 </head>
@@ -1147,28 +1403,82 @@
     Click customer order to brew &amp; serve • Pet the rabbit! • <kbd>L</kbd> Lighting • <kbd>V</kbd> View • <kbd>M</kbd> Music • <kbd>WASD</kbd>+<kbd>Shift</kbd>
   </div>
 
-  <!-- ==================== FLOATING BOTTOM BUFF BAR ==================== -->
-  <section id="buff-bar" aria-label="Café Buffs">
-    <button class="buff-btn" data-buff="rush_hour" id="buff-rush_hour">
-      <span class="buff-time-tag" id="buff-time-rush_hour">10m</span>
-      <span class="buff-cost-tag" id="buff-cost-rush_hour">💎10</span>
-      <span class="buff-icon">🔥</span>
-      <span class="buff-label">Rush Hour</span>
+  <!-- ==================== FLOATING BOTTOM DOCK (BUFF | GACHA) ==================== -->
+  <section id="bottom-dock" aria-label="Café Features">
+    <button class="dock-btn dock-buff" id="openBuffShopBtn" type="button" title="Open Charm Shop">
+      <canvas class="dock-icon" id="dockCharmIcon" width="24" height="24" aria-hidden="true"></canvas>
+      <span>Buff</span>
+      <span class="dock-badge" id="dockBuffBadge"></span>
     </button>
 
-    <button class="buff-btn" data-buff="working_rush" id="buff-working_rush">
-      <span class="buff-time-tag" id="buff-time-working_rush">10m</span>
-      <span class="buff-cost-tag" id="buff-cost-working_rush">💎10</span>
-      <span class="buff-icon">⚡</span>
-      <span class="buff-label">Working in a Rush</span>
+    <button class="dock-btn dock-gacha" id="openGachaBtn" type="button" title="Open Gacha">
+      <canvas class="dock-icon" id="dockSakuraIcon" width="24" height="24" aria-hidden="true"></canvas>
+      <span>Gacha</span>
     </button>
+  </section>
 
-    <button class="buff-btn" data-buff="generous_guests" id="buff-generous_guests">
-      <span class="buff-time-tag" id="buff-time-generous_guests">5m</span>
-      <span class="buff-cost-tag" id="buff-cost-generous_guests">💎20</span>
-      <span class="buff-icon">🎁</span>
-      <span class="buff-label">Generous Guests</span>
-    </button>
+  <!-- ==================== CHARM SHOP (BUFF SCREEN) ==================== -->
+  <section class="sub-screen" id="buff-shop-screen" aria-label="Charm Shop" aria-hidden="true">
+    <canvas class="sub-screen-canvas" id="charmShopCanvas" aria-label="Charm Shop Interior"></canvas>
+
+    <div class="shop-topbar">
+      <div class="shop-topbar-left">
+        <button class="screen-back-btn" id="closeBuffShopBtn" type="button">← Back</button>
+      </div>
+      <div class="charm-sign-wrap">
+        <canvas id="charmShopSignCanvas" width="224" height="78" aria-label="Charm Shop Sign"></canvas>
+      </div>
+      <div class="shop-topbar-right">
+        <div class="hud-pill diamond-pill shop-diamond-pill" title="Diamonds">💎<span class="val" id="shopDiamonds">0</span></div>
+      </div>
+    </div>
+
+    <div class="shop-main-body">
+      <div id="charm-buff-column" aria-label="Lucky Charm Buffs">
+        <button class="buff-btn" data-buff="rush_hour" id="buff-rush_hour" type="button">
+          <span class="buff-name-group">
+            <canvas class="lucky-charm-icon" data-charm="rush_hour" width="24" height="24" aria-hidden="true"></canvas>
+            <span class="buff-label">Rush Hour</span>
+          </span>
+          <span class="buff-meta-col">
+            <span class="buff-time-tag" id="buff-time-rush_hour">10m</span>
+            <span class="buff-cost-tag" id="buff-cost-rush_hour">💎10</span>
+          </span>
+        </button>
+
+        <button class="buff-btn" data-buff="working_rush" id="buff-working_rush" type="button">
+          <span class="buff-name-group">
+            <canvas class="lucky-charm-icon" data-charm="working_rush" width="24" height="24" aria-hidden="true"></canvas>
+            <span class="buff-label">Working in a Rush</span>
+          </span>
+          <span class="buff-meta-col">
+            <span class="buff-time-tag" id="buff-time-working_rush">10m</span>
+            <span class="buff-cost-tag" id="buff-cost-working_rush">💎10</span>
+          </span>
+        </button>
+
+        <button class="buff-btn" data-buff="generous_guests" id="buff-generous_guests" type="button">
+          <span class="buff-name-group">
+            <canvas class="lucky-charm-icon" data-charm="generous_guests" width="24" height="24" aria-hidden="true"></canvas>
+            <span class="buff-label">Generous Guests</span>
+          </span>
+          <span class="buff-meta-col">
+            <span class="buff-time-tag" id="buff-time-generous_guests">5m</span>
+            <span class="buff-cost-tag" id="buff-cost-generous_guests">💎20</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GACHA SCREEN (SAKURA COMING SOON) ==================== -->
+  <section class="sub-screen" id="gacha-screen" aria-label="Gacha Coming Soon" aria-hidden="true">
+    <canvas class="sub-screen-canvas" id="gachaCanvas" aria-label="Sakura Tree Gacha Preview"></canvas>
+
+    <div class="gacha-topbar">
+      <button class="screen-back-btn" id="closeGachaBtn" type="button">← Back</button>
+      <div class="hud-pill diamond-pill shop-diamond-pill" title="Diamonds">💎<span class="val" id="gachaDiamonds">0</span></div>
+    </div>
   </section>
 
   <!-- ==================== STAFF HIRING & UPGRADE MODAL ==================== -->
@@ -2201,6 +2511,7 @@
     const state = {
       time: 0,
       paused: false,
+      activeScreen: 'cafe',
       staffModalOpen: false,
       accountModalOpen: false,
       questModalOpen: false,
@@ -4207,7 +4518,7 @@
     }
 
     function update(dt, opts = {}) {
-      if (state.paused || state.staffModalOpen || state.accountModalOpen || state.questModalOpen || state.gameOver) return;
+      if (state.paused || state.activeScreen !== 'cafe' || state.staffModalOpen || state.accountModalOpen || state.questModalOpen || state.gameOver) return;
       const isHidden = !!document.hidden;
       state.time += dt;
       if (state.espressoShake > 0) state.espressoShake = Math.max(0, state.espressoShake - dt);
@@ -4793,10 +5104,10 @@
       }
 
       const hudH = document.getElementById('hud-bar').offsetHeight || 54;
-      const buffBarEl = document.getElementById('buff-bar');
-      const buffBarH = (buffBarEl && buffBarEl.offsetHeight) ? buffBarEl.offsetHeight : 68;
+      const bottomDockEl = document.getElementById('bottom-dock');
+      const bottomDockH = (bottomDockEl && bottomDockEl.offsetHeight) ? bottomDockEl.offsetHeight : 60;
       const safeTop = hudH + 10;
-      const safeBot = buffBarH + 14;
+      const safeBot = bottomDockH + 14;
       const availH = Math.max(140, vh - safeTop - safeBot);
 
       const fitScale = Math.min(vw / W, availH / H);
@@ -4838,6 +5149,2109 @@
     }
 
     // -------------------------------------------------------------------------
+    // 15B. PIXEL ART STUDIO: CHARM SHOP & HIGH-RES SAKURA GACHA SCENES
+    // -------------------------------------------------------------------------
+    const PixelStudio = (() => {
+      const BAYER4 = [
+        [ 0,  8,  2, 10],
+        [12,  4, 14,  6],
+        [ 3, 11,  1,  9],
+        [15,  7, 13,  5]
+      ];
+
+      function hexToRgb(hex) {
+        const h = hex.replace('#', '');
+        const n = parseInt(h, 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      function makeCanvas(w, h) {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const g = c.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        return { canvas: c, ctx: g };
+      }
+
+      function px(g, x, y, w, h, col) {
+        g.fillStyle = col;
+        g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      }
+
+      // Hard-alpha rasterizer: renders any Canvas2D curve/shape then snaps alpha to 0 or 255
+      // with exact palette RGB so pixel art edges are razor-sharp with zero blurry antialiasing.
+      function createHardLayer(w, h) {
+        const buf = makeCanvas(w, h);
+        return {
+          stamp(targetCtx, drawFn, fillHex, threshold = 112) {
+            const g = buf.ctx;
+            g.clearRect(0, 0, w, h);
+            g.save();
+            g.fillStyle = '#ffffff';
+            g.strokeStyle = '#ffffff';
+            drawFn(g);
+            g.restore();
+            const img = g.getImageData(0, 0, w, h);
+            const d = img.data;
+            const [r, gr, b] = hexToRgb(fillHex);
+            for (let i = 0; i < d.length; i += 4) {
+              if (d[i + 3] >= threshold) {
+                d[i] = r; d[i + 1] = gr; d[i + 2] = b; d[i + 3] = 255;
+              } else {
+                d[i + 3] = 0;
+              }
+            }
+            g.putImageData(img, 0, 0);
+            targetCtx.drawImage(buf.canvas, 0, 0);
+          }
+        };
+      }
+
+      // Crisp 1px 4-neighbor pixel-art silhouette contour
+      function addPixelOutline(srcCanvas, outlineHex, includeDiag = false) {
+        const w = srcCanvas.width;
+        const h = srcCanvas.height;
+        const out = makeCanvas(w, h);
+        const sImg = srcCanvas.getContext('2d').getImageData(0, 0, w, h);
+        const sd = sImg.data;
+        const oImg = out.ctx.createImageData(w, h);
+        const od = oImg.data;
+        const [or, og, ob] = hexToRgb(outlineHex);
+        const offsets = includeDiag
+          ? [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]
+          : [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            if (sd[idx + 3] >= 128) {
+              od[idx] = sd[idx];
+              od[idx + 1] = sd[idx + 1];
+              od[idx + 2] = sd[idx + 2];
+              od[idx + 3] = 255;
+            } else {
+              let touch = false;
+              for (let k = 0; k < offsets.length; k++) {
+                const nx = x + offsets[k][0];
+                const ny = y + offsets[k][1];
+                if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
+                  if (sd[(ny * w + nx) * 4 + 3] >= 128) { touch = true; break; }
+                }
+              }
+              if (touch) {
+                od[idx] = or; od[idx + 1] = og; od[idx + 2] = ob; od[idx + 3] = 255;
+              }
+            }
+          }
+        }
+        out.ctx.putImageData(oImg, 0, 0);
+        return out.canvas;
+      }
+
+      // 4x4 Bayer ordered dither vertical gradient
+      function drawBayerGradientV(g, x0, y0, w, h, stops) {
+        const rgbStops = stops.map(([t, hex]) => [t, hexToRgb(hex)]);
+        const img = g.getImageData(x0, y0, w, h);
+        const d = img.data;
+        for (let y = 0; y < h; y++) {
+          const t = h > 1 ? y / (h - 1) : 0;
+          let s0 = rgbStops[0], s1 = rgbStops[rgbStops.length - 1];
+          for (let i = 0; i < rgbStops.length - 1; i++) {
+            if (t >= rgbStops[i][0] && t <= rgbStops[i + 1][0]) {
+              s0 = rgbStops[i]; s1 = rgbStops[i + 1]; break;
+            }
+          }
+          const span = Math.max(0.0001, s1[0] - s0[0]);
+          const local = Math.max(0, Math.min(1, (t - s0[0]) / span));
+          const bRow = BAYER4[(y + y0) & 3];
+          for (let x = 0; x < w; x++) {
+            const pick = local * 16 > bRow[(x + x0) & 3] ? s1[1] : s0[1];
+            const idx = (y * w + x) * 4;
+            d[idx] = pick[0]; d[idx + 1] = pick[1]; d[idx + 2] = pick[2]; d[idx + 3] = 255;
+          }
+        }
+        g.putImageData(img, x0, y0);
+      }
+
+      // Crisp 5x7 / 5x6 custom pixel bitmap font (uppercase & lowercase)
+      const PIXEL_FONT = {
+        'A': ['01110','10001','10001','11111','10001','10001','10001'],
+        'B': ['11110','10001','10001','11110','10001','10001','11110'],
+        'C': ['01111','10000','10000','10000','10000','10000','01111'],
+        'D': ['11110','10001','10001','10001','10001','10001','11110'],
+        'E': ['11111','10000','10000','11110','10000','10000','11111'],
+        'F': ['11111','10000','10000','11110','10000','10000','10000'],
+        'G': ['01111','10000','10000','10111','10001','10001','01111'],
+        'H': ['10001','10001','10001','11111','10001','10001','10001'],
+        'I': ['111','010','010','010','010','010','111'],
+        'M': ['10001','11011','10101','10101','10001','10001','10001'],
+        'N': ['10001','11001','10101','10011','10001','10001','10001'],
+        'O': ['01110','10001','10001','10001','10001','10001','01110'],
+        'P': ['11110','10001','10001','11110','10000','10000','10000'],
+        'R': ['11110','10001','10001','11110','10100','10010','10001'],
+        'S': ['01111','10000','10000','01110','00001','00001','11110'],
+        'T': ['11111','00100','00100','00100','00100','00100','00100'],
+        'a': ['00000','00000','01110','00001','01111','10001','01111'],
+        'c': ['00000','00000','01111','10000','10000','10000','01111'],
+        'e': ['00000','00000','01110','10001','11111','10000','01111'],
+        'g': ['00000','00000','01111','10001','01111','00001','01110'],
+        'h': ['10000','10000','10110','11001','10001','10001','10001'],
+        'i': ['010','000','110','010','010','010','111'],
+        'm': ['00000','00000','11010','10101','10101','10101','10001'],
+        'n': ['00000','00000','10110','11001','10001','10001','10001'],
+        'o': ['00000','00000','01110','10001','10001','10001','01110'],
+        'p': ['00000','00000','11110','10001','11110','10000','10000'],
+        'r': ['00000','00000','10110','11001','10000','10000','10000'],
+        's': ['00000','00000','01111','10000','01110','00001','11110'],
+        ' ': ['000','000','000','000','000','000','000']
+      };
+
+      function measurePixelText(text, scale = 1, spacing = 1) {
+        let w = 0;
+        for (let i = 0; i < text.length; i++) {
+          const g = PIXEL_FONT[text[i]] || PIXEL_FONT[' '];
+          w += g[0].length * scale + (i < text.length - 1 ? spacing * scale : 0);
+        }
+        return w;
+      }
+
+      function drawPixelText(ctx, text, cx, y, scale = 1, color = '#4a1d24', shadowColor = null, spacing = 1) {
+        const totalW = measurePixelText(text, scale, spacing);
+        let curX = Math.round(cx - totalW / 2);
+        const startY = Math.round(y);
+        for (let i = 0; i < text.length; i++) {
+          const glyph = PIXEL_FONT[text[i]] || PIXEL_FONT[' '];
+          const gw = glyph[0].length;
+          for (let r = 0; r < glyph.length; r++) {
+            for (let c = 0; c < gw; c++) {
+              if (glyph[r][c] === '1') {
+                if (shadowColor) {
+                  ctx.fillStyle = shadowColor;
+                  ctx.fillRect(curX + c * scale, startY + r * scale + scale, scale, scale);
+                }
+                ctx.fillStyle = color;
+                ctx.fillRect(curX + c * scale, startY + r * scale, scale, scale);
+              }
+            }
+          }
+          curX += (gw + spacing) * scale;
+        }
+      }
+
+      // Draw a crisp pixel cherry blossom flower (5 petals + golden stamen)
+      function drawPixelSakuraFlower(g, cx, cy, r, pal = null) {
+        const p = pal || {
+          out: '#7a2c4f',
+          mid: '#ff9ec4',
+          hi: '#ffe8f2',
+          deep: '#db5c90',
+          core: '#ffe26a'
+        };
+        const size = Math.ceil(r * 2 + 6);
+        const half = Math.floor(size / 2);
+        const tmp = makeCanvas(size, size);
+        const L = createHardLayer(size, size);
+        for (let k = 0; k < 5; k++) {
+          const ang = -Math.PI / 2 + (k * Math.PI * 2) / 5;
+          const px0 = half + Math.cos(ang) * (r * 0.56);
+          const py0 = half + Math.sin(ang) * (r * 0.56);
+          L.stamp(tmp.ctx, (c) => {
+            c.save();
+            c.translate(px0, py0);
+            c.rotate(ang);
+            c.beginPath();
+            c.ellipse(0, 0, r * 0.56, r * 0.36, 0, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+          }, k === 0 || k === 4 ? p.hi : p.mid, 105);
+          L.stamp(tmp.ctx, (c) => {
+            c.beginPath();
+            c.arc(half + Math.cos(ang) * (r * 0.32), half + Math.sin(ang) * (r * 0.32), Math.max(1, r * 0.2), 0, Math.PI * 2);
+            c.fill();
+          }, p.deep, 118);
+        }
+        // Center golden stamen
+        px(tmp.ctx, half - 1, half - 1, 2, 2, p.core);
+        const outlined = addPixelOutline(tmp.canvas, p.out, false);
+        g.drawImage(outlined, Math.round(cx - half), Math.round(cy - half));
+      }
+
+      // -----------------------------------------------------------------------
+      // A. LUCKY CHARM (OMAMORI) PIXEL ICON PAINTER (24x24)
+      // -----------------------------------------------------------------------
+      const CHARM_PALETTES = {
+        rush_hour: {
+          out: '#2b1117',
+          hi: '#ff707c',
+          base: '#d93446',
+          shade: '#991b2b',
+          trim: '#ffd76e',
+          trimDark: '#c48625',
+          card: '#fff2d6',
+          emblem: '#e8412c',
+          emblemHi: '#ffbd4a'
+        },
+        working_rush: {
+          out: '#14261c',
+          hi: '#6de3a1',
+          base: '#2b9c69',
+          shade: '#186944',
+          trim: '#ffe078',
+          trimDark: '#bd8824',
+          card: '#f5ffe8',
+          emblem: '#f5b324',
+          emblemHi: '#fff49c'
+        },
+        generous_guests: {
+          out: '#2d1429',
+          hi: '#ffb5d8',
+          base: '#e3649e',
+          shade: '#a3356c',
+          trim: '#ffe285',
+          trimDark: '#c78c30',
+          card: '#fff3fa',
+          emblem: '#3bc7ed',
+          emblemHi: '#b8f7ff'
+        },
+        dock: {
+          out: '#2a1014',
+          hi: '#ff7b82',
+          base: '#cf3240',
+          shade: '#8f1b28',
+          trim: '#ffe07a',
+          trimDark: '#c28422',
+          card: '#fff4dc',
+          emblem: '#d98a1c',
+          emblemHi: '#ffe885'
+        }
+      };
+
+      function paintLuckyCharmIcon(canvas, variant = 'dock') {
+        if (!canvas) return;
+        const pal = CHARM_PALETTES[variant] || CHARM_PALETTES.dock;
+        const g = canvas.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        g.clearRect(0, 0, 24, 24);
+
+        const body = makeCanvas(24, 24);
+        const b = body.ctx;
+
+        // Top braided hanging loop cord
+        px(b, 10, 1, 4, 1, pal.trim);
+        px(b, 9, 2, 1, 2, pal.trim);
+        px(b, 14, 2, 1, 2, pal.trimDark);
+        px(b, 10, 3, 4, 1, pal.trimDark);
+
+        // Main omamori tapered pouch silhouette
+        px(b, 8, 6, 8, 1, pal.base);
+        px(b, 7, 7, 10, 1, pal.base);
+        px(b, 6, 8, 12, 12, pal.base);
+        // Shading & highlight folds on brocade pouch
+        px(b, 7, 7, 2, 1, pal.hi);
+        px(b, 6, 8, 2, 12, pal.hi);
+        px(b, 16, 8, 2, 12, pal.shade);
+        px(b, 6, 19, 12, 1, pal.shade);
+        // Golden embroidered borders
+        px(b, 7, 8, 10, 1, pal.trim);
+        px(b, 7, 18, 10, 1, pal.trim);
+        px(b, 15, 8, 2, 1, pal.trimDark);
+        px(b, 15, 18, 2, 1, pal.trimDark);
+
+        // Cream inner crest label
+        px(b, 9, 10, 6, 7, pal.card);
+        px(b, 9, 16, 6, 1, '#e8d0ad');
+
+        // Variant mini pixel emblem inside crest
+        if (variant === 'rush_hour') {
+          // Crisp flame / burst crest
+          px(b, 11, 11, 2, 1, pal.emblemHi);
+          px(b, 10, 12, 4, 2, pal.emblem);
+          px(b, 11, 12, 2, 2, pal.emblemHi);
+          px(b, 10, 14, 4, 2, pal.emblem);
+          px(b, 11, 15, 2, 1, pal.emblemHi);
+        } else if (variant === 'working_rush') {
+          // Crisp golden lightning crest
+          px(b, 12, 11, 2, 1, pal.emblemHi);
+          px(b, 11, 12, 2, 1, pal.emblem);
+          px(b, 10, 13, 4, 1, pal.emblemHi);
+          px(b, 11, 14, 2, 1, pal.emblem);
+          px(b, 10, 15, 2, 1, pal.emblemHi);
+        } else if (variant === 'generous_guests') {
+          // Crisp diamond gem crest
+          px(b, 11, 11, 2, 1, pal.emblemHi);
+          px(b, 10, 12, 4, 2, pal.emblem);
+          px(b, 11, 12, 1, 1, '#ffffff');
+          px(b, 10, 14, 4, 1, pal.emblem);
+          px(b, 11, 15, 2, 1, '#1d8cb8');
+        } else {
+          // Auspicious diamond-clover crest
+          px(b, 11, 11, 2, 1, pal.emblemHi);
+          px(b, 10, 12, 4, 3, pal.emblem);
+          px(b, 11, 13, 2, 1, pal.emblemHi);
+          px(b, 11, 15, 2, 1, pal.emblem);
+        }
+
+        // Agemaki knotted silk bow at neck of charm
+        px(b, 6, 5, 3, 2, pal.trim);
+        px(b, 15, 5, 3, 2, pal.trimDark);
+        px(b, 9, 4, 6, 2, pal.trim);
+        px(b, 11, 5, 2, 2, '#fff4b0');
+        px(b, 7, 6, 2, 1, pal.trimDark);
+        px(b, 15, 6, 2, 1, pal.trimDark);
+
+        // Little hanging golden tassel at bottom
+        px(b, 11, 20, 2, 2, pal.trim);
+        px(b, 10, 21, 1, 2, pal.trimDark);
+        px(b, 13, 21, 1, 2, pal.trimDark);
+        px(b, 11, 22, 2, 1, '#fff3ab');
+
+        const outlined = addPixelOutline(body.canvas, pal.out, false);
+        g.drawImage(outlined, 0, 0);
+      }
+
+      // -----------------------------------------------------------------------
+      // B. SAKURA DOCK ICON PAINTER (24x24)
+      // -----------------------------------------------------------------------
+      function paintSakuraDockIcon(canvas) {
+        if (!canvas) return;
+        const g = canvas.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        g.clearRect(0, 0, 24, 24);
+        // Tiny green leaf behind bottom-right
+        px(g, 16, 15, 4, 3, '#2d7a4a');
+        px(g, 17, 16, 3, 2, '#62cc7e');
+        drawPixelSakuraFlower(g, 11.5, 11.5, 8.2, {
+          out: '#4a1b34',
+          mid: '#ffa3cb',
+          hi: '#ffe8f3',
+          deep: '#db5c92',
+          core: '#ffe570'
+        });
+        px(g, 11, 11, 2, 2, '#fff5a8');
+      }
+
+      // -----------------------------------------------------------------------
+      // C. BUNNY WITH CHERRY BLOSSOM "CHARM SHOP" SIGN (224x78)
+      // -----------------------------------------------------------------------
+      function paintCharmShopBunnySign(canvas) {
+        if (!canvas) return;
+        const W = canvas.width;
+        const H = canvas.height;
+        const g = canvas.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        g.clearRect(0, 0, W, H);
+
+        // 1) Wooden Plaque
+        const plaque = makeCanvas(W, H);
+        const pg = plaque.ctx;
+        const L = createHardLayer(W, H);
+
+        // Rounded scalloped wooden sign body
+        L.stamp(pg, (c) => {
+          c.beginPath();
+          c.roundRect(16, 34, W - 32, 39, 9);
+          c.fill();
+        }, '#5e3020', 110);
+        // Top highlight edge & lower bevel
+        px(pg, 22, 35, W - 44, 2, '#8f523a');
+        px(pg, 22, 70, W - 44, 2, '#3d1c12');
+        // Golden inner border frame
+        L.stamp(pg, (c) => {
+          c.beginPath();
+          c.roundRect(21, 38, W - 42, 31, 6);
+          c.fill();
+        }, '#ebb963', 110);
+        // Warm ivory parchment face
+        L.stamp(pg, (c) => {
+          c.beginPath();
+          c.roundRect(23, 40, W - 46, 27, 4);
+          c.fill();
+        }, '#fff4e0', 110);
+        px(pg, 25, 63, W - 50, 3, '#f0d8b6');
+        // Brass corner studs
+        const studs = [[26, 43], [W - 29, 43], [26, 61], [W - 29, 61]];
+        studs.forEach(([sx, sy]) => {
+          px(pg, sx, sy, 3, 3, '#b87828');
+          px(pg, sx, sy, 2, 2, '#ffe89c');
+        });
+        // Flanking tiny sakura petals on sign
+        drawPixelSakuraFlower(pg, 37, 53, 4.6);
+        drawPixelSakuraFlower(pg, W - 37, 53, 4.6);
+
+        // Crisp pixel text "Charm Shop"
+        drawPixelText(pg, 'Charm Shop', W / 2, 46, 2, '#4f1e26', '#f2cfa8', 1);
+
+        const plaqueOut = addPixelOutline(plaque.canvas, '#2b1214', false);
+        g.drawImage(plaqueOut, 0, 0);
+
+        // 2) Cute White Bunny Head perched middle-top with Cherry Blossom on head
+        const bunny = makeCanvas(W, H);
+        const bg = bunny.ctx;
+        const cx = Math.round(W / 2);
+
+        // Left & right upright bunny ears
+        L.stamp(bg, (c) => {
+          c.save();
+          c.translate(cx - 11, 13);
+          c.rotate(-0.24);
+          c.beginPath();
+          c.ellipse(0, 0, 5.2, 11.2, 0, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+
+          c.save();
+          c.translate(cx + 11, 13);
+          c.rotate(0.24);
+          c.beginPath();
+          c.ellipse(0, 0, 5.2, 11.2, 0, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+        }, '#ffffff', 108);
+
+        // Soft pink inner ears
+        L.stamp(bg, (c) => {
+          c.save();
+          c.translate(cx - 11, 14);
+          c.rotate(-0.24);
+          c.beginPath();
+          c.ellipse(0, 0, 2.5, 7.2, 0, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+
+          c.save();
+          c.translate(cx + 11, 14);
+          c.rotate(0.24);
+          c.beginPath();
+          c.ellipse(0, 0, 2.5, 7.2, 0, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+        }, '#ffb3ce', 112);
+
+        // Rounded fluffy bunny head + chubby cheeks
+        L.stamp(bg, (c) => {
+          c.beginPath();
+          c.ellipse(cx, 25, 19, 13.5, 0, 0, Math.PI * 2);
+          c.ellipse(cx - 12, 29, 8.5, 6.2, 0, 0, Math.PI * 2);
+          c.ellipse(cx + 12, 29, 8.5, 6.2, 0, 0, Math.PI * 2);
+          c.fill();
+        }, '#ffffff', 105);
+
+        // Subtle lavender-cream lower cheek shading
+        L.stamp(bg, (c) => {
+          c.beginPath();
+          c.ellipse(cx, 33, 18, 5, 0, 0, Math.PI * 2);
+          c.fill();
+        }, '#e8dff0', 120);
+        // Re-keep top fluffy white highlight
+        L.stamp(bg, (c) => {
+          c.beginPath();
+          c.ellipse(cx, 23, 16, 9, 0, 0, Math.PI * 2);
+          c.fill();
+        }, '#ffffff', 110);
+
+        // Cute shiny dark eyes
+        px(bg, cx - 9, 22, 3, 4, '#361a24');
+        px(bg, cx + 6, 22, 3, 4, '#361a24');
+        px(bg, cx - 9, 22, 1, 1, '#ffffff');
+        px(bg, cx + 6, 22, 1, 1, '#ffffff');
+        px(bg, cx - 7, 25, 1, 1, '#9c6c7c');
+        px(bg, cx + 8, 25, 1, 1, '#9c6c7c');
+
+        // Rosy blush ovals
+        px(bg, cx - 14, 26, 4, 2, '#ffa1bc');
+        px(bg, cx + 10, 26, 4, 2, '#ffa1bc');
+
+        // Tiny pink nose + cute 'w' bunny mouth
+        px(bg, cx - 1, 25, 3, 2, '#f07898');
+        px(bg, cx, 27, 1, 1, '#5e2e3d');
+        px(bg, cx - 2, 28, 2, 1, '#5e2e3d');
+        px(bg, cx + 1, 28, 2, 1, '#5e2e3d');
+        px(bg, cx - 3, 27, 1, 1, '#5e2e3d');
+        px(bg, cx + 3, 27, 1, 1, '#5e2e3d');
+
+        // Two cute paws resting over the top rim of the wooden sign
+        L.stamp(bg, (c) => {
+          c.beginPath();
+          c.ellipse(cx - 21, 35, 5.5, 3.8, -0.1, 0, Math.PI * 2);
+          c.ellipse(cx + 21, 35, 5.5, 3.8, 0.1, 0, Math.PI * 2);
+          c.fill();
+        }, '#fff8fc', 110);
+        px(bg, cx - 22, 36, 1, 2, '#d8cbe0');
+        px(bg, cx + 21, 36, 1, 2, '#d8cbe0');
+
+        const bunnyOut = addPixelOutline(bunny.canvas, '#381b26', false);
+        g.drawImage(bunnyOut, 0, 0);
+
+        // 3) Cherry Blossom perched proudly on top of the bunny's head!
+        // Little fresh emerald sakura leaves behind flower
+        px(g, cx + 14, 9, 4, 2, '#2d7a47');
+        px(g, cx + 15, 8, 3, 2, '#6bd484');
+        px(g, cx + 3, 8, 3, 2, '#2d7a47');
+        px(g, cx + 4, 7, 2, 2, '#6bd484');
+        drawPixelSakuraFlower(g, cx + 9, 13, 6.2, {
+          out: '#4a1b33',
+          mid: '#ffa4ca',
+          hi: '#ffeef6',
+          deep: '#db588f',
+          core: '#ffe46e'
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // D. CHARM SHOP INTERIOR & ORIGINAL RANDOM SHOPKEEPER GIRL (480x270)
+      // -----------------------------------------------------------------------
+      const shopState = {
+        time: 0,
+        happyTimer: 0,
+        cacheW: 0,
+        cacheH: 0,
+        bgCanvas: null,
+        counterCanvas: null,
+        girlFrames: null,
+        petals: [],
+        sparkles: []
+      };
+
+      for (let i = 0; i < 18; i++) {
+        shopState.petals.push({
+          x: Math.random() * 110,
+          y: Math.random() * 105,
+          vx: -8 - Math.random() * 8,
+          vy: 10 + Math.random() * 10,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // Build original cute shopkeeper girl sprite (128x132 crisp pixel art)
+      function buildShopkeeperGirlFrames() {
+        const SW = 128, SH = 132;
+        const cx = 64;
+
+        function fillPoly(c, pts) {
+          c.beginPath();
+          c.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+          c.closePath();
+          c.fill();
+        }
+
+        function fillEl(c, x, y, rx, ry, rot = 0) {
+          c.beginPath();
+          c.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        function makeFrame(expr) {
+          const buf = makeCanvas(SW, SH);
+          const g = buf.ctx;
+          const L = createHardLayer(SW, SH);
+
+          // 1) Back hair silhouette (sleek fluffy honey-chestnut shoulder bob)
+          L.stamp(g, (c) => {
+            fillEl(c, cx, 50, 27, 26);
+            fillEl(c, cx - 19, 70, 11, 16, 0.16);
+            fillEl(c, cx + 19, 70, 11, 16, -0.16);
+            fillEl(c, cx, 78, 22, 10);
+          }, '#5e301d', 105);
+          L.stamp(g, (c) => {
+            fillEl(c, cx, 48, 25, 24);
+            fillEl(c, cx - 18, 68, 9, 14, 0.14);
+            fillEl(c, cx + 18, 68, 9, 14, -0.14);
+          }, '#8a4d2f', 110);
+
+          // 2) Body: Slender neck, cream puff-sleeve blouse, berry charm-shop pinafore
+          L.stamp(g, (c) => { c.fillRect(cx - 4, 79, 8, 10); }, '#ffe9db', 110);
+          px(g, cx - 4, 79, 8, 3, '#e3baa5');
+
+          // Cream blouse & puff sleeves
+          L.stamp(g, (c) => {
+            fillEl(c, cx - 21, 102, 11, 14, 0.18);
+            fillEl(c, cx + 21, 100, 11, 13, -0.2);
+            c.beginPath();
+            c.roundRect(cx - 18, 86, 36, 42, 7);
+            c.fill();
+          }, '#fff5e6', 108);
+          L.stamp(g, (c) => {
+            fillEl(c, cx - 23, 107, 7, 10, 0.18);
+            fillEl(c, cx + 23, 105, 7, 9, -0.2);
+          }, '#e6cfb3', 115);
+
+          // Berry-crimson charm-shop pinafore apron
+          L.stamp(g, (c) => {
+            fillPoly(c, [[cx - 13, 88], [cx + 13, 88], [cx + 20, 130], [cx - 20, 130]]);
+          }, '#ba384a', 108);
+          L.stamp(g, (c) => {
+            fillPoly(c, [[cx + 5, 88], [cx + 13, 88], [cx + 20, 130], [cx + 8, 130]]);
+          }, '#8c2232', 115);
+          px(g, cx - 12, 86, 4, 12, '#d64f60');
+          px(g, cx + 8, 86, 4, 12, '#9e2939');
+          px(g, cx - 12, 98, 24, 2, '#f7cf72');
+          px(g, cx - 9, 108, 18, 13, '#fff5e6');
+          px(g, cx - 9, 108, 18, 2, '#f0be5e');
+          px(g, cx - 7, 112, 14, 7, '#f0dbc2');
+          px(g, cx - 1, 93, 2, 2, '#ffe68a');
+          px(g, cx - 2, 94, 1, 1, '#ffb3c9');
+          px(g, cx + 1, 94, 1, 1, '#ffb3c9');
+
+          // Crisp white collar + sage-emerald neck ribbon bow
+          L.stamp(g, (c) => {
+            fillPoly(c, [[cx - 12, 85], [cx, 93], [cx + 12, 85], [cx + 6, 83], [cx, 87], [cx - 6, 83]]);
+          }, '#ffffff', 105);
+          L.stamp(g, (c) => {
+            fillEl(c, cx - 5, 92, 5, 3, -0.24);
+            fillEl(c, cx + 5, 92, 5, 3, 0.24);
+          }, '#399e70', 105);
+          px(g, cx - 2, 90, 4, 4, '#6be0a3');
+          px(g, cx - 4, 95, 2, 6, '#277853');
+          px(g, cx + 2, 95, 2, 6, '#277853');
+
+          // Raised right hand holding up a cute red-and-gold lucky charm!
+          L.stamp(g, (c) => { fillEl(c, cx + 27, 96, 5.2, 5.2); }, '#ffe9db', 108);
+          px(g, cx + 30, 94, 2, 4, '#ffd96e');
+          px(g, cx + 28, 98, 7, 10, '#d93246');
+          px(g, cx + 28, 98, 2, 10, '#ff707c');
+          px(g, cx + 29, 99, 5, 1, '#ffe078');
+          px(g, cx + 29, 106, 5, 1, '#ffe078');
+          px(g, cx + 30, 101, 3, 4, '#fff4dc');
+          px(g, cx + 31, 108, 1, 3, '#ffd96e');
+
+          // Left hand resting near counter
+          L.stamp(g, (c) => { fillEl(c, cx - 20, 121, 5.5, 4.4, 0.1); }, '#ffe9db', 108);
+
+          // 3) CLEAN UNOBSTRUCTED ANIME FACE (porcelain-peach skin, cute rounded jaw & chin)
+          L.stamp(g, (c) => {
+            fillEl(c, cx, 57, 19.5, 20.5);
+            c.beginPath();
+            c.moveTo(cx - 18, 59);
+            c.quadraticCurveTo(cx - 14, 78, cx, 80.5);
+            c.quadraticCurveTo(cx + 14, 78, cx + 18, 59);
+            c.closePath();
+            c.fill();
+          }, '#fff0e5', 105);
+          // Soft peach hairline shadow strictly under upper forehead bangs
+          L.stamp(g, (c) => { fillEl(c, cx, 47, 18, 6); }, '#f2d5c4', 118);
+
+          // Cute small ears peeking cleanly under side hair
+          L.stamp(g, (c) => {
+            fillEl(c, cx - 19.5, 62, 3, 4.2);
+            fillEl(c, cx + 19.5, 62, 3, 4.2);
+          }, '#f7dac9', 110);
+
+          // Big Sparkling Emerald-Jade Anime Eyes
+          const eyeY = 60;
+          [-9.5, 9.5].forEach((ox) => {
+            const ex = Math.round(cx + ox);
+            if (expr === 'blink') {
+              px(g, ex - 4, eyeY + 1, 9, 2, '#3b1e1c');
+              px(g, ex - 5, eyeY, 2, 1, '#3b1e1c');
+              px(g, ex + 4, eyeY, 2, 1, '#3b1e1c');
+            } else if (expr === 'happy') {
+              px(g, ex - 5, eyeY + 1, 2, 2, '#3b1e1c');
+              px(g, ex - 3, eyeY - 1, 2, 2, '#3b1e1c');
+              px(g, ex - 1, eyeY - 2, 3, 2, '#3b1e1c');
+              px(g, ex + 2, eyeY - 1, 2, 2, '#3b1e1c');
+              px(g, ex + 4, eyeY + 1, 2, 2, '#3b1e1c');
+            } else {
+              // Sclera
+              px(g, ex - 4, eyeY - 4, 9, 9, '#ffffff');
+              px(g, ex - 4, eyeY - 4, 9, 2, '#dfd7e8');
+              // Multi-layered jade-emerald iris
+              px(g, ex - 3, eyeY - 3, 7, 8, '#1a5c41');
+              px(g, ex - 3, eyeY - 1, 7, 6, '#35ab73');
+              px(g, ex - 2, eyeY + 2, 5, 3, '#8ff7be');
+              px(g, ex - 1, eyeY + 3, 3, 1, '#d8ffea');
+              // Pupil
+              px(g, ex - 1, eyeY - 1, 3, 4, '#133626');
+              // Crisp twin specular highlights
+              px(g, ex - 3, eyeY - 2, 2, 2, '#ffffff');
+              px(g, ex + 2, eyeY + 2, 1, 1, '#ffffff');
+              // Sculpted upper & lower lashes
+              px(g, ex - 4, eyeY - 5, 9, 2, '#2e1615');
+              px(g, ex - 5, eyeY - 4, 2, 2, '#2e1615');
+              px(g, ex + 4, eyeY - 4, 2, 2, '#2e1615');
+              px(g, ex - 3, eyeY + 5, 7, 1, '#8c5d54');
+            }
+          });
+
+          // Soft eyebrows (above eyes, under wispy bangs)
+          px(g, cx - 13, 51, 6, 1, '#5e311d');
+          px(g, cx + 7, 51, 6, 1, '#5e311d');
+
+          // Rosy pink anime pixel cheeks
+          const blushCol = expr === 'happy' ? '#ff82a5' : '#ffa3bd';
+          px(g, cx - 16, 67, 5, 3, blushCol);
+          px(g, cx + 11, 67, 5, 3, blushCol);
+          px(g, cx - 14, 68, 2, 1, '#ffd4e0');
+          px(g, cx + 12, 68, 2, 1, '#ffd4e0');
+
+          // Tiny delicate nose dot + cheerful smile
+          px(g, cx, 67, 1, 1, '#d9a38b');
+          if (expr === 'happy') {
+            px(g, cx - 4, 72, 8, 1, '#6e2c2e');
+            px(g, cx - 3, 73, 6, 3, '#eb6c7d');
+            px(g, cx - 2, 74, 4, 2, '#ff9eae');
+            px(g, cx - 2, 76, 4, 1, '#6e2c2e');
+          } else {
+            px(g, cx - 3, 72, 1, 1, '#753336');
+            px(g, cx - 2, 73, 4, 1, '#753336');
+            px(g, cx + 2, 72, 1, 1, '#753336');
+          }
+
+          // 4) FRONT HAIR CROWN, SCULPTED FOREHEAD BANGS & SIDE LOCKS
+          //    Each lock is drawn with its OWN beginPath() so nothing ever overlaps her face!
+          L.stamp(g, (c) => {
+            // Smooth upper crown dome (strictly above y = 46!)
+            fillEl(c, cx, 36, 23.5, 13.5);
+            // Individual tapered anime bang locks (strictly between y = 32 and y = 55)
+            fillPoly(c, [[cx - 21, 35], [cx - 12, 34], [cx - 14, 54], [cx - 20, 50]]);
+            fillPoly(c, [[cx - 13, 34], [cx - 5, 34], [cx - 7, 52], [cx - 12, 48]]);
+            fillPoly(c, [[cx - 5, 34], [cx + 4, 34], [cx, 55], [cx - 4, 49]]);
+            fillPoly(c, [[cx + 3, 34], [cx + 12, 34], [cx + 9, 53], [cx + 5, 48]]);
+            fillPoly(c, [[cx + 11, 34], [cx + 21, 35], [cx + 20, 50], [cx + 14, 54]]);
+            // Slender cheek-framing left & right side locks (strictly outside cx ± 17!)
+            fillPoly(c, [[cx - 23, 38], [cx - 17, 44], [cx - 17, 76], [cx - 23, 70], [cx - 25, 52]]);
+            fillPoly(c, [[cx + 23, 38], [cx + 17, 44], [cx + 17, 76], [cx + 23, 70], [cx + 25, 52]]);
+          }, '#8f5232', 105);
+
+          // Soft deep-chestnut shadow at hair parting & bang tips
+          L.stamp(g, (c) => {
+            fillPoly(c, [[cx - 22, 56], [cx - 18, 56], [cx - 18, 74], [cx - 22, 68]]);
+            fillPoly(c, [[cx + 18, 56], [cx + 22, 56], [cx + 22, 68], [cx + 18, 74]]);
+          }, '#6b3820', 112);
+
+          // Luminous warm caramel angel-ring hair highlights across upper crown
+          L.stamp(g, (c) => {
+            fillEl(c, cx - 10, 35, 7.5, 2.8, -0.22);
+            fillEl(c, cx + 10, 35, 7.5, 2.8, 0.22);
+            fillEl(c, cx, 32, 5.5, 2.2);
+          }, '#d18a56', 110);
+          px(g, cx - 12, 34, 5, 1, '#f5c08e');
+          px(g, cx + 7, 34, 5, 1, '#f5c08e');
+          px(g, cx - 2, 31, 4, 1, '#f5c08e');
+
+          // Cute playful ahoge sprout on top!
+          L.stamp(g, (c) => {
+            c.beginPath();
+            c.moveTo(cx - 1, 24);
+            c.quadraticCurveTo(cx + 5, 14, cx + 11, 20);
+            c.quadraticCurveTo(cx + 4, 19, cx + 2, 25);
+            c.closePath();
+            c.fill();
+          }, '#a6623d', 100);
+
+          // Crimson & gold hair ribbon bow with tiny golden bell on her right side!
+          L.stamp(g, (c) => {
+            fillEl(c, cx + 18, 34, 6, 3.6, -0.45);
+            fillEl(c, cx + 24, 40, 6, 3.6, 0.35);
+          }, '#d93848', 105);
+          L.stamp(g, (c) => {
+            fillEl(c, cx + 19, 34, 3.5, 1.8, -0.45);
+            fillEl(c, cx + 24, 40, 3.5, 1.8, 0.35);
+          }, '#ff828e', 115);
+          px(g, cx + 19, 35, 4, 4, '#ffd966');
+          px(g, cx + 20, 35, 1, 1, '#fff9cc');
+          px(g, cx + 20, 38, 2, 1, '#a86b1a');
+
+          return addPixelOutline(buf.canvas, '#2e1612', false);
+        }
+
+        return {
+          idle: makeFrame('idle'),
+          blink: makeFrame('blink'),
+          happy: makeFrame('happy')
+        };
+      }
+
+      function rebuildShopBackdrop(W, H) {
+        shopState.cacheW = W;
+        shopState.cacheH = H;
+        if (!shopState.girlFrames) shopState.girlFrames = buildShopkeeperGirlFrames();
+
+        const bg = makeCanvas(W, H);
+        const g = bg.ctx;
+
+        // Warm cedar-and-plaster cozy small charm shop interior
+        drawBayerGradientV(g, 0, 0, W, H, [
+          [0.0, '#4f2c1f'],
+          [0.35, '#6b3f2b'],
+          [0.72, '#4a291b'],
+          [1.0, '#29150d']
+        ]);
+
+        // Cream plaster upper wall panels
+        px(g, 10, 26, W - 20, 128, '#e8d0b3');
+        px(g, 10, 26, W - 20, 12, '#cbb092');
+        // Dark timber wainscoting lower wall
+        px(g, 0, 152, W, H - 152, '#4a291c');
+        for (let wx = 0; wx < W; wx += 18) {
+          px(g, wx, 152, 2, H - 152, '#361c12');
+          px(g, wx + 2, 154, 1, H - 154, '#5e3726');
+        }
+        // Horizontal wooden dado rail & ceiling timber beam
+        px(g, 0, 149, W, 5, '#3b1e13');
+        px(g, 0, 150, W, 2, '#7d4c33');
+        px(g, 0, 22, W, 6, '#3b1e13');
+        px(g, 0, 23, W, 2, '#784830');
+
+        // Vertical timber pillars framing the left shop nook
+        const leftZoneW = Math.round(W * 0.54);
+        [8, leftZoneW - 6, W - 12].forEach((tx) => {
+          px(g, tx, 0, 10, H, '#3b1e13');
+          px(g, tx + 2, 0, 4, H, '#5e3523');
+          px(g, tx + 7, 0, 1, H, '#24100a');
+        });
+
+        // Left lattice window looking out onto pastel sakura sky
+        const winX = 24, winY = 44, winW = Math.min(92, Math.round(leftZoneW * 0.36)), winH = 92;
+        drawBayerGradientV(g, winX, winY, winW, winH, [
+          [0.0, '#72c9f7'],
+          [0.55, '#baeaff'],
+          [1.0, '#ffe8f1']
+        ]);
+        // Sakura branch peeking across upper window outside
+        px(g, winX, winY + 18, 36, 3, '#5c3438');
+        px(g, winX + 26, winY + 14, 20, 2, '#5c3438');
+        drawPixelSakuraFlower(g, winX + 14, winY + 16, 6);
+        drawPixelSakuraFlower(g, winX + 28, winY + 21, 5.5);
+        drawPixelSakuraFlower(g, winX + 42, winY + 13, 5.5);
+        drawPixelSakuraFlower(g, winX + 54, winY + 18, 4.5);
+        // Wooden lattice muntins & window frame
+        px(g, winX - 3, winY - 3, winW + 6, 4, '#3b1e13');
+        px(g, winX - 3, winY + winH - 1, winW + 6, 5, '#3b1e13');
+        px(g, winX - 3, winY - 3, 4, winH + 6, '#3b1e13');
+        px(g, winX + winW - 1, winY - 3, 4, winH + 6, '#3b1e13');
+        px(g, winX + Math.round(winW / 2) - 1, winY, 2, winH, '#542d1d');
+        px(g, winX, winY + Math.round(winH * 0.45), winW, 2, '#542d1d');
+        px(g, winX, winY + Math.round(winH * 0.74), winW, 2, '#542d1d');
+
+        // Display wooden shelves holding colorful miniature lucky charms (between window & divider)
+        const shX = winX + winW + 14;
+        const shW = Math.max(66, leftZoneW - shX - 14);
+        const shelfRows = [68, 102, 134];
+        const charmCols = ['#d93848', '#2b9c69', '#e3649e', '#e8a832', '#4290db', '#d93848'];
+        shelfRows.forEach((sy, rIdx) => {
+          px(g, shX, sy, shW, 5, '#3b1e13');
+          px(g, shX + 1, sy + 1, shW - 2, 2, '#804c32');
+          // Miniature pixel omamori charms & lacquer trinkets sitting on shelf
+          for (let sx = shX + 6, ci = rIdx * 2; sx < shX + shW - 10; sx += 14, ci++) {
+            const col = charmCols[ci % charmCols.length];
+            px(g, sx, sy - 11, 8, 11, '#2b1214');
+            px(g, sx + 1, sy - 10, 6, 9, col);
+            px(g, sx + 2, sy - 9, 4, 1, '#ffe078');
+            px(g, sx + 2, sy - 7, 4, 4, '#fff4dc');
+            px(g, sx + 3, sy - 12, 2, 2, '#ffe078');
+          }
+        });
+        // Tiny porcelain lucky bunny ornament on top shelf
+        if (shW >= 74) {
+          const bx = shX + shW - 16, by = 52;
+          px(g, bx + 1, by, 2, 4, '#ffffff');
+          px(g, bx + 5, by, 2, 4, '#ffffff');
+          px(g, bx, by + 4, 8, 11, '#fff7fc');
+          px(g, bx + 1, by + 9, 6, 4, '#e86f8c');
+          px(g, bx + 2, by + 6, 1, 1, '#3b1c24');
+          px(g, bx + 5, by + 6, 1, 1, '#3b1c24');
+        }
+
+        // Cozy darkened display wall on the RIGHT half (behind #charm-buff-column cards)
+        const rightStart = leftZoneW + 4;
+        px(g, rightStart, 26, W - rightStart - 12, 124, '#3a2016');
+        for (let ry = 42; ry < 146; ry += 28) {
+          px(g, rightStart + 8, ry, W - rightStart - 28, 3, '#29150d');
+        }
+
+        // Traditional hanging shop noren valence curtains along the top
+        const norenCols = 9;
+        const flapW = Math.ceil(W / norenCols);
+        for (let i = 0; i < norenCols; i++) {
+          const fx = i * flapW;
+          px(g, fx, 0, flapW - 2, 28, '#73293a');
+          px(g, fx, 24, flapW - 2, 3, '#f2c76e');
+          px(g, fx, 27, flapW - 2, 2, '#3d151e');
+          px(g, fx + Math.round(flapW / 2) - 2, 11, 4, 4, '#f5b3cb');
+          px(g, fx + Math.round(flapW / 2) - 1, 12, 2, 2, '#ffe894');
+        }
+
+        // Two warm hanging paper lanterns on left & center-left
+        const lanterns = [winX + 16, leftZoneW - 22];
+        lanterns.forEach((lx) => {
+          px(g, lx, 26, 2, 14, '#29140e');
+          px(g, lx - 6, 39, 14, 3, '#3b1c12');
+          px(g, lx - 8, 42, 18, 18, '#ffb357');
+          px(g, lx - 6, 43, 14, 16, '#ffe08a');
+          px(g, lx - 3, 45, 8, 12, '#fff7cc');
+          px(g, lx - 8, 47, 18, 1, '#d97834');
+          px(g, lx - 8, 53, 18, 1, '#d97834');
+          px(g, lx - 6, 60, 14, 3, '#3b1c12');
+          px(g, lx, 63, 2, 6, '#e04252');
+        });
+
+        shopState.bgCanvas = bg.canvas;
+
+        // Foreground Wooden Shop Counter across left half
+        const counter = makeCanvas(W, H);
+        const cg = counter.ctx;
+        const cy = 200;
+        const cw = leftZoneW + 10;
+        // Counter slab top
+        px(cg, 0, cy, cw, 11, '#854e31');
+        px(cg, 0, cy, cw, 2, '#b5744c');
+        px(cg, 0, cy + 9, cw, 3, '#3b1d12');
+        // Crimson & gold woven cloth runner draped over counter center
+        const runX = Math.round(leftZoneW * 0.24);
+        const runW = Math.round(leftZoneW * 0.52);
+        px(cg, runX, cy + 1, runW, 10, '#a82839');
+        px(cg, runX + 2, cy + 1, runW - 4, 2, '#f2c76b');
+        px(cg, runX, cy + 11, runW, 24, '#8f1e2e');
+        px(cg, runX + 2, cy + 31, runW - 4, 2, '#f2c76b');
+        // Counter front walnut paneling
+        px(cg, 0, cy + 12, cw, H - (cy + 12), '#522c1c');
+        px(cg, runX, cy + 11, runW, 24, '#8f1e2e');
+        px(cg, runX + 3, cy + 31, runW - 6, 2, '#f2c76b');
+        // Carved decorative wood trim on counter front
+        for (let px0 = 14; px0 < cw - 18; px0 += 44) {
+          if (px0 + 34 > runX - 4 && px0 < runX + runW + 4) continue;
+          px(cg, px0, cy + 19, 34, 42, '#3d1f13');
+          px(cg, px0 + 2, cy + 21, 30, 38, '#633724');
+          px(cg, px0 + 4, cy + 23, 26, 34, '#542d1d');
+        }
+        // Wooden counter tray with 3 little display charms on left edge
+        const trayX = 24, trayY = cy - 5;
+        px(cg, trayX, trayY + 3, 44, 6, '#3b1c12');
+        px(cg, trayX + 2, trayY + 4, 40, 4, '#7d4a2d');
+        ['#d93848', '#2b9c69', '#e3649e'].forEach((cHex, idx) => {
+          const ox = trayX + 6 + idx * 12;
+          px(cg, ox, trayY - 4, 8, 9, '#2b1214');
+          px(cg, ox + 1, trayY - 3, 6, 7, cHex);
+          px(cg, ox + 2, trayY - 2, 4, 1, '#ffe078');
+          px(cg, ox + 2, trayY, 4, 3, '#fff4dc');
+        });
+        // Small wooden lantern-candle dish on right corner of counter
+        const dishX = cw - 34;
+        px(cg, dishX, cy - 3, 16, 5, '#3b1c12');
+        px(cg, dishX + 2, cy - 2, 12, 3, '#c48636');
+        px(cg, dishX + 6, cy - 7, 4, 5, '#fff4d4');
+        px(cg, dishX + 7, cy - 10, 2, 3, '#ffcf5c');
+
+        shopState.counterCanvas = counter.canvas;
+      }
+
+      function triggerShopHappy() {
+        shopState.happyTimer = 1.85;
+        const cx = Math.round((shopState.cacheW || 480) * 0.27);
+        for (let i = 0; i < 16; i++) {
+          const ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.3;
+          const spd = 28 + Math.random() * 44;
+          shopState.sparkles.push({
+            x: cx + (Math.random() - 0.5) * 40,
+            y: 138 + (Math.random() - 0.5) * 32,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 16,
+            life: 0.75 + Math.random() * 0.5,
+            col: i % 3 === 0 ? '#8ce9ff' : (i % 3 === 1 ? '#ffe87a' : '#ffb8d8')
+          });
+        }
+      }
+
+      function renderCharmShop(dt) {
+        const cvs = document.getElementById('charmShopCanvas');
+        if (!cvs) return;
+        const vw = Math.max(320, window.innerWidth || 640);
+        const vh = Math.max(240, window.innerHeight || 360);
+        const logicalH = 270;
+        const logicalW = Math.max(360, Math.min(580, Math.round(logicalH * (vw / vh))));
+
+        if (cvs.width !== logicalW || cvs.height !== logicalH) {
+          cvs.width = logicalW;
+          cvs.height = logicalH;
+        }
+        if (shopState.cacheW !== logicalW || shopState.cacheH !== logicalH || !shopState.bgCanvas) {
+          rebuildShopBackdrop(logicalW, logicalH);
+        }
+
+        shopState.time += dt;
+        if (shopState.happyTimer > 0) shopState.happyTimer = Math.max(0, shopState.happyTimer - dt);
+
+        const g = cvs.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        g.drawImage(shopState.bgCanvas, 0, 0);
+
+        // Animate soft sakura petals outside the left lattice window
+        const leftZoneW = Math.round(logicalW * 0.54);
+        const winX = 24, winY = 44, winW = Math.min(92, Math.round(leftZoneW * 0.36)), winH = 92;
+        g.save();
+        g.beginPath();
+        g.rect(winX, winY, winW, winH);
+        g.clip();
+        shopState.petals.forEach((p) => {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.y > winH + 6) { p.y = -4; p.x = Math.random() * (winW + 24); }
+          if (p.x < -6) p.x = winW + 4;
+          const sx = Math.round(winX + p.x + Math.sin(shopState.time * 2.4 + p.phase) * 3);
+          const sy = Math.round(winY + p.y);
+          px(g, sx, sy, 2, 2, '#ffb5d2');
+          px(g, sx + 1, sy, 1, 1, '#fff0f7');
+        });
+        g.restore();
+
+        // Warm subtle pulsing lantern halos
+        const glowPulse = 0.14 + Math.sin(shopState.time * 3.2) * 0.035;
+        g.save();
+        g.fillStyle = `rgba(255, 206, 118, ${glowPulse.toFixed(3)})`;
+        [winX + 16, leftZoneW - 22].forEach((lx) => {
+          g.beginPath();
+          g.arc(lx + 1, 51, 24, 0, Math.PI * 2);
+          g.fill();
+        });
+        g.restore();
+
+        // Draw Original Little Girl Shopkeeper standing on the LEFT behind the counter!
+        const blinkCycle = shopState.time % 3.8;
+        const isBlink = blinkCycle > 3.64;
+        const frame = shopState.happyTimer > 0
+          ? shopState.girlFrames.happy
+          : (isBlink ? shopState.girlFrames.blink : shopState.girlFrames.idle);
+
+        const girlCx = Math.round(logicalW * 0.27);
+        const bobY = shopState.happyTimer > 0
+          ? Math.round(-Math.abs(Math.sin(shopState.time * 11)) * 4)
+          : (Math.sin(shopState.time * 2.1) > 0.35 ? -1 : 0);
+        g.drawImage(frame, girlCx - 64, 78 + bobY);
+
+        // Foreground Wooden Shop Counter in front of girl's lower waist
+        g.drawImage(shopState.counterCanvas, 0, 0);
+
+        // Animated candle flame flicker on counter corner
+        const candleX = leftZoneW + 10 - 27;
+        const flk = Math.sin(shopState.time * 14) > 0 ? 0 : 1;
+        px(g, candleX, 189 + flk, 2, 3, '#fff099');
+        px(g, candleX, 188 + flk, 1, 1, '#ffffff');
+
+        // Happy sparkle burst when purchasing a buff
+        for (let i = shopState.sparkles.length - 1; i >= 0; i--) {
+          const sp = shopState.sparkles[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vy += 45 * dt;
+          sp.life -= dt;
+          if (sp.life <= 0) {
+            shopState.sparkles.splice(i, 1);
+          } else {
+            const sx = Math.round(sp.x), sy = Math.round(sp.y);
+            px(g, sx - 1, sy, 3, 1, sp.col);
+            px(g, sx, sy - 1, 1, 3, sp.col);
+            px(g, sx, sy, 1, 1, '#ffffff');
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // E. HIGHER-RESOLUTION PIXEL ART GACHA SCREEN (640x360+ HD PIXEL ART)
+      //    Lush Cherry Blossom Tree + "Coming Soon" Sign + Peeking Kafū Chino
+      // -----------------------------------------------------------------------
+      const gachaState = {
+        time: 0,
+        cacheW: 0,
+        cacheH: 0,
+        bgLayer: null,
+        treeBackLayer: null,
+        treeFrontLayer: null,
+        signLayer: null,
+        chinoOpen: null,
+        chinoBlink: null,
+        chinoHand: null,
+        chinoAnchorX: 0,
+        chinoAnchorY: 0,
+        petals: [],
+        motes: []
+      };
+
+      function initGachaParticles(W, H) {
+        gachaState.petals = [];
+        for (let i = 0; i < 52; i++) {
+          const depth = i < 16 ? 0 : (i < 38 ? 1 : 2);
+          gachaState.petals.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: -(12 + depth * 9 + Math.random() * 14),
+            vy: 14 + depth * 10 + Math.random() * 12,
+            phase: Math.random() * Math.PI * 2,
+            spin: 1.8 + Math.random() * 2.6,
+            depth,
+            col: i % 3 === 0 ? '#ffd6e8' : (i % 3 === 1 ? '#ffa8cd' : '#fff0f7')
+          });
+        }
+        gachaState.motes = [];
+        for (let i = 0; i < 22; i++) {
+          gachaState.motes.push({
+            x: Math.random() * W,
+            y: 40 + Math.random() * (H - 80),
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.9 + Math.random() * 1.4
+          });
+        }
+      }
+
+      // Build High-Res HD Pixel Art Portrait of Kafū Chino (peeking right from behind trunk!)
+      // Luminous anime cel-shading in crisp pixel art: pale silver-periwinkle-blue hair,
+      // iconic black crossed-X hairclip, large sparkling sapphire-cyan jewel eye, rosy cheek,
+      // tiny hint of white fluffy rabbit puff (Tippy) above crown, and tiny fingers gripping bark!
+      function buildPeekingChinoSprites() {
+        const CW = 110, CH = 152;
+        // Tree trunk right edge sits near local x = 44 (x < 44 is cleanly masked behind trunk;
+        // x = 44..84 peeks shyly out so only a teasing slice of Kafū Chino is visible!)
+        const headCx = 36;
+        const headCy = 54;
+
+        function fillPoly(c, pts) {
+          c.beginPath();
+          c.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+          c.closePath();
+          c.fill();
+        }
+
+        function fillEl(c, x, y, rx, ry, rot = 0) {
+          c.beginPath();
+          c.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        function makeChinoFrame(isBlink) {
+          const buf = makeCanvas(CW, CH);
+          const g = buf.ctx;
+          const L = createHardLayer(CW, CH);
+
+          // 1) Tiny teasing micro-hint of fluffy white Tippy puff barely peeking above hair crown!
+          L.stamp(g, (c) => {
+            fillEl(c, headCx + 14, headCy - 30, 8.2, 5.2, 0.22);
+            fillEl(c, headCx + 19, headCy - 33, 3.2, 3.8, 0.35);
+          }, '#f7fbff', 108);
+          L.stamp(g, (c) => {
+            fillEl(c, headCx + 13, headCy - 28, 6.8, 2.8, 0.22);
+          }, '#dbe6f5', 118);
+
+          // 2) Long silky pale silver-periwinkle-blue back hair flowing gracefully behind shoulder
+          L.stamp(g, (c) => {
+            c.beginPath();
+            c.moveTo(headCx + 6, headCy - 24);
+            c.bezierCurveTo(headCx + 32, headCy - 22, headCx + 40, headCy + 2, headCx + 37, headCy + 34);
+            c.bezierCurveTo(headCx + 36, headCy + 56, headCx + 42, headCy + 74, headCx + 35, headCy + 89);
+            c.lineTo(headCx + 27, headCy + 81);
+            c.lineTo(headCx + 22, headCy + 91);
+            c.lineTo(headCx + 14, headCy + 84);
+            c.lineTo(headCx + 4, headCy + 86);
+            c.closePath();
+            c.fill();
+          }, '#799bd4', 105);
+          L.stamp(g, (c) => {
+            c.beginPath();
+            c.moveTo(headCx + 8, headCy - 22);
+            c.bezierCurveTo(headCx + 30, headCy - 19, headCx + 37, headCy + 2, headCx + 34, headCy + 32);
+            c.bezierCurveTo(headCx + 33, headCy + 52, headCx + 37, headCy + 68, headCx + 32, headCy + 81);
+            c.lineTo(headCx + 18, headCy + 78);
+            c.closePath();
+            c.fill();
+          }, '#b2d3fa', 110);
+          // Luminous sky-cyan cel edge rim-light on flowing hair
+          L.stamp(g, (c) => {
+            c.beginPath();
+            c.moveTo(headCx + 31, headCy - 2);
+            c.quadraticCurveTo(headCx + 37, headCy + 22, headCx + 34, headCy + 56);
+            c.lineTo(headCx + 31, headCy + 54);
+            c.quadraticCurveTo(headCx + 34, headCy + 22, headCx + 28, headCy);
+            c.closePath();
+            c.fill();
+          }, '#def7ff', 112);
+
+          // 3) Subtle Rabbit House Navy-Indigo Vest, Crisp White Collar & Ribbon Tie
+          L.stamp(g, (c) => {
+            c.beginPath();
+            c.moveTo(headCx + 2, headCy + 28);
+            c.quadraticCurveTo(headCx + 23, headCy + 34, headCx + 25, headCy + 88);
+            c.lineTo(headCx + 2, headCy + 90);
+            c.closePath();
+            c.fill();
+          }, '#293a6b', 108);
+          L.stamp(g, (c) => {
+            c.beginPath();
+            c.moveTo(headCx + 11, headCy + 36);
+            c.quadraticCurveTo(headCx + 22, headCy + 42, headCx + 23, headCy + 82);
+            c.lineTo(headCx + 16, headCy + 82);
+            c.closePath();
+            c.fill();
+          }, '#445fa3', 112);
+          L.stamp(g, (c) => {
+            fillPoly(c, [[headCx + 4, headCy + 27], [headCx + 20, headCy + 33], [headCx + 14, headCy + 42], [headCx + 4, headCy + 38]]);
+          }, '#ffffff', 105);
+          px(g, headCx + 9, headCy + 37, 6, 4, '#5a94eb');
+          px(g, headCx + 11, headCy + 38, 3, 2, '#9ed6ff');
+
+          // 4) CLEAN UNOBSTRUCTED PORCELAIN-PEACH FACE & CHEEK PEEKING OUT!
+          L.stamp(g, (c) => {
+            fillEl(c, headCx + 5, headCy + 5, 22, 22.5);
+            c.beginPath();
+            c.moveTo(headCx - 2, headCy + 17);
+            c.quadraticCurveTo(headCx + 13, headCy + 31.5, headCx + 24.5, headCy + 16);
+            c.lineTo(headCx + 25.5, headCy - 4);
+            c.lineTo(headCx - 2, headCy - 4);
+            c.closePath();
+            c.fill();
+          }, '#fff3ea', 105);
+          // Delicate peach shadow strictly along upper hairline under bangs
+          L.stamp(g, (c) => { fillEl(c, headCx + 10, headCy - 8, 17, 6); }, '#f3d8cd', 118);
+
+          // Soft rosy shy anime pixel blush on porcelain cheek
+          px(g, headCx + 16, headCy + 14, 7, 3, '#ffa8c2');
+          px(g, headCx + 17, headCy + 15, 5, 1, '#ff8cb0');
+          px(g, headCx + 18, headCy + 14, 1, 1, '#ffd9e6');
+          px(g, headCx + 21, headCy + 14, 1, 1, '#ffd9e6');
+
+          // Tiny shy lip hint right beside the trunk edge
+          px(g, headCx + 10, headCy + 21, 3, 1, '#a8646e');
+
+          // 5) LARGE LUMINOUS JEWEL-LIKE SAPPHIRE ANIME EYE (inspired by luminous cel style!)
+          const ex = headCx + 15;
+          const ey = headCy + 5;
+          if (isBlink) {
+            px(g, ex - 6, ey + 2, 12, 2, '#1c264f');
+            px(g, ex - 7, ey + 1, 2, 1, '#1c264f');
+            px(g, ex + 5, ey + 1, 2, 1, '#1c264f');
+            px(g, ex - 4, ey + 4, 8, 1, '#8ca0c9');
+          } else {
+            // Sclera with soft cool lavender upper shadow
+            px(g, ex - 6, ey - 5, 13, 12, '#ffffff');
+            px(g, ex - 6, ey - 5, 13, 2, '#d5e0f7');
+
+            // Multi-layered sapphire-to-aqua jewel iris (10x11px!)
+            px(g, ex - 5, ey - 4, 10, 11, '#152766');
+            px(g, ex - 5, ey - 2, 10, 9, '#2352c4');
+            px(g, ex - 4, ey, 8, 7, '#357deb');
+            // Radiant glowing aqua-cyan crescent at lower iris!
+            px(g, ex - 4, ey + 3, 8, 4, '#5cd8ff');
+            px(g, ex - 3, ey + 4, 6, 3, '#a8f5ff');
+            px(g, ex - 2, ey + 5, 4, 1, '#ebfeff');
+            // Deep sapphire pupil
+            px(g, ex - 2, ey - 1, 4, 4, '#0e1945');
+            px(g, ex - 4, ey + 1, 1, 2, '#193b94');
+            px(g, ex + 3, ey + 1, 1, 2, '#193b94');
+
+            // Razor-sharp white anime specular star highlights
+            px(g, ex - 4, ey - 3, 3, 3, '#ffffff');
+            px(g, ex - 3, ey - 4, 1, 1, '#ffffff');
+            px(g, ex + 2, ey + 3, 2, 2, '#ffffff');
+            px(g, ex + 3, ey - 1, 1, 1, '#ccf7ff');
+
+            // Sculpted curved indigo upper lash arch + dainty outer flick
+            px(g, ex - 6, ey - 7, 12, 2, '#182147');
+            px(g, ex - 7, ey - 6, 3, 2, '#182147');
+            px(g, ex + 5, ey - 6, 3, 2, '#182147');
+            px(g, ex + 7, ey - 5, 2, 2, '#2a3870');
+            px(g, ex - 4, ey - 8, 8, 1, '#3c5091');
+            px(g, ex - 5, ey + 7, 10, 1, '#6879a8');
+          }
+          // Delicate soft shy eyebrow above eye
+          px(g, ex - 5, ey - 10, 9, 1, '#6b87bd');
+          px(g, ex + 3, ey - 9, 3, 1, '#6b87bd');
+
+          // 6) SILKY PALE SILVER-PERIWINKLE FRONT BANGS & SIDE LOCK
+          //    Drawn with separate clean shapes so her face & sapphire eye stay 100% clear!
+          L.stamp(g, (c) => {
+            // Crown dome strictly above forehead (y <= headCy - 6)
+            fillEl(c, headCx + 8, headCy - 17, 24, 12.5, 0.08);
+            // Individual tapered wispy forehead bang locks (tips stop above eye!)
+            fillPoly(c, [[headCx + 4, headCy - 20], [headCx + 13, headCy - 20], [headCx + 10, headCy - 3], [headCx + 6, headCy - 7]]);
+            fillPoly(c, [[headCx + 12, headCy - 20], [headCx + 20, headCy - 19], [headCx + 17, headCy - 4], [headCx + 13, headCy - 9]]);
+            fillPoly(c, [[headCx + 18, headCy - 19], [headCx + 26, headCy - 16], [headCx + 23, headCy - 2], [headCx + 19, headCy - 7]]);
+            // Slender silky right cheek-framing side lock (strictly outside x >= headCx + 23!)
+            c.beginPath();
+            c.moveTo(headCx + 23, headCy - 17);
+            c.quadraticCurveTo(headCx + 34, headCy - 10, headCx + 34, headCy + 14);
+            c.quadraticCurveTo(headCx + 33, headCy + 34, headCx + 27, headCy + 42);
+            c.quadraticCurveTo(headCx + 25, headCy + 24, headCx + 23, headCy + 2);
+            c.closePath();
+            c.fill();
+          }, '#c7e2ff', 105);
+
+          // Cool periwinkle cel-shading along side lock
+          L.stamp(g, (c) => {
+            fillPoly(c, [
+              [headCx + 27, headCy - 2],
+              [headCx + 33, headCy + 4],
+              [headCx + 31, headCy + 34],
+              [headCx + 27, headCy + 40],
+              [headCx + 26, headCy + 18]
+            ]);
+          }, '#94b9eb', 112);
+
+          // Radiant angel-ring white-ice hair highlight band across crown!
+          L.stamp(g, (c) => {
+            fillEl(c, headCx + 16, headCy - 17, 9.5, 3.0, 0.28);
+            fillEl(c, headCx + 28, headCy - 6, 3.6, 2.0, 0.85);
+          }, '#f2f9ff', 110);
+          px(g, headCx + 12, headCy - 18, 6, 1, '#ffffff');
+          px(g, headCx + 20, headCy - 15, 4, 1, '#ffffff');
+
+          // 7) ICONIC BLACK CROSSED-X HAIRCLIP (×) pinned cleanly into her side hair!
+          const clipX = headCx + 26;
+          const clipY = headCy - 8;
+          for (let k = -3; k <= 3; k++) {
+            px(g, clipX + k, clipY + k, 2, 2, '#161d36');
+            px(g, clipX + k, clipY - k, 2, 2, '#161d36');
+          }
+          px(g, clipX - 2, clipY - 2, 1, 1, '#7391d4');
+          px(g, clipX + 2, clipY - 2, 1, 1, '#7391d4');
+
+          return addPixelOutline(buf.canvas, '#212c57', false);
+        }
+
+        // Delicate slender porcelain fingertips gripping the right bark edge of the tree trunk!
+        function makeGrippingHand() {
+          const buf = makeCanvas(24, 28);
+          const g = buf.ctx;
+          const L = createHardLayer(24, 28);
+          L.stamp(g, (c) => {
+            fillEl(c, 10, 7,  4.2, 1.9, -0.15);
+            fillEl(c, 9,  11, 4.6, 2.0, -0.05);
+            fillEl(c, 9,  15, 4.4, 2.0,  0.05);
+            fillEl(c, 11, 19, 3.8, 1.8,  0.15);
+          }, '#fff0e6', 105);
+          px(g, 8, 9,  6, 1, '#e8c4b5');
+          px(g, 7, 13, 6, 1, '#e8c4b5');
+          px(g, 8, 17, 5, 1, '#e8c4b5');
+          px(g, 13, 6, 4, 15, '#f7e0d4');
+          return addPixelOutline(buf.canvas, '#33243b', false);
+        }
+
+        return {
+          open: makeChinoFrame(false),
+          blink: makeChinoFrame(true),
+          hand: makeGrippingHand()
+        };
+      }
+
+      // Organic hand-pixelled multi-puff cherry blossom canopy builder with unified sunlit lighting
+      function drawOrganicSakuraMass(g, L, puffs) {
+        function fillCircle(c, x, y, r) {
+          c.beginPath();
+          c.arc(x, y, r, 0, Math.PI * 2);
+          c.fill();
+        }
+        // Pass 1: Deep rose-plum canopy underside shadow (unified base)
+        L.stamp(g, (c) => {
+          puffs.forEach(([x, y, r]) => {
+            fillCircle(c, x + 2, y + Math.round(r * 0.28), r * 0.98);
+            fillCircle(c, x - r * 0.42, y + Math.round(r * 0.22), r * 0.65);
+            fillCircle(c, x + r * 0.44, y + Math.round(r * 0.24), r * 0.65);
+          });
+        }, '#ab4d78', 106);
+
+        // Pass 2: Rich rose mid-shadow (merges lower & mid canopy smoothly)
+        L.stamp(g, (c) => {
+          puffs.forEach(([x, y, r]) => {
+            if (y < 142) {
+              fillCircle(c, x, y + Math.round(r * 0.1), r * 0.96);
+              fillCircle(c, x - r * 0.44, y + r * 0.1, r * 0.62);
+              fillCircle(c, x + r * 0.42, y + r * 0.1, r * 0.6);
+            }
+          });
+        }, '#df7ea9', 106);
+
+        // Pass 3: Luminous classic sakura pink across unified sunlit canopy body
+        L.stamp(g, (c) => {
+          puffs.forEach(([x, y, r]) => {
+            if (y < 126) {
+              fillCircle(c, x - 1, y - Math.round(r * 0.08), r * 0.9);
+              fillCircle(c, x - r * 0.42, y - r * 0.04, r * 0.56);
+              fillCircle(c, x + r * 0.36, y - r * 0.06, r * 0.52);
+            }
+          });
+        }, '#faa8cd', 108);
+
+        // Pass 4: Bright pastel blush on upper & sunlit boughs (global top-left light!)
+        L.stamp(g, (c) => {
+          puffs.forEach(([x, y, r]) => {
+            if (y < 94) {
+              fillCircle(c, x - r * 0.14, y - r * 0.22, r * 0.72);
+              fillCircle(c, x + r * 0.2, y - r * 0.2, r * 0.52);
+            }
+          });
+        }, '#ffd4e7', 110);
+
+        // Pass 5: Radiant snow-petal sunlight ONLY on highest crown peaks!
+        L.stamp(g, (c) => {
+          puffs.forEach(([x, y, r]) => {
+            if (y < 52) {
+              fillCircle(c, x - r * 0.22, y - r * 0.34, r * 0.46);
+            }
+          });
+        }, '#fff2f8', 114);
+
+        // Pass 6: Clustered pixel-art blossom texture & dithered foliage edge transitions
+        puffs.forEach(([x, y, r], idx) => {
+          const count = Math.max(12, Math.round(r * 0.95));
+          for (let i = 0; i < count; i++) {
+            const ang = i * 2.39996 + idx * 1.17;
+            const dist = 0.18 + ((i * 29 + idx * 17) % 82) / 100;
+            const tx = Math.round(x + Math.cos(ang) * r * dist);
+            const ty = Math.round(y + Math.sin(ang) * r * dist);
+            let col;
+            if (ty < 54) col = (i % 3 === 0) ? '#ffffff' : '#ffe3f0';
+            else if (ty < 92) col = (i % 3 === 0) ? '#ffe8f3' : (i % 3 === 1 ? '#ffc9e1' : '#f293bd');
+            else if (ty < 124) col = (i % 3 === 0) ? '#ffd1e6' : (i % 3 === 1 ? '#e887b2' : '#c7618f');
+            else col = (i % 2 === 0) ? '#d975a1' : '#9c406b';
+            px(g, tx, ty, 3, 2, col);
+            if (i % 2 === 0) px(g, tx + 1, ty - 1, 2, 3, col);
+          }
+        });
+      }
+
+      function rebuildGachaScene(W, H) {
+        gachaState.cacheW = W;
+        gachaState.cacheH = H;
+        if (!gachaState.chinoOpen) {
+          const sp = buildPeekingChinoSprites();
+          gachaState.chinoOpen = sp.open;
+          gachaState.chinoBlink = sp.blink;
+          gachaState.chinoHand = sp.hand;
+        }
+        initGachaParticles(W, H);
+
+        const cx = Math.round(W / 2);
+        const groundY = Math.round(H * 0.72);
+        const treeX = cx - Math.round(Math.min(92, W * 0.13));
+        const treeBaseY = Math.min(H - 18, groundY + 70);
+
+        // 1) BAKED LUMINOUS SPRING SKY + FLUFFY ANIME CLOUDS + COURTYARD
+        const bg = makeCanvas(W, H);
+        const g = bg.ctx;
+        const L = createHardLayer(W, H);
+
+        // Luminous spring anime sky (Bayer-dithered azure-cyan to sakura-cream horizon)
+        drawBayerGradientV(g, 0, 0, W, groundY + 8, [
+          [0.0,  '#3d9be8'],
+          [0.24, '#62c2f7'],
+          [0.52, '#94dfff'],
+          [0.78, '#c9f1ff'],
+          [0.92, '#eaf9ff'],
+          [1.0,  '#fff0f6']
+        ]);
+
+        // Billowing multi-puff anime cumulus pixel clouds (flat shadowed bases + fluffy peaks!)
+        function drawCumulusCloud(clx, baseY, puffs) {
+          // Soft periwinkle-sky cloud base shadow
+          L.stamp(g, (c) => {
+            puffs.forEach(([ox, oy, r]) => {
+              c.beginPath();
+              c.arc(clx + ox, baseY + oy + 4, r, 0, Math.PI * 2);
+              c.fill();
+            });
+            c.fillRect(clx - 56, baseY - 2, 112, 12);
+          }, '#b9defa', 108);
+          // Crisp snow-white billowing cumulus puffs
+          L.stamp(g, (c) => {
+            puffs.forEach(([ox, oy, r]) => {
+              c.beginPath();
+              c.arc(clx + ox - 1, baseY + oy, r * 0.94, 0, Math.PI * 2);
+              c.fill();
+            });
+            c.fillRect(clx - 52, baseY - 4, 104, 8);
+          }, '#ffffff', 108);
+          // Flat cut clean cloud bottom
+          px(g, clx - 66, baseY + 8, 132, 10, '#c9f1ff');
+        }
+        drawCumulusCloud(cx + 188, groundY - 52, [[-34, 0, 18], [-12, -14, 24], [14, -10, 22], [36, 0, 16]]);
+        drawCumulusCloud(cx + 56,  groundY - 44, [[-26, 2, 14], [-6, -8, 18], [16, -4, 16], [30, 2, 12]]);
+        drawCumulusCloud(cx - 196, groundY - 48, [[-28, 1, 15], [-4, -11, 21], [18, -6, 17], [34, 2, 13]]);
+        // Re-blend horizon haze smoothly below cloud bottoms
+        drawBayerGradientV(g, 0, groundY - 38, W, 44, [
+          [0.0, '#c9f1ff'],
+          [0.55, '#eaf9ff'],
+          [1.0, '#fff0f6']
+        ]);
+
+        // Distant pastel European café town rooftops (warm atmospheric Rabbit House town!)
+        const townY = groundY - 12;
+        const buildings = [
+          [0, 56, 36], [52, 48, 46], [96, 62, 32], [154, 44, 42],
+          [W - 210, 58, 38], [W - 156, 64, 52], [W - 96, 52, 40], [W - 48, 56, 48]
+        ];
+        buildings.forEach(([bx, bw, bh]) => {
+          px(g, bx, townY - bh + 12, bw, bh, '#bacde8');
+          px(g, bx, townY - bh + 12, 3, bh, '#d4e2f5');
+          // Chimney
+          px(g, bx + bw - 13, townY - bh - 3, 5, 11, '#8fa6cf');
+          // Gabled roof triangle
+          L.stamp(g, (c) => {
+            c.beginPath();
+            c.moveTo(bx - 3, townY - bh + 13);
+            c.lineTo(bx + bw / 2, townY - bh - 7);
+            c.lineTo(bx + bw + 3, townY - bh + 13);
+            c.closePath();
+            c.fill();
+          }, '#96add6', 110);
+          // Distant timber framing & sunlit pastel windows
+          for (let wy = townY - bh + 19; wy < townY - 6; wy += 9) {
+            for (let wx = bx + 7; wx < bx + bw - 9; wx += 11) {
+              px(g, wx, wy, 4, 5, '#edf6ff');
+            }
+          }
+        });
+
+        // Lush distant spring garden hedges along horizon
+        for (let hx = -10; hx < W + 20; hx += 22) {
+          const hr = 13 + ((hx * 17) % 9);
+          L.stamp(g, (c) => {
+            c.beginPath();
+            c.arc(hx, groundY - 4, hr, 0, Math.PI * 2);
+            c.fill();
+          }, '#7ab88f', 110);
+          L.stamp(g, (c) => {
+            c.beginPath();
+            c.arc(hx - 2, groundY - 7, hr * 0.72, 0, Math.PI * 2);
+            c.fill();
+          }, '#a4dba9', 112);
+        }
+
+        // Low sunlit cream-stone courtyard garden wall
+        px(g, 0, groundY - 4, W, 16, '#dfd2ca');
+        px(g, 0, groundY - 6, W, 4, '#fff8f2');
+        px(g, 0, groundY + 10, W, 3, '#a89698');
+        for (let sx = 0; sx < W; sx += 34) {
+          px(g, sx, groundY - 4, 2, 15, '#bfb0ab');
+          px(g, sx + 17, groundY + 3, 2, 8, '#bfb0ab');
+        }
+
+        // Sunny sandstone cobblestone courtyard terrace floor
+        drawBayerGradientV(g, 0, groundY + 12, W, H - (groundY + 12), [
+          [0.0, '#f2e6dc'],
+          [0.5, '#e6d3c8'],
+          [1.0, '#cfb9b2']
+        ]);
+        for (let row = 0; row < 6; row++) {
+          const ry = groundY + 18 + Math.round(row * row * 2.8 + row * 7);
+          if (ry >= H) break;
+          px(g, 0, ry, W, 1, '#c4ada8');
+          const step = 36 + row * 9;
+          const off = (row % 2) * Math.round(step / 2);
+          for (let tx = -step + off; tx < W + step; tx += step) {
+            px(g, tx, ry, 1, 14 + row * 4, '#c7b1ac');
+          }
+        }
+
+        // Organic layered grassy garden planter mound around base of Sakura Tree (no flat oval!)
+        L.stamp(g, (c) => {
+          [[-68, 4, 34, 13], [-24, 6, 42, 16], [28, 7, 44, 16], [72, 4, 32, 12], [0, -2, 68, 15]].forEach(([ox, oy, rx, ry]) => {
+            c.beginPath();
+            c.ellipse(treeX + ox, treeBaseY + oy, rx, ry, 0, 0, Math.PI * 2);
+            c.fill();
+          });
+        }, '#5b8a6b', 108);
+        L.stamp(g, (c) => {
+          [[-56, 1, 28, 10], [-14, 1, 36, 12], [32, 2, 34, 11], [62, 1, 24, 9]].forEach(([ox, oy, rx, ry]) => {
+            c.beginPath();
+            c.ellipse(treeX + ox, treeBaseY + oy, rx, ry, 0, 0, Math.PI * 2);
+            c.fill();
+          });
+        }, '#7eb87f', 110);
+        L.stamp(g, (c) => {
+          [[-48, -3, 22, 7], [-10, -4, 28, 8], [30, -2, 24, 7]].forEach(([ox, oy, rx, ry]) => {
+            c.beginPath();
+            c.ellipse(treeX + ox, treeBaseY + oy, rx, ry, 0, 0, Math.PI * 2);
+            c.fill();
+          });
+        }, '#a8dc9c', 112);
+        // Tiny blades of grass & tiny meadow flowers around the mossy tree mound
+        for (let gx = treeX - 96; gx <= treeX + 96; gx += 6) {
+          const gy = treeBaseY - 4 + Math.round(Math.sin(gx * 0.14) * 8);
+          px(g, gx, gy, 2, 5, '#598f66');
+          px(g, gx + 1, gy - 1, 1, 4, '#bce8a9');
+          if (gx % 24 === 0) {
+            px(g, gx + 2, gy, 2, 2, '#ffd4e8');
+            px(g, gx + 3, gy, 1, 1, '#fff399');
+          }
+        }
+
+        // Scattered fallen pink cherry blossom petals across courtyard paving stones
+        for (let i = 0; i < 105; i++) {
+          const px0 = ((i * 73 + 29) % (W - 20)) + 10;
+          const py0 = groundY + 14 + ((i * 47 + 11) % Math.max(20, H - groundY - 22));
+          const pCol = i % 3 === 0 ? '#ffd1e5' : (i % 3 === 1 ? '#ffa1c8' : '#fff0f7');
+          px(g, px0, py0, 3, 2, pCol);
+          if (i % 4 === 0) px(g, px0 + 1, py0 + 1, 2, 1, '#e878a8');
+        }
+
+        gachaState.bgLayer = bg.canvas;
+
+        // 2) SAKURA TREE BACK CANOPY LAYER (deep shaded rear blooms behind Chino!)
+        const tBack = makeCanvas(W, H);
+        const tbg = tBack.ctx;
+        const Lb = createHardLayer(W, H);
+        const backPuffs = [
+          [treeX - 188, 92, 24], [treeX - 160, 118, 22], [treeX - 134, 140, 20],
+          [treeX - 102, 132, 24], [treeX - 70, 146, 20], [treeX - 144, 66, 28],
+          [treeX + 54,  136, 22], [treeX + 86,  144, 24], [treeX + 118, 134, 22],
+          [treeX + 148, 122, 24], [treeX + 178, 104, 24], [treeX + 196, 82, 20],
+          [treeX + 24,  118, 26], [treeX - 38,  112, 26]
+        ];
+        drawOrganicSakuraMass(tbg, Lb, backPuffs);
+        gachaState.treeBackLayer = tBack.canvas;
+
+        // 3) SAKURA TREE FOREGROUND TRUNK + ORGANIC MULTI-PUFF BLOSSOM CANOPY
+        //    Right trunk edge near (treeX + 27) cleanly occludes the left ~62% of Chino!
+        const tFront = makeCanvas(W, H);
+        const tfg = tFront.ctx;
+        const Lf = createHardLayer(W, H);
+
+        const trunkBuf = makeCanvas(W, H);
+        const tg = trunkBuf.ctx;
+        Lf.stamp(tg, (c) => {
+          c.beginPath();
+          // Organic gnarled roots & curving sakura trunk
+          c.moveTo(treeX - 66, treeBaseY + 7);
+          c.quadraticCurveTo(treeX - 42, treeBaseY - 4, treeX - 31, treeBaseY - 44);
+          c.quadraticCurveTo(treeX - 24, treeBaseY - 108, treeX - 32, treeBaseY - 168);
+          // Sweeping gnarled left boughs reaching into blossom clusters
+          c.lineTo(treeX - 138, 102);
+          c.lineTo(treeX - 126, 88);
+          c.lineTo(treeX - 62, 122);
+          c.lineTo(treeX - 88, 66);
+          c.lineTo(treeX - 72, 60);
+          c.lineTo(treeX - 24, 136);
+          // Central crown fork
+          c.lineTo(treeX - 6, 76);
+          c.lineTo(treeX + 14, 80);
+          c.lineTo(treeX + 14, 136);
+          // Graceful right sweeping limbs arching high above Chino!
+          c.lineTo(treeX + 132, 90);
+          c.lineTo(treeX + 140, 104);
+          c.lineTo(treeX + 76, 132);
+          c.quadraticCurveTo(treeX + 46, 148, treeX + 26, treeBaseY - 148);
+          // Smooth right trunk contour (Chino peeks right from behind x ≈ treeX + 27!)
+          c.quadraticCurveTo(treeX + 27, treeBaseY - 92, treeX + 30, treeBaseY - 42);
+          c.quadraticCurveTo(treeX + 40, treeBaseY - 8, treeX + 68, treeBaseY + 7);
+          // Organic curving root toes gripping the grassy knoll
+          c.quadraticCurveTo(treeX + 44, treeBaseY + 11, treeX + 28, treeBaseY + 2);
+          c.quadraticCurveTo(treeX + 12, treeBaseY + 14, treeX - 4, treeBaseY + 4);
+          c.quadraticCurveTo(treeX - 24, treeBaseY + 13, treeX - 38, treeBaseY + 3);
+          c.quadraticCurveTo(treeX - 52, treeBaseY + 10, treeX - 66, treeBaseY + 7);
+          c.closePath();
+          c.fill();
+        }, '#59333c', 105);
+
+        // Deep shaded right bark face
+        Lf.stamp(tg, (c) => {
+          c.beginPath();
+          c.moveTo(treeX + 4, treeBaseY - 155);
+          c.quadraticCurveTo(treeX + 15, treeBaseY - 90, treeX + 13, treeBaseY + 4);
+          c.lineTo(treeX + 62, treeBaseY + 6);
+          c.quadraticCurveTo(treeX + 36, treeBaseY - 22, treeX + 28, treeBaseY - 90);
+          c.quadraticCurveTo(treeX + 28, treeBaseY - 132, treeX + 44, 152);
+          c.closePath();
+          c.fill();
+        }, '#3d2029', 112);
+
+        // Warm sunlit mahogany bark on left side
+        Lf.stamp(tg, (c) => {
+          c.beginPath();
+          c.moveTo(treeX - 26, treeBaseY - 156);
+          c.quadraticCurveTo(treeX - 22, treeBaseY - 96, treeX - 24, treeBaseY - 40);
+          c.quadraticCurveTo(treeX - 32, treeBaseY - 8, treeX - 56, treeBaseY + 5);
+          c.lineTo(treeX - 20, treeBaseY + 4);
+          c.quadraticCurveTo(treeX - 12, treeBaseY - 60, treeX - 10, treeBaseY - 148);
+          c.closePath();
+          c.fill();
+        }, '#804f57', 112);
+
+        // Soft lavender sky-rim light along left trunk silhouette
+        Lf.stamp(tg, (c) => {
+          c.beginPath();
+          c.moveTo(treeX - 27, treeBaseY - 144);
+          c.lineTo(treeX - 23, treeBaseY - 144);
+          c.lineTo(treeX - 21, treeBaseY - 44);
+          c.lineTo(treeX - 25, treeBaseY - 44);
+          c.closePath();
+          c.fill();
+        }, '#b08b9e', 115);
+
+        // Cherry-bark horizontal lenticels + charming small trunk knot
+        for (let by = treeBaseY - 142; by < treeBaseY - 10; by += 11) {
+          const lx = treeX - 16 + ((by * 7) % 18);
+          px(tg, lx, by, 10, 1, '#2b151c');
+          px(tg, lx + 1, by + 1, 7, 1, '#94636a');
+        }
+        px(tg, treeX - 10, treeBaseY - 88, 6, 8, '#2b151c');
+        px(tg, treeX - 9, treeBaseY - 87, 4, 6, '#4a2931');
+        px(tg, treeX - 8, treeBaseY - 85, 2, 3, '#2b151c');
+
+        const trunkOutlined = addPixelOutline(trunkBuf.canvas, '#261219', false);
+        tfg.drawImage(trunkOutlined, 0, 0);
+
+        // Foreground ORGANIC multi-cluster cherry blossom canopy (60+ scalloped blossom tufts!)
+        const frontCanopy = makeCanvas(W, H);
+        const fcg = frontCanopy.ctx;
+        const frontPuffs = [
+          // Upper billowing sunlit crown
+          [treeX - 196, 56, 26], [treeX - 166, 36, 30], [treeX - 130, 22, 32],
+          [treeX - 92,  14, 34], [treeX - 48,  10, 36], [treeX - 2,   8,  36],
+          [treeX + 44,  12, 34], [treeX + 88,  18, 32], [treeX + 132, 28, 30],
+          [treeX + 172, 46, 28], [treeX + 206, 68, 22],
+          // Mid volumetric blossom boughs (with slight airy gaps showing dark branches!)
+          [treeX - 184, 88, 24], [treeX - 146, 74, 28], [treeX - 106, 58, 28],
+          [treeX - 62,  52, 30], [treeX - 18,  48, 30], [treeX + 28,  52, 30],
+          [treeX + 74,  58, 28], [treeX + 118, 68, 28], [treeX + 158, 82, 24],
+          [treeX + 190, 98, 20],
+          // Lower scalloped overhanging floral clusters framing the tree & Chino
+          [treeX - 156, 110, 22], [treeX - 122, 102, 24], [treeX - 82, 92, 24],
+          [treeX - 42,  96,  24], [treeX + 2,   90,  26], [treeX + 46, 96, 24],
+          [treeX + 88,  102, 24], [treeX + 128, 108, 22], [treeX + 162, 114, 18],
+          // Delicate cascading blossom fringes
+          [treeX - 108, 126, 18], [treeX - 58, 122, 20], [treeX - 14, 126, 20],
+          [treeX + 34,  124, 18], [treeX + 78, 128, 18], [treeX + 116, 130, 16],
+          [treeX - 36,  144, 14], [treeX + 58, 142, 14]
+        ];
+        drawOrganicSakuraMass(fcg, Lf, frontPuffs);
+
+        // Crisp hand-placed 5-petal hero cherry blossoms dotting canopy edges
+        const heroBlooms = [
+          [treeX - 178, 98,  5.5], [treeX - 134, 126, 6.2], [treeX - 88,  112, 6.0],
+          [treeX - 42,  146, 5.8], [treeX - 8,   136, 6.2], [treeX + 44,  144, 6.0],
+          [treeX + 88,  136, 6.2], [treeX + 132, 126, 5.8], [treeX + 174, 108, 5.5],
+          [treeX - 118, 68,  5.6], [treeX + 18,  72,  5.8], [treeX + 104, 74,  5.6]
+        ];
+        heroBlooms.forEach(([bx, by, br]) => drawPixelSakuraFlower(fcg, bx, by, br));
+
+        // Dainty dangling cherry blossom twigs on both sides
+        px(fcg, treeX + 128, 134, 2, 22, '#5e353b');
+        drawPixelSakuraFlower(fcg, treeX + 129, 156, 5.2);
+        drawPixelSakuraFlower(fcg, treeX + 124, 146, 4.6);
+        px(fcg, treeX - 136, 130, 2, 18, '#5e353b');
+        drawPixelSakuraFlower(fcg, treeX - 135, 148, 5.0);
+
+        const canopyOutlined = addPixelOutline(frontCanopy.canvas, '#782d52', false);
+        tfg.drawImage(canopyOutlined, 0, 0);
+
+        // Tiny organic blades of grass hugging the gnarled root toes
+        for (let gx = treeX - 62; gx <= treeX + 64; gx += 9) {
+          const gy = treeBaseY + 2 + ((gx * 3) % 4);
+          px(tfg, gx, gy, 2, 5, '#599466');
+          px(tfg, gx + 2, gy + 1, 2, 4, '#a6e0a2');
+        }
+
+        gachaState.treeFrontLayer = tFront.canvas;
+
+        // Position anchor for Kafū Chino peeking right behind trunk right edge (treeX + 27)
+        gachaState.chinoAnchorX = treeX - 17;
+        gachaState.chinoAnchorY = treeBaseY - 166;
+
+        // 4) WOODEN GARDEN SIGNBOARD SAYING "Coming Soon" (right courtyard)
+        const signLayer = makeCanvas(W, H);
+        const sg = signLayer.ctx;
+        const signCx = Math.min(W - 84, Math.max(treeX + 196, cx + Math.round(W * 0.23)));
+        const signBaseY = Math.min(H - 22, groundY + 64);
+        const boardW = 138, boardH = 66;
+        const boardX = signCx - Math.round(boardW / 2);
+        const boardY = signBaseY - 108;
+
+        const signBuf = makeCanvas(W, H);
+        const sbg = signBuf.ctx;
+
+        // Soft cast shadow on paving stones
+        Lf.stamp(sg, (c) => {
+          c.beginPath();
+          c.ellipse(signCx, signBaseY + 2, 62, 9, 0, 0, Math.PI * 2);
+          c.fill();
+        }, '#c2abac', 110);
+
+        // Twin sturdy wooden garden sign posts
+        [signCx - 42, signCx + 34].forEach((postX) => {
+          px(sbg, postX, boardY + boardH - 4, 8, signBaseY - (boardY + boardH - 4), '#5e3222');
+          px(sbg, postX + 1, boardY + boardH - 4, 2, signBaseY - (boardY + boardH - 4), '#874f38');
+          px(sbg, postX + 6, boardY + boardH - 4, 2, signBaseY - (boardY + boardH - 4), '#3d1d14');
+        });
+        px(sbg, signCx - 42, signBaseY - 22, 84, 5, '#4d271b');
+        px(sbg, signCx - 42, signBaseY - 21, 84, 2, '#78442f');
+
+        // Main cherry-wood framed signboard
+        Lf.stamp(sbg, (c) => {
+          c.beginPath();
+          c.roundRect(boardX, boardY, boardW, boardH, 8);
+          c.fill();
+        }, '#663624', 108);
+        px(sbg, boardX + 6, boardY + 1, boardW - 12, 2, '#995c40');
+        px(sbg, boardX + 6, boardY + boardH - 3, boardW - 12, 2, '#3d1c12');
+
+        // Cute pitched wooden cap above sign
+        Lf.stamp(sbg, (c) => {
+          c.beginPath();
+          c.moveTo(boardX - 8, boardY + 5);
+          c.lineTo(signCx, boardY - 11);
+          c.lineTo(boardX + boardW + 8, boardY + 5);
+          c.lineTo(boardX + boardW + 4, boardY + 10);
+          c.lineTo(signCx, boardY - 4);
+          c.lineTo(boardX - 4, boardY + 10);
+          c.closePath();
+          c.fill();
+        }, '#753d29', 108);
+        Lf.stamp(sbg, (c) => {
+          c.beginPath();
+          c.moveTo(boardX - 6, boardY + 4);
+          c.lineTo(signCx, boardY - 10);
+          c.lineTo(boardX + boardW + 6, boardY + 4);
+          c.lineTo(signCx, boardY - 7);
+          c.closePath();
+          c.fill();
+        }, '#ab6746', 112);
+
+        // Golden inner border & warm cream parchment panel
+        Lf.stamp(sbg, (c) => {
+          c.beginPath();
+          c.roundRect(boardX + 6, boardY + 7, boardW - 12, boardH - 14, 5);
+          c.fill();
+        }, '#ebb963', 108);
+        Lf.stamp(sbg, (c) => {
+          c.beginPath();
+          c.roundRect(boardX + 8, boardY + 9, boardW - 16, boardH - 18, 4);
+          c.fill();
+        }, '#fff7eb', 108);
+        px(sbg, boardX + 10, boardY + boardH - 13, boardW - 20, 3, '#f2ddc4');
+
+        // Crisp pixel-art text: "Coming" + "Soon"
+        drawPixelText(sbg, 'Coming', signCx, boardY + 14, 2, '#4a1e2e', '#f2cfba', 1);
+        drawPixelText(sbg, 'Soon',   signCx, boardY + 34, 2, '#7d3054', '#f2cfba', 1);
+        px(sbg, signCx - 38, boardY + 51, 30, 1, '#e0a955');
+        px(sbg, signCx + 9,  boardY + 51, 30, 1, '#e0a955');
+        px(sbg, signCx - 1,  boardY + 50, 3,  3, '#ff9ec4');
+        px(sbg, signCx,      boardY + 51, 1,  1, '#ffe470');
+
+        // Cute mini white pixel bunny finial peeking at top peak of sign roof!
+        px(sbg, signCx - 5, boardY - 21, 3, 7, '#ffffff');
+        px(sbg, signCx + 2, boardY - 21, 3, 7, '#ffffff');
+        px(sbg, signCx - 4, boardY - 19, 1, 4, '#ffb5ce');
+        px(sbg, signCx + 3, boardY - 19, 1, 4, '#ffb5ce');
+        Lf.stamp(sbg, (c) => {
+          c.beginPath();
+          c.ellipse(signCx, boardY - 12, 7.5, 5.5, 0, 0, Math.PI * 2);
+          c.fill();
+        }, '#ffffff', 108);
+        px(sbg, signCx - 3, boardY - 13, 1, 2, '#381b26');
+        px(sbg, signCx + 2, boardY - 13, 1, 2, '#381b26');
+        px(sbg, signCx - 5, boardY - 11, 2, 1, '#ffa1bc');
+        px(sbg, signCx + 3, boardY - 11, 2, 1, '#ffa1bc');
+
+        const signOut = addPixelOutline(signBuf.canvas, '#2d1419', false);
+        sg.drawImage(signOut, 0, 0);
+
+        // Sakura flowers tucked gracefully on the upper-left corner of the sign roof
+        drawPixelSakuraFlower(sg, boardX + 6, boardY + 4, 6.2);
+        drawPixelSakuraFlower(sg, boardX + 16, boardY - 2, 5.0);
+        drawPixelSakuraFlower(sg, boardX + boardW - 6, boardY + boardH - 6, 4.8);
+
+        // Grass tufts & petals around sign posts
+        for (let gx = signCx - 52; gx <= signCx + 52; gx += 12) {
+          px(sg, gx, signBaseY - 4, 2, 6, '#61a370');
+          px(sg, gx + 2, signBaseY - 2, 2, 4, '#9ee09c');
+        }
+        px(sg, signCx - 20, signBaseY + 1, 3, 2, '#ffb5d2');
+        px(sg, signCx + 14, signBaseY + 2, 3, 2, '#ffd9eb');
+
+        gachaState.signLayer = signLayer.canvas;
+      }
+
+      function renderGachaScreen(dt) {
+        const cvs = document.getElementById('gachaCanvas');
+        if (!cvs) return;
+        const vw = Math.max(320, window.innerWidth || 640);
+        const vh = Math.max(240, window.innerHeight || 360);
+
+        // Higher-resolution crisp pixel art (640x360 at 16:9 landscape; adaptive square pixels!)
+        let logicalW, logicalH;
+        if (vw >= vh) {
+          logicalH = 360;
+          logicalW = Math.max(540, Math.min(760, Math.round(logicalH * (vw / vh))));
+        } else {
+          logicalW = 480;
+          logicalH = Math.max(360, Math.min(720, Math.round(logicalW * (vh / vw))));
+        }
+
+        if (cvs.width !== logicalW || cvs.height !== logicalH) {
+          cvs.width = logicalW;
+          cvs.height = logicalH;
+        }
+        if (gachaState.cacheW !== logicalW || gachaState.cacheH !== logicalH || !gachaState.bgLayer) {
+          rebuildGachaScene(logicalW, logicalH);
+        }
+
+        gachaState.time += dt;
+        const g = cvs.getContext('2d');
+        g.imageSmoothingEnabled = false;
+
+        // 1) Sky, Clouds, Town & Courtyard
+        g.drawImage(gachaState.bgLayer, 0, 0);
+
+        // Diagonal luminous sunlit rays (soft crisp dither glow from top-left)
+        const rayAlpha = 0.09 + Math.sin(gachaState.time * 1.1) * 0.025;
+        g.save();
+        g.fillStyle = `rgba(255, 252, 232, ${rayAlpha.toFixed(3)})`;
+        for (let r = 0; r < 3; r++) {
+          const rx = Math.round(logicalW * (0.08 + r * 0.22));
+          g.beginPath();
+          g.moveTo(rx, 0);
+          g.lineTo(rx + 64, 0);
+          g.lineTo(rx + 210, logicalH);
+          g.lineTo(rx + 126, logicalH);
+          g.closePath();
+          g.fill();
+        }
+        g.restore();
+
+        // 2) Sakura Tree Back Canopy
+        g.drawImage(gachaState.treeBackLayer, 0, 0);
+
+        // 3) Distant tumbling petals (behind trunk)
+        gachaState.petals.forEach((p) => {
+          p.x += (p.vx + Math.sin(gachaState.time * 1.4 + p.phase) * 9) * dt;
+          p.y += p.vy * dt;
+          if (p.y > logicalH + 8) { p.y = -6; p.x = Math.random() * (logicalW + 90); }
+          if (p.x < -10) { p.x = logicalW + 8; p.y = Math.random() * (logicalH * 0.75); }
+          if (p.depth === 0) {
+            const sx = Math.round(p.x), sy = Math.round(p.y);
+            px(g, sx, sy, 2, 2, p.col);
+          }
+        });
+
+        // 4) KAFŪ CHINO PEEKING SHYLY BEHIND RIGHT SIDE OF SAKURA TRUNK!
+        //    Subtle quantized 1-2px shy peek-out lean + periodic natural eye blink!
+        const peekWave = Math.sin(gachaState.time * 1.05);
+        const peekShiftX = Math.round(peekWave * 2); // crisp integer pixel sway
+        const peekShiftY = Math.sin(gachaState.time * 2.1) > 0.4 ? -1 : 0;
+        const blinkMod = gachaState.time % 4.3;
+        const chinoSprite = blinkMod > 4.14 ? gachaState.chinoBlink : gachaState.chinoOpen;
+        g.drawImage(
+          chinoSprite,
+          gachaState.chinoAnchorX + peekShiftX,
+          gachaState.chinoAnchorY + peekShiftY
+        );
+
+        // 5) Foreground Sakura Trunk & Overhead Canopy (cleanly masks left ~62% of Chino!)
+        g.drawImage(gachaState.treeFrontLayer, 0, 0);
+
+        // 6) Chino's tiny porcelain fingertips gripping the front right edge of the tree bark!
+        g.drawImage(
+          gachaState.chinoHand,
+          gachaState.chinoAnchorX + 36 + Math.min(1, Math.max(-1, peekShiftX)),
+          gachaState.chinoAnchorY + 84 + peekShiftY
+        );
+
+        // 7) Wooden "Coming Soon" Garden Signboard on the right courtyard
+        g.drawImage(gachaState.signLayer, 0, 0);
+
+        // 8) Midground & Foreground animated pixel sakura petals + twinkling sunlit sparkles
+        gachaState.petals.forEach((p) => {
+          if (p.depth === 0) return;
+          const sx = Math.round(p.x);
+          const sy = Math.round(p.y);
+          const flip = Math.sin(gachaState.time * p.spin + p.phase) > 0;
+          if (p.depth === 1) {
+            px(g, sx, sy, flip ? 3 : 2, flip ? 2 : 3, p.col);
+            px(g, sx, sy, 1, 1, '#ffffff');
+          } else {
+            px(g, sx, sy, flip ? 4 : 3, flip ? 3 : 4, p.col);
+            px(g, sx + 1, sy, 2, 1, '#fff8fb');
+            px(g, sx, sy + 2, 2, 1, '#e678a8');
+          }
+        });
+
+        gachaState.motes.forEach((m) => {
+          const tw = Math.sin(gachaState.time * m.speed + m.phase);
+          if (tw > 0.45) {
+            const mx = Math.round(m.x + Math.sin(gachaState.time * 0.6 + m.phase) * 6);
+            const my = Math.round(m.y - ((gachaState.time * 5 + m.phase * 14) % 24));
+            if (tw > 0.8) {
+              px(g, mx - 1, my, 3, 1, '#e8fbff');
+              px(g, mx, my - 1, 1, 3, '#e8fbff');
+            }
+            px(g, mx, my, 1, 1, '#ffffff');
+          }
+        });
+      }
+
+      function paintAllPixelUIIcons() {
+        paintLuckyCharmIcon(document.getElementById('dockCharmIcon'), 'dock');
+        paintSakuraDockIcon(document.getElementById('dockSakuraIcon'));
+        paintCharmShopBunnySign(document.getElementById('charmShopSignCanvas'));
+        document.querySelectorAll('.lucky-charm-icon').forEach((cvs) => {
+          paintLuckyCharmIcon(cvs, cvs.dataset.charm || 'dock');
+        });
+      }
+
+      function invalidateCaches() {
+        shopState.cacheW = 0;
+        gachaState.cacheW = 0;
+      }
+
+      return {
+        paintAllPixelUIIcons,
+        renderCharmShop,
+        renderGachaScreen,
+        triggerShopHappy,
+        invalidateCaches
+      };
+    })();
+
+    function openBuffShop() {
+      if (state.gameOver) return;
+      AudioSFX.init();
+      AudioSFX.bell();
+      closeStaffModal();
+      closeQuestModal();
+      closeAccountModal();
+      clearMovementInputs();
+      state.activeScreen = 'buffShop';
+      const buffEl = document.getElementById('buff-shop-screen');
+      const gachaEl = document.getElementById('gacha-screen');
+      if (gachaEl) { gachaEl.classList.remove('open'); gachaEl.setAttribute('aria-hidden', 'true'); }
+      if (buffEl) { buffEl.classList.add('open'); buffEl.setAttribute('aria-hidden', 'false'); }
+      updateHUD();
+      PixelStudio.renderCharmShop(0);
+    }
+
+    function openGachaScreen() {
+      if (state.gameOver) return;
+      AudioSFX.init();
+      AudioSFX.bell();
+      closeStaffModal();
+      closeQuestModal();
+      closeAccountModal();
+      clearMovementInputs();
+      state.activeScreen = 'gacha';
+      const buffEl = document.getElementById('buff-shop-screen');
+      const gachaEl = document.getElementById('gacha-screen');
+      if (buffEl) { buffEl.classList.remove('open'); buffEl.setAttribute('aria-hidden', 'true'); }
+      if (gachaEl) { gachaEl.classList.add('open'); gachaEl.setAttribute('aria-hidden', 'false'); }
+      updateHUD();
+      PixelStudio.renderGachaScreen(0);
+    }
+
+    function closeSubScreens(playSound = false) {
+      if (state.activeScreen === 'cafe') return;
+      if (playSound) {
+        AudioSFX.init();
+        AudioSFX.clink();
+      }
+      state.activeScreen = 'cafe';
+      const buffEl = document.getElementById('buff-shop-screen');
+      const gachaEl = document.getElementById('gacha-screen');
+      if (buffEl) { buffEl.classList.remove('open'); buffEl.setAttribute('aria-hidden', 'true'); }
+      if (gachaEl) { gachaEl.classList.remove('open'); gachaEl.setAttribute('aria-hidden', 'true'); }
+      lastSimNow = performance.now();
+      ensureCanvasSize();
+      updateHUD();
+    }
+
+    // -------------------------------------------------------------------------
     // 16. UI, BUFF BAR, STAFF PORTRAITS & INPUT HANDLERS
     // -------------------------------------------------------------------------
     let toastTimer = null;
@@ -4861,6 +7275,7 @@
     }
 
     function updateBuffBar() {
+      let activeCount = 0;
       BUFF_KEYS.forEach((id) => {
         const spec = BUFF_CATALOG[id];
         const btn = document.getElementById(`buff-${id}`);
@@ -4869,6 +7284,7 @@
         if (!btn) return;
         const rem = Math.max(0, state.activeBuffs ? (state.activeBuffs[id] || 0) : 0);
         const active = rem > 0;
+        if (active) activeCount++;
         const affordable = state.diamonds >= spec.cost;
 
         btn.classList.toggle('active', active);
@@ -4883,6 +7299,12 @@
           costEl.textContent = active ? 'ACTIVE' : `💎${spec.cost}`;
         }
       });
+
+      const dockBadge = document.getElementById('dockBuffBadge');
+      if (dockBadge) {
+        dockBadge.textContent = activeCount > 0 ? `${activeCount} ON` : '';
+        dockBadge.classList.toggle('visible', activeCount > 0);
+      }
     }
 
     function activateBuff(buffId) {
@@ -4916,6 +7338,7 @@
 
       AudioSFX.buff();
       bumpDiamondPill();
+      PixelStudio.triggerShopHappy();
       spawnBurstParticles(state.owner.x, state.owner.y - 24, 12, ['#7ce8ff', '#ffecaa', '#ffffff']);
       showToast(`${spec.icon} ${spec.name} activated!`, true);
       updateHUD();
@@ -4925,6 +7348,10 @@
     function updateHUD() {
       document.getElementById('hudMoney').textContent = `$${state.displayMoney}`;
       document.getElementById('hudDiamonds').textContent = state.displayDiamonds;
+      const shopDia = document.getElementById('shopDiamonds');
+      if (shopDia) shopDia.textContent = state.displayDiamonds;
+      const gachaDia = document.getElementById('gachaDiamonds');
+      if (gachaDia) gachaDia.textContent = state.displayDiamonds;
       document.getElementById('hudServed').textContent = state.served;
       document.getElementById('hudCombo').textContent = `x${state.combo}`;
       document.getElementById('comboPill').classList.toggle('combo-hot', state.combo >= 3);
@@ -5703,6 +8130,7 @@
       document.getElementById('accountModal').classList.remove('open');
       document.getElementById('gameOverModal').classList.remove('open');
       document.getElementById('pause-overlay').classList.remove('show');
+      closeSubScreens(false);
       updateHUD();
       if (wipeSave) {
         CloudSave.clearSavedProgress();
@@ -5714,6 +8142,10 @@
       }
     }
 
+    document.getElementById('openBuffShopBtn').addEventListener('click', openBuffShop);
+    document.getElementById('closeBuffShopBtn').addEventListener('click', () => closeSubScreens(true));
+    document.getElementById('openGachaBtn').addEventListener('click', openGachaScreen);
+    document.getElementById('closeGachaBtn').addEventListener('click', () => closeSubScreens(true));
     document.querySelectorAll('.buff-btn').forEach((b) => b.addEventListener('click', () => activateBuff(b.dataset.buff)));
     document.getElementById('moodToggleBtn').addEventListener('click', cycleMood);
     document.getElementById('viewToggleBtn').addEventListener('click', toggleViewMode);
@@ -5899,6 +8331,7 @@
         if (state.accountModalOpen) { closeAccountModal(); return; }
         if (state.questModalOpen) { closeQuestModal(); return; }
         if (state.staffModalOpen) { closeStaffModal(); return; }
+        if (state.activeScreen !== 'cafe') { closeSubScreens(true); return; }
         if (state.paused) {
           state.paused = false;
           document.getElementById('pause-overlay').classList.remove('show');
@@ -5907,6 +8340,10 @@
         }
       }
       if (state.accountModalOpen || state.questModalOpen || state.staffModalOpen) return;
+      if (state.activeScreen !== 'cafe') {
+        if (k === 'm') CafeBGM.toggle();
+        return;
+      }
       if (k === 'w' || k === 'arrowup')    state.input.up = true;
       if (k === 's' || k === 'arrowdown')  state.input.down = true;
       if (k === 'a' || k === 'arrowleft')  state.input.left = true;
@@ -5952,9 +8389,14 @@
       state.input.shift = false;
     }
 
+    function handleViewportResize() {
+      ensureCanvasSize();
+      PixelStudio.invalidateCaches();
+    }
+
     window.addEventListener('blur', clearMovementInputs);
-    window.addEventListener('resize', ensureCanvasSize);
-    window.addEventListener('orientationchange', ensureCanvasSize);
+    window.addEventListener('resize', handleViewportResize);
+    window.addEventListener('orientationchange', handleViewportResize);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         clearMovementInputs();
@@ -5981,6 +8423,7 @@
     const FIXED_BG_STEP = 0.05; // 20 Hz simulation sub-step for background tab accuracy
     const MAX_STEP_CATCHUP_SEC = 120; // safety cap per single tick if device slept
     let lastSimNow = performance.now();
+    let lastVisualNow = performance.now();
     let bgWorker = null;
     let bgFallbackInterval = null;
 
@@ -5992,7 +8435,7 @@
         return;
       }
 
-      if (state.paused || state.staffModalOpen || state.accountModalOpen || state.questModalOpen || state.gameOver) {
+      if (state.paused || state.activeScreen !== 'cafe' || state.staffModalOpen || state.accountModalOpen || state.questModalOpen || state.gameOver) {
         lastSimNow = now;
         return;
       }
@@ -6012,7 +8455,7 @@
         const step = Math.min(FIXED_BG_STEP, remaining);
         update(step, { deferDOM: true });
         remaining -= step;
-        if (state.gameOver || state.paused) {
+        if (state.gameOver || state.paused || state.activeScreen !== 'cafe') {
           remaining = 0;
           break;
         }
@@ -6060,9 +8503,18 @@
 
     function gameLoop() {
       try {
+        const now = performance.now();
+        const visDt = Math.min(0.05, Math.max(0, (now - lastVisualNow) / 1000));
+        lastVisualNow = now;
         stepSimulationToNow(false);
         if (!document.hidden) {
-          renderToScreen();
+          if (state.activeScreen === 'buffShop') {
+            PixelStudio.renderCharmShop(visDt);
+          } else if (state.activeScreen === 'gacha') {
+            PixelStudio.renderGachaScreen(visDt);
+          } else {
+            renderToScreen();
+          }
         }
       } catch (e) {}
       requestAnimationFrame(gameLoop);
@@ -6071,11 +8523,13 @@
     function boot() {
       const isMobileDevice = window.innerWidth <= 768 || /Android|iPhone|iPad/i.test(navigator.userAgent);
       setLayoutMode(isMobileDevice ? 'mobile' : 'pc');
+      PixelStudio.paintAllPixelUIIcons();
       CloudSave.loadLocal();
       CloudSave.initFirebase();
       updateHUD();
       ensureCanvasSize();
       lastSimNow = performance.now();
+      lastVisualNow = lastSimNow;
       startBackgroundTicker();
       requestAnimationFrame(gameLoop);
     }
