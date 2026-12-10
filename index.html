@@ -5723,10 +5723,11 @@
         });
       }
 
-      // Build original cute shopkeeper girl sprite (128x132 crisp pixel art)
+      // Build original cute little witch shopkeeper sprite (140x166 crisp pixel art)
       function buildShopkeeperGirlFrames() {
-        const SW = 128, SH = 132;
-        const cx = 64;
+        const SW = 140, SH = 166;
+        const cx = 70;
+        const dy = 34; // vertical offset making room for her tall floppy witch hat
 
         function fillPoly(c, pts) {
           c.beginPath();
@@ -5747,213 +5748,293 @@
           const g = buf.ctx;
           const L = createHardLayer(SW, SH);
 
-          // 1) Back hair silhouette (sleek fluffy honey-chestnut shoulder bob)
-          L.stamp(g, (c) => {
-            fillEl(c, cx, 50, 27, 26);
-            fillEl(c, cx - 19, 70, 11, 16, 0.16);
-            fillEl(c, cx + 19, 70, 11, 16, -0.16);
-            fillEl(c, cx, 78, 22, 10);
-          }, '#5e301d', 105);
-          L.stamp(g, (c) => {
-            fillEl(c, cx, 48, 25, 24);
-            fillEl(c, cx - 18, 68, 9, 14, 0.14);
-            fillEl(c, cx + 18, 68, 9, 14, -0.14);
-          }, '#8a4d2f', 110);
+          const hy = 7; // snug hat fit offset onto her golden hair crown
 
-          // 2) Body: Slender neck, cream puff-sleeve blouse, berry charm-shop pinafore
-          L.stamp(g, (c) => { c.fillRect(cx - 4, 79, 8, 10); }, '#ffe9db', 110);
-          px(g, cx - 4, 79, 8, 3, '#e3baa5');
+          // 0) Back underside of wide witch hat brim (behind her hair!)
+          L.stamp(g, (c) => {
+            fillEl(c, cx, 57 + hy, 39, 11.5, -0.04);
+          }, '#241238', 105);
 
-          // Cream blouse & puff sleeves
+          // 1) Back hair silhouette (fluffy golden-honey wavy bob peeking under witch hat)
           L.stamp(g, (c) => {
-            fillEl(c, cx - 21, 102, 11, 14, 0.18);
-            fillEl(c, cx + 21, 100, 11, 13, -0.2);
-            c.beginPath();
-            c.roundRect(cx - 18, 86, 36, 42, 7);
-            c.fill();
-          }, '#fff5e6', 108);
+            fillEl(c, cx, 52 + dy, 26, 23);
+            fillEl(c, cx - 20, 71 + dy, 11, 16, 0.22);
+            fillEl(c, cx + 20, 71 + dy, 11, 16, -0.22);
+            fillEl(c, cx, 78 + dy, 22, 10);
+          }, '#b87b32', 105);
           L.stamp(g, (c) => {
-            fillEl(c, cx - 23, 107, 7, 10, 0.18);
-            fillEl(c, cx + 23, 105, 7, 9, -0.2);
-          }, '#e6cfb3', 115);
+            fillEl(c, cx, 50 + dy, 24, 21);
+            fillEl(c, cx - 19, 69 + dy, 9, 14, 0.18);
+            fillEl(c, cx + 19, 69 + dy, 9, 14, -0.18);
+          }, '#ebba60', 110);
 
-          // Berry-crimson charm-shop pinafore apron
-          L.stamp(g, (c) => {
-            fillPoly(c, [[cx - 13, 88], [cx + 13, 88], [cx + 20, 130], [cx - 20, 130]]);
-          }, '#ba384a', 108);
-          L.stamp(g, (c) => {
-            fillPoly(c, [[cx + 5, 88], [cx + 13, 88], [cx + 20, 130], [cx + 8, 130]]);
-          }, '#8c2232', 115);
-          px(g, cx - 12, 86, 4, 12, '#d64f60');
-          px(g, cx + 8, 86, 4, 12, '#9e2939');
-          px(g, cx - 12, 98, 24, 2, '#f7cf72');
-          px(g, cx - 9, 108, 18, 13, '#fff5e6');
-          px(g, cx - 9, 108, 18, 2, '#f0be5e');
-          px(g, cx - 7, 112, 14, 7, '#f0dbc2');
-          px(g, cx - 1, 93, 2, 2, '#ffe68a');
-          px(g, cx - 2, 94, 1, 1, '#ffb3c9');
-          px(g, cx + 1, 94, 1, 1, '#ffb3c9');
+          // 2) Body: Little Witch Dress + Starry Plum Capelet + Scalloped Lace Collar
+          // Neck
+          L.stamp(g, (c) => { c.fillRect(cx - 4, 79 + dy, 8, 10); }, '#ffe9db', 110);
+          px(g, cx - 4, 79 + dy, 8, 3, '#e3baa5');
 
-          // Crisp white collar + sage-emerald neck ribbon bow
+          // Deep twilight-plum witch dress torso & puff sleeves
           L.stamp(g, (c) => {
-            fillPoly(c, [[cx - 12, 85], [cx, 93], [cx + 12, 85], [cx + 6, 83], [cx, 87], [cx - 6, 83]]);
+            fillEl(c, cx - 21, 105 + dy, 11, 13, 0.18);
+            fillEl(c, cx + 22, 102 + dy, 11, 13, -0.22);
+            fillPoly(c, [[cx - 17, 88 + dy], [cx + 17, 88 + dy], [cx + 23, 131 + dy], [cx - 23, 131 + dy]]);
+          }, '#3b215c', 108);
+          L.stamp(g, (c) => {
+            fillPoly(c, [[cx + 5, 88 + dy], [cx + 17, 88 + dy], [cx + 23, 131 + dy], [cx + 8, 131 + dy]]);
+          }, '#271440', 114);
+          // Cream pleated apron/vest center inset with golden corset ribbon lacing
+          L.stamp(g, (c) => {
+            fillPoly(c, [[cx - 8, 95 + dy], [cx + 8, 95 + dy], [cx + 11, 131 + dy], [cx - 11, 131 + dy]]);
+          }, '#fff4e3', 108);
+          px(g, cx - 9, 103 + dy, 18, 2, '#f5ca69');
+          px(g, cx - 6, 109 + dy, 12, 1, '#d99a3b');
+          px(g, cx - 7, 115 + dy, 14, 1, '#d99a3b');
+          px(g, cx - 8, 121 + dy, 16, 2, '#f5ca69');
+          // Cute starry witch capelet draped over her shoulders
+          L.stamp(g, (c) => {
+            fillPoly(c, [
+              [cx - 14, 85 + dy], [cx + 14, 85 + dy],
+              [cx + 29, 104 + dy], [cx + 22, 112 + dy], [cx + 12, 106 + dy],
+              [cx, 102 + dy],
+              [cx - 12, 106 + dy], [cx - 22, 112 + dy], [cx - 29, 104 + dy]
+            ]);
+          }, '#593382', 106);
+          L.stamp(g, (c) => {
+            fillPoly(c, [[cx + 6, 86 + dy], [cx + 14, 86 + dy], [cx + 27, 104 + dy], [cx + 18, 108 + dy]]);
+          }, '#412363', 112);
+          // Golden hem trim & tiny starry glints on capelet
+          px(g, cx - 26, 104 + dy, 6, 2, '#f7cf70');
+          px(g, cx - 20, 108 + dy, 8, 2, '#f7cf70');
+          px(g, cx + 12, 106 + dy, 8, 2, '#f7cf70');
+          px(g, cx + 20, 104 + dy, 6, 2, '#f7cf70');
+          px(g, cx - 19, 98 + dy, 2, 2, '#ffe88a');
+          px(g, cx + 17, 96 + dy, 2, 2, '#ffe88a');
+          px(g, cx - 13, 102 + dy, 1, 1, '#ffffff');
+
+          // Crisp white lace collar + berry-crimson ribbon bow & golden star clasp
+          L.stamp(g, (c) => {
+            fillPoly(c, [[cx - 13, 85 + dy], [cx, 94 + dy], [cx + 13, 85 + dy], [cx + 7, 83 + dy], [cx, 88 + dy], [cx - 7, 83 + dy]]);
           }, '#ffffff', 105);
           L.stamp(g, (c) => {
-            fillEl(c, cx - 5, 92, 5, 3, -0.24);
-            fillEl(c, cx + 5, 92, 5, 3, 0.24);
-          }, '#399e70', 105);
-          px(g, cx - 2, 90, 4, 4, '#6be0a3');
-          px(g, cx - 4, 95, 2, 6, '#277853');
-          px(g, cx + 2, 95, 2, 6, '#277853');
+            fillEl(c, cx - 5, 93 + dy, 5, 3, -0.25);
+            fillEl(c, cx + 5, 93 + dy, 5, 3, 0.25);
+          }, '#c93450', 105);
+          // Tiny golden star clasp at collar center
+          px(g, cx - 2, 91 + dy, 4, 4, '#ffd966');
+          px(g, cx - 1, 90 + dy, 2, 6, '#ffe88a');
+          px(g, cx - 3, 92 + dy, 6, 2, '#ffe88a');
+          px(g, cx - 1, 92 + dy, 2, 2, '#ffffff');
+          px(g, cx - 4, 96 + dy, 2, 6, '#962038');
+          px(g, cx + 2, 96 + dy, 2, 6, '#962038');
 
-          // Raised right hand holding up a cute red-and-gold lucky charm!
-          L.stamp(g, (c) => { fillEl(c, cx + 27, 96, 5.2, 5.2); }, '#ffe9db', 108);
-          px(g, cx + 30, 94, 2, 4, '#ffd96e');
-          px(g, cx + 28, 98, 7, 10, '#d93246');
-          px(g, cx + 28, 98, 2, 10, '#ff707c');
-          px(g, cx + 29, 99, 5, 1, '#ffe078');
-          px(g, cx + 29, 106, 5, 1, '#ffe078');
-          px(g, cx + 30, 101, 3, 4, '#fff4dc');
-          px(g, cx + 31, 108, 1, 3, '#ffd96e');
+          // Raised right hand holding a cute star-tipped magic wand + lucky charm!
+          L.stamp(g, (c) => { fillEl(c, cx + 27, 98 + dy, 5.0, 5.0); }, '#ffe9db', 108);
+          // Warm polished wooden wand shaft angled gently upward-right
+          L.stamp(g, (c) => {
+            fillPoly(c, [
+              [cx + 25, 104 + dy], [cx + 28, 105 + dy],
+              [cx + 42, 74 + dy],  [cx + 39, 73 + dy]
+            ]);
+          }, '#7d4628', 105);
+          // Glowing golden magic star tip at top of wand!
+          const wx = cx + 41, wy = 72 + dy;
+          L.stamp(g, (c) => {
+            fillPoly(c, [[wx, wy - 8], [wx + 3, wy - 2], [wx + 8, wy - 1], [wx + 4, wy + 3], [wx + 5, wy + 8], [wx, wy + 5], [wx - 5, wy + 8], [wx - 4, wy + 3], [wx - 8, wy - 1], [wx - 3, wy - 2]]);
+          }, '#ffd652', 102);
+          px(g, wx - 2, wy - 2, 4, 4, '#fff4a8');
+          px(g, wx - 1, wy - 1, 2, 2, '#ffffff');
+          // Cute tiny crimson lucky charm dangling beneath the wand star!
+          px(g, wx - 1, wy + 7, 2, 3, '#ffd96e');
+          px(g, wx - 3, wy + 10, 6, 8, '#d93246');
+          px(g, wx - 3, wy + 10, 2, 8, '#ff7380');
+          px(g, wx - 2, wy + 11, 4, 1, '#ffe078');
+          px(g, wx - 2, wy + 16, 4, 1, '#ffe078');
+          px(g, wx - 1, wy + 13, 2, 3, '#fff4dc');
 
-          // Left hand resting near counter
-          L.stamp(g, (c) => { fillEl(c, cx - 20, 121, 5.5, 4.4, 0.1); }, '#ffe9db', 108);
+          // Left hand resting sweetly near counter
+          L.stamp(g, (c) => { fillEl(c, cx - 20, 121 + dy, 5.5, 4.4, 0.1); }, '#ffe9db', 108);
 
           // 3) CLEAN UNOBSTRUCTED ANIME FACE (porcelain-peach skin, cute rounded jaw & chin)
           L.stamp(g, (c) => {
-            fillEl(c, cx, 57, 19.5, 20.5);
+            fillEl(c, cx, 57 + dy, 19.5, 20.5);
             c.beginPath();
-            c.moveTo(cx - 18, 59);
-            c.quadraticCurveTo(cx - 14, 78, cx, 80.5);
-            c.quadraticCurveTo(cx + 14, 78, cx + 18, 59);
+            c.moveTo(cx - 18, 59 + dy);
+            c.quadraticCurveTo(cx - 14, 78 + dy, cx, 80.5 + dy);
+            c.quadraticCurveTo(cx + 14, 78 + dy, cx + 18, 59 + dy);
             c.closePath();
             c.fill();
           }, '#fff0e5', 105);
           // Soft peach hairline shadow strictly under upper forehead bangs
-          L.stamp(g, (c) => { fillEl(c, cx, 47, 18, 6); }, '#f2d5c4', 118);
+          L.stamp(g, (c) => { fillEl(c, cx, 47 + dy, 18, 6); }, '#f2d5c4', 118);
 
-          // Cute small ears peeking cleanly under side hair
+          // Cute ears peeking under golden side locks
           L.stamp(g, (c) => {
-            fillEl(c, cx - 19.5, 62, 3, 4.2);
-            fillEl(c, cx + 19.5, 62, 3, 4.2);
+            fillEl(c, cx - 19.5, 62 + dy, 3, 4.2);
+            fillEl(c, cx + 19.5, 62 + dy, 3, 4.2);
           }, '#f7dac9', 110);
 
-          // Big Sparkling Emerald-Jade Anime Eyes
-          const eyeY = 60;
+          // Big Sparkling Starry Amethyst-Violet Anime Eyes!
+          const eyeY = 60 + dy;
           [-9.5, 9.5].forEach((ox) => {
             const ex = Math.round(cx + ox);
             if (expr === 'blink') {
-              px(g, ex - 4, eyeY + 1, 9, 2, '#3b1e1c');
-              px(g, ex - 5, eyeY, 2, 1, '#3b1e1c');
-              px(g, ex + 4, eyeY, 2, 1, '#3b1e1c');
+              px(g, ex - 4, eyeY + 1, 9, 2, '#2d1842');
+              px(g, ex - 5, eyeY, 2, 1, '#2d1842');
+              px(g, ex + 4, eyeY, 2, 1, '#2d1842');
             } else if (expr === 'happy') {
-              px(g, ex - 5, eyeY + 1, 2, 2, '#3b1e1c');
-              px(g, ex - 3, eyeY - 1, 2, 2, '#3b1e1c');
-              px(g, ex - 1, eyeY - 2, 3, 2, '#3b1e1c');
-              px(g, ex + 2, eyeY - 1, 2, 2, '#3b1e1c');
-              px(g, ex + 4, eyeY + 1, 2, 2, '#3b1e1c');
+              px(g, ex - 5, eyeY + 1, 2, 2, '#2d1842');
+              px(g, ex - 3, eyeY - 1, 2, 2, '#2d1842');
+              px(g, ex - 1, eyeY - 2, 3, 2, '#2d1842');
+              px(g, ex + 2, eyeY - 1, 2, 2, '#2d1842');
+              px(g, ex + 4, eyeY + 1, 2, 2, '#2d1842');
             } else {
               // Sclera
               px(g, ex - 4, eyeY - 4, 9, 9, '#ffffff');
-              px(g, ex - 4, eyeY - 4, 9, 2, '#dfd7e8');
-              // Multi-layered jade-emerald iris
-              px(g, ex - 3, eyeY - 3, 7, 8, '#1a5c41');
-              px(g, ex - 3, eyeY - 1, 7, 6, '#35ab73');
-              px(g, ex - 2, eyeY + 2, 5, 3, '#8ff7be');
-              px(g, ex - 1, eyeY + 3, 3, 1, '#d8ffea');
+              px(g, ex - 4, eyeY - 4, 9, 2, '#e2d7f0');
+              // Multi-layered starry amethyst-violet iris
+              px(g, ex - 3, eyeY - 3, 7, 8, '#3b1c6b');
+              px(g, ex - 3, eyeY - 1, 7, 6, '#7a42cc');
+              px(g, ex - 2, eyeY + 2, 5, 3, '#d9a8ff');
+              px(g, ex - 1, eyeY + 3, 3, 1, '#f7e6ff');
               // Pupil
-              px(g, ex - 1, eyeY - 1, 3, 4, '#133626');
-              // Crisp twin specular highlights
+              px(g, ex - 1, eyeY - 1, 3, 4, '#241047');
+              // Crisp twin specular star catchlights
               px(g, ex - 3, eyeY - 2, 2, 2, '#ffffff');
               px(g, ex + 2, eyeY + 2, 1, 1, '#ffffff');
-              // Sculpted upper & lower lashes
-              px(g, ex - 4, eyeY - 5, 9, 2, '#2e1615');
-              px(g, ex - 5, eyeY - 4, 2, 2, '#2e1615');
-              px(g, ex + 4, eyeY - 4, 2, 2, '#2e1615');
-              px(g, ex - 3, eyeY + 5, 7, 1, '#8c5d54');
+              // Sculpted dark-plum lashes
+              px(g, ex - 4, eyeY - 5, 9, 2, '#261238');
+              px(g, ex - 5, eyeY - 4, 2, 2, '#261238');
+              px(g, ex + 4, eyeY - 4, 2, 2, '#261238');
+              px(g, ex - 3, eyeY + 5, 7, 1, '#785a94');
             }
           });
 
-          // Soft eyebrows (above eyes, under wispy bangs)
-          px(g, cx - 13, 51, 6, 1, '#5e311d');
-          px(g, cx + 7, 51, 6, 1, '#5e311d');
+          // Soft eyebrows
+          px(g, cx - 13, 51 + dy, 6, 1, '#8c5a22');
+          px(g, cx + 7, 51 + dy, 6, 1, '#8c5a22');
 
           // Rosy pink anime pixel cheeks
           const blushCol = expr === 'happy' ? '#ff82a5' : '#ffa3bd';
-          px(g, cx - 16, 67, 5, 3, blushCol);
-          px(g, cx + 11, 67, 5, 3, blushCol);
-          px(g, cx - 14, 68, 2, 1, '#ffd4e0');
-          px(g, cx + 12, 68, 2, 1, '#ffd4e0');
+          px(g, cx - 16, 67 + dy, 5, 3, blushCol);
+          px(g, cx + 11, 67 + dy, 5, 3, blushCol);
+          px(g, cx - 14, 68 + dy, 2, 1, '#ffd4e0');
+          px(g, cx + 12, 68 + dy, 2, 1, '#ffd4e0');
 
-          // Tiny delicate nose dot + cheerful smile
-          px(g, cx, 67, 1, 1, '#d9a38b');
+          // Tiny delicate nose dot + cheerful playful smile
+          px(g, cx, 67 + dy, 1, 1, '#d9a38b');
           if (expr === 'happy') {
-            px(g, cx - 4, 72, 8, 1, '#6e2c2e');
-            px(g, cx - 3, 73, 6, 3, '#eb6c7d');
-            px(g, cx - 2, 74, 4, 2, '#ff9eae');
-            px(g, cx - 2, 76, 4, 1, '#6e2c2e');
+            px(g, cx - 4, 72 + dy, 8, 1, '#6e2c3b');
+            px(g, cx - 3, 73 + dy, 6, 3, '#eb6c82');
+            px(g, cx - 2, 74 + dy, 4, 2, '#ff9eb2');
+            px(g, cx - 2, 76 + dy, 4, 1, '#6e2c3b');
           } else {
-            px(g, cx - 3, 72, 1, 1, '#753336');
-            px(g, cx - 2, 73, 4, 1, '#753336');
-            px(g, cx + 2, 72, 1, 1, '#753336');
+            px(g, cx - 3, 72 + dy, 1, 1, '#753340');
+            px(g, cx - 2, 73 + dy, 4, 1, '#753340');
+            px(g, cx + 2, 72 + dy, 1, 1, '#753340');
           }
 
-          // 4) FRONT HAIR CROWN, SCULPTED FOREHEAD BANGS & SIDE LOCKS
-          //    Each lock is drawn with its OWN beginPath() so nothing ever overlaps her face!
+          // 4) FRONT GOLDEN-BLONDE BANGS & SIDE LOCKS (strictly separate paths!)
           L.stamp(g, (c) => {
-            // Smooth upper crown dome (strictly above y = 46!)
-            fillEl(c, cx, 36, 23.5, 13.5);
-            // Individual tapered anime bang locks (strictly between y = 32 and y = 55)
-            fillPoly(c, [[cx - 21, 35], [cx - 12, 34], [cx - 14, 54], [cx - 20, 50]]);
-            fillPoly(c, [[cx - 13, 34], [cx - 5, 34], [cx - 7, 52], [cx - 12, 48]]);
-            fillPoly(c, [[cx - 5, 34], [cx + 4, 34], [cx, 55], [cx - 4, 49]]);
-            fillPoly(c, [[cx + 3, 34], [cx + 12, 34], [cx + 9, 53], [cx + 5, 48]]);
-            fillPoly(c, [[cx + 11, 34], [cx + 21, 35], [cx + 20, 50], [cx + 14, 54]]);
-            // Slender cheek-framing left & right side locks (strictly outside cx ± 17!)
-            fillPoly(c, [[cx - 23, 38], [cx - 17, 44], [cx - 17, 76], [cx - 23, 70], [cx - 25, 52]]);
-            fillPoly(c, [[cx + 23, 38], [cx + 17, 44], [cx + 17, 76], [cx + 23, 70], [cx + 25, 52]]);
-          }, '#8f5232', 105);
+            fillEl(c, cx, 39 + dy, 22, 10);
+            fillPoly(c, [[cx - 21, 36 + dy], [cx - 12, 35 + dy], [cx - 14, 54 + dy], [cx - 20, 50 + dy]]);
+            fillPoly(c, [[cx - 13, 35 + dy], [cx - 5, 35 + dy], [cx - 7, 52 + dy], [cx - 12, 48 + dy]]);
+            fillPoly(c, [[cx - 5, 35 + dy], [cx + 4, 35 + dy], [cx, 55 + dy], [cx - 4, 49 + dy]]);
+            fillPoly(c, [[cx + 3, 35 + dy], [cx + 12, 35 + dy], [cx + 9, 53 + dy], [cx + 5, 48 + dy]]);
+            fillPoly(c, [[cx + 11, 35 + dy], [cx + 21, 36 + dy], [cx + 20, 50 + dy], [cx + 14, 54 + dy]]);
+            // Cheek-framing golden side locks
+            fillPoly(c, [[cx - 23, 39 + dy], [cx - 17, 45 + dy], [cx - 17, 77 + dy], [cx - 23, 71 + dy], [cx - 25, 53 + dy]]);
+            fillPoly(c, [[cx + 23, 39 + dy], [cx + 17, 45 + dy], [cx + 17, 77 + dy], [cx + 23, 71 + dy], [cx + 25, 53 + dy]]);
+          }, '#ebba60', 105);
 
-          // Soft deep-chestnut shadow at hair parting & bang tips
+          // Honey-gold shading on lower side locks + bright cream-gold hair shine
           L.stamp(g, (c) => {
-            fillPoly(c, [[cx - 22, 56], [cx - 18, 56], [cx - 18, 74], [cx - 22, 68]]);
-            fillPoly(c, [[cx + 18, 56], [cx + 22, 56], [cx + 22, 68], [cx + 18, 74]]);
-          }, '#6b3820', 112);
-
-          // Luminous warm caramel angel-ring hair highlights across upper crown
+            fillPoly(c, [[cx - 22, 57 + dy], [cx - 18, 57 + dy], [cx - 18, 75 + dy], [cx - 22, 69 + dy]]);
+            fillPoly(c, [[cx + 18, 57 + dy], [cx + 22, 57 + dy], [cx + 22, 69 + dy], [cx + 18, 75 + dy]]);
+          }, '#c78c3a', 112);
           L.stamp(g, (c) => {
-            fillEl(c, cx - 10, 35, 7.5, 2.8, -0.22);
-            fillEl(c, cx + 10, 35, 7.5, 2.8, 0.22);
-            fillEl(c, cx, 32, 5.5, 2.2);
-          }, '#d18a56', 110);
-          px(g, cx - 12, 34, 5, 1, '#f5c08e');
-          px(g, cx + 7, 34, 5, 1, '#f5c08e');
-          px(g, cx - 2, 31, 4, 1, '#f5c08e');
+            fillEl(c, cx - 10, 44 + dy, 6.5, 2.2, -0.15);
+            fillEl(c, cx + 10, 44 + dy, 6.5, 2.2, 0.15);
+          }, '#fff0b3', 110);
 
-          // Cute playful ahoge sprout on top!
+          // 5) ICONIC CUTE FLOPPY POINTED WITCH HAT (sits snugly atop her golden bangs!)
+          // Curved wide hat brim
+          L.stamp(g, (c) => {
+            fillEl(c, cx, 59 + hy, 39, 10.5, -0.04);
+          }, '#412363', 105);
+          // Cut inner face-opening curve below front brim so bangs remain cleanly visible
+          L.stamp(g, (c) => {
+            fillEl(c, cx, 61 + hy, 24, 5.5, -0.02);
+          }, '#2c1647', 112);
+          // Sunlit violet brim crest highlight + golden stitched rim
+          L.stamp(g, (c) => {
+            fillEl(c, cx - 8, 54 + hy, 24, 4.5, -0.06);
+          }, '#61398f', 112);
           L.stamp(g, (c) => {
             c.beginPath();
-            c.moveTo(cx - 1, 24);
-            c.quadraticCurveTo(cx + 5, 14, cx + 11, 20);
-            c.quadraticCurveTo(cx + 4, 19, cx + 2, 25);
+            c.ellipse(cx, 59 + hy, 38, 9.5, -0.04, Math.PI * 0.08, Math.PI * 0.92);
+            c.lineWidth = 2.2;
+            c.stroke();
+          }, '#f2c768', 110);
+
+          // Floppy curved pointed witch hat cone bending playfully to the left!
+          L.stamp(g, (c) => {
+            c.beginPath();
+            c.moveTo(cx - 22, 57 + hy);
+            c.quadraticCurveTo(cx - 19, 31 + hy, cx - 8, 17 + hy);
+            c.quadraticCurveTo(cx - 16, 11 + hy, cx - 26, 17 + hy);
+            c.quadraticCurveTo(cx - 19, 6 + hy, cx - 1, 9 + hy);
+            c.quadraticCurveTo(cx + 16, 14 + hy, cx + 22, 56 + hy);
             c.closePath();
             c.fill();
-          }, '#a6623d', 100);
-
-          // Crimson & gold hair ribbon bow with tiny golden bell on her right side!
+          }, '#412363', 105);
+          // Right-side deep violet cone fold shade
           L.stamp(g, (c) => {
-            fillEl(c, cx + 18, 34, 6, 3.6, -0.45);
-            fillEl(c, cx + 24, 40, 6, 3.6, 0.35);
-          }, '#d93848', 105);
+            c.beginPath();
+            c.moveTo(cx + 3, 12 + hy);
+            c.quadraticCurveTo(cx + 14, 24 + hy, cx + 22, 56 + hy);
+            c.lineTo(cx + 8, 56 + hy);
+            c.quadraticCurveTo(cx + 6, 30 + hy, cx + 3, 12 + hy);
+            c.closePath();
+            c.fill();
+          }, '#291442', 112);
+          // Left sunlit amethyst highlight crease on hat cone
           L.stamp(g, (c) => {
-            fillEl(c, cx + 19, 34, 3.5, 1.8, -0.45);
-            fillEl(c, cx + 24, 40, 3.5, 1.8, 0.35);
-          }, '#ff828e', 115);
-          px(g, cx + 19, 35, 4, 4, '#ffd966');
-          px(g, cx + 20, 35, 1, 1, '#fff9cc');
-          px(g, cx + 20, 38, 2, 1, '#a86b1a');
+            c.beginPath();
+            c.moveTo(cx - 15, 52 + hy);
+            c.quadraticCurveTo(cx - 13, 30 + hy, cx - 3, 14 + hy);
+            c.lineTo(cx + 1, 16 + hy);
+            c.quadraticCurveTo(cx - 7, 32 + hy, cx - 9, 52 + hy);
+            c.closePath();
+            c.fill();
+          }, '#69409c', 112);
+          // Tiny golden stars embroidered onto the witch hat!
+          px(g, cx - 4, 28 + hy, 2, 2, '#ffe47a');
+          px(g, cx + 7, 36 + hy, 2, 2, '#ffe47a');
+          px(g, cx - 11, 40 + hy, 1, 1, '#fff6c2');
 
-          return addPixelOutline(buf.canvas, '#2e1612', false);
+          // Crimson & gold ribbon hatband + brass buckle + cute pink sakura blossom on hat!
+          L.stamp(g, (c) => {
+            fillPoly(c, [[cx - 21, 50 + hy], [cx + 21, 49 + hy], [cx + 22, 56 + hy], [cx - 22, 57 + hy]]);
+          }, '#c7344f', 105);
+          px(g, cx - 20, 50 + hy, 40, 1, '#f7cf70');
+          px(g, cx - 21, 56 + hy, 42, 1, '#f7cf70');
+          // Golden buckle center-left
+          px(g, cx - 7, 49 + hy, 8, 8, '#ffd966');
+          px(g, cx - 5, 51 + hy, 4, 4, '#8f1f36');
+          px(g, cx - 6, 50 + hy, 2, 1, '#fff7cc');
+
+          // Tiny golden star charm dangling playfully from the bent tip of her witch hat!
+          px(g, cx - 25, 17 + hy, 1, 5, '#ffd966');
+          px(g, cx - 27, 22 + hy, 5, 3, '#ffe47a');
+          px(g, cx - 26, 21 + hy, 3, 5, '#ffe47a');
+          px(g, cx - 25, 23 + hy, 1, 1, '#ffffff');
+
+          const outlined = addPixelOutline(buf.canvas, '#22102e', false);
+          const og = outlined.getContext('2d');
+          og.imageSmoothingEnabled = false;
+          // Pin a cute pink cherry blossom onto her witch hatband to match the Charm Shop sign!
+          drawPixelSakuraFlower(og, cx + 15, 51 + hy, 5.2);
+          return outlined;
         }
 
         return {
@@ -6207,7 +6288,7 @@
         });
         g.restore();
 
-        // Draw Original Little Girl Shopkeeper standing on the LEFT behind the counter!
+        // Draw Original Cute Little Witch Shopkeeper standing on the LEFT behind the counter!
         const blinkCycle = shopState.time % 3.8;
         const isBlink = blinkCycle > 3.64;
         const frame = shopState.happyTimer > 0
@@ -6218,9 +6299,27 @@
         const bobY = shopState.happyTimer > 0
           ? Math.round(-Math.abs(Math.sin(shopState.time * 11)) * 4)
           : (Math.sin(shopState.time * 2.1) > 0.35 ? -1 : 0);
-        g.drawImage(frame, girlCx - 64, 78 + bobY);
+        g.drawImage(frame, girlCx - 70, 44 + bobY);
 
-        // Foreground Wooden Shop Counter in front of girl's lower waist
+        // Ambient twinkling magic sparkles around her star wand tip
+        const wandTipX = girlCx + 41;
+        const wandTipY = 44 + bobY + 106;
+        for (let m = 0; m < 3; m++) {
+          const ang = shopState.time * 1.9 + m * ((Math.PI * 2) / 3);
+          const tw = Math.sin(shopState.time * 4.5 + m * 2.1);
+          if (tw > -0.2) {
+            const mx = Math.round(wandTipX + Math.cos(ang) * (10 + m * 2));
+            const my = Math.round(wandTipY + Math.sin(ang) * 8);
+            const mCol = m % 2 === 0 ? '#ffe87a' : '#e0b3ff';
+            if (tw > 0.45) {
+              px(g, mx - 1, my, 3, 1, mCol);
+              px(g, mx, my - 1, 1, 3, mCol);
+            }
+            px(g, mx, my, 1, 1, '#ffffff');
+          }
+        }
+
+        // Foreground Wooden Shop Counter in front of witch's lower waist
         g.drawImage(shopState.counterCanvas, 0, 0);
 
         // Animated candle flame flicker on counter corner
