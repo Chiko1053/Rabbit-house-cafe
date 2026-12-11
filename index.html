@@ -834,8 +834,7 @@
       height: 100%;
       object-fit: cover;
       object-position: center 18%;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
+      image-rendering: auto;
       user-select: none;
       -webkit-user-drag: none;
       transition: transform 0.35s ease, object-position 0.35s ease;
@@ -965,8 +964,7 @@
       border-radius: 8px;
       object-fit: cover;
       object-position: 58% 20%;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
+      image-rendering: auto;
       border: 2px solid #f0c975;
       flex-shrink: 0;
     }
@@ -1284,8 +1282,7 @@
       border-radius: 9px;
       object-fit: cover;
       object-position: 58% 20%;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
+      image-rendering: auto;
       border: 2px solid #f0c975;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
       flex-shrink: 0;
@@ -2276,7 +2273,7 @@
 
   <!-- Optional external Firebase config for GitHub Pages hosting (edit firebase-config.js in repo!) -->
   <script src="firebase-config.js" onerror="window.__NO_EXTERNAL_FIREBASE_CFG = true"></script>
-  <script src="staff-art.js?v=2"></script>
+  <script src="staff-art.js?v=3"></script>
   <script>
     /* =========================================================================
        RABBIT HOUSE CAFÉ — 64-BIT HD CHIBI PIXEL ART ENGINE (1280 x 720 Native)
@@ -2530,7 +2527,7 @@
         title: 'Ace of Hearts VIP Hostess',
         rating: 'SSS',
         source: 'Gacha',
-        artSrc: (window.STAFF_ART && window.STAFF_ART.high_roller_rabbit) || 'assets/high-roller-red-rabbit.png',
+        artSrc: (window.STAFF_ART && window.STAFF_ART.high_roller_rabbit) || 'assets/gamble-rabbit.webp',
         themeBg: 'radial-gradient(circle at 50% 35%, #4a1220 0%, #1c080f 70%, #0d0408 100%)',
         // Employee 4-section speeds/skills (short clear labels for UI & future mechanics):
         // Brew = Making Coffee | Serve = Bringing Coffee to Guests | Cook = Cooking | Charm = Community Skill
