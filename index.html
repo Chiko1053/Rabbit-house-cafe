@@ -983,11 +983,16 @@
       gap: 2px;
     }
 
-    .staff-roster-stars {
-      font-size: 0.62rem;
-      letter-spacing: 1px;
-      color: #ffe178;
-      text-shadow: 0 1px 0 #1f0a10;
+    .staff-roster-rank {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.6rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
     }
 
     .staff-roster-name {
@@ -1064,16 +1069,27 @@
     .staff-rarity-badge {
       display: inline-flex;
       align-items: center;
-      padding: 3px 9px;
+      justify-content: center;
+      min-width: 34px;
+      padding: 3px 10px;
       border-radius: 6px;
       background: linear-gradient(180deg, #ffe278 0%, #c9861d 100%);
       border: 1.5px solid #2b130a;
       color: #210e06;
-      font-size: 0.72rem;
+      font-size: 0.76rem;
       font-weight: 900;
-      letter-spacing: 1px;
+      letter-spacing: 0.09em;
       box-shadow: 0 2px 8px rgba(255, 210, 96, 0.35);
     }
+
+    /* Rating Tier Palette: C -> B -> A -> S -> SSS -> UR -> LR */
+    .rank-c   { background: linear-gradient(180deg, #cfd8e3 0%, #7d8a99 100%); color: #141920; border-color: #252d38; box-shadow: 0 2px 6px rgba(155, 175, 196, 0.3); }
+    .rank-b   { background: linear-gradient(180deg, #87e0a0 0%, #2f8c4e 100%); color: #092112; border-color: #153b22; box-shadow: 0 2px 8px rgba(96, 214, 134, 0.35); }
+    .rank-a   { background: linear-gradient(180deg, #8cd4ff 0%, #2b74b8 100%); color: #081c30; border-color: #123659; box-shadow: 0 2px 8px rgba(96, 192, 255, 0.4); }
+    .rank-s   { background: linear-gradient(180deg, #ffe680 0%, #cc8818 100%); color: #241104; border-color: #3d1d05; box-shadow: 0 2px 10px rgba(255, 210, 88, 0.45); }
+    .rank-sss { background: linear-gradient(135deg, #ff5e7e 0%, #d92344 45%, #ffd966 100%); color: #fffaf0; border-color: #ffe285; text-shadow: 1px 1px 0 #380713; box-shadow: 0 0 12px rgba(255, 94, 126, 0.55), inset 0 1px 0 rgba(255, 245, 200, 0.65); }
+    .rank-ur  { background: linear-gradient(135deg, #d780ff 0%, #7d26c9 50%, #ff7ec6 100%); color: #fff8ff; border-color: #f3c2ff; text-shadow: 1px 1px 0 #260842; box-shadow: 0 0 14px rgba(196, 102, 255, 0.6); }
+    .rank-lr  { background: linear-gradient(135deg, #ffe97a 0%, #ff739b 36%, #7ce8ff 70%, #fff4b8 100%); color: #1f0a14; border-color: #ffffff; box-shadow: 0 0 16px rgba(255, 232, 130, 0.72); }
 
     .staff-hero-name {
       font-size: clamp(1.05rem, 2.2vw, 1.42rem);
@@ -2100,8 +2116,8 @@
       <div class="staff-stat-inner">
         <div class="staff-stat-header">
           <div class="staff-hero-id">
-            <span class="staff-rarity-badge" id="staffHeroRarity">★★★★★</span>
-            <span class="staff-hero-name" id="staffHeroName">High Roller Red Rabbit</span>
+            <span class="staff-rarity-badge rank-sss" id="staffHeroRarity">SSS</span>
+            <span class="staff-hero-name" id="staffHeroName">Gamble Rabbit</span>
             <span class="staff-hero-title" id="staffHeroTitle">Ace of Hearts VIP Hostess</span>
           </div>
           <span class="staff-status-chip" id="staffHeroStatus">☕ Working in Café</span>
@@ -2111,33 +2127,33 @@
           <div class="staff-stat-row" title="Coffee Making Speed">
             <div class="staff-stat-head">
               <span class="staff-stat-label">☕ Brew <span class="staff-stat-sub">Coffee Speed</span></span>
-              <span class="staff-stat-score"><span id="statBrewVal">95</span><span class="staff-grade-tag" id="statBrewGrade">S</span></span>
+              <span class="staff-stat-score"><span id="statBrewVal">78</span><span class="staff-grade-tag" id="statBrewGrade">A</span></span>
             </div>
-            <div class="staff-stat-track"><div class="staff-stat-fill brew" id="statBrewBar" style="width:95%"></div></div>
+            <div class="staff-stat-track"><div class="staff-stat-fill brew" id="statBrewBar" style="width:78%"></div></div>
           </div>
 
           <div class="staff-stat-row" title="Serving Guests Speed">
             <div class="staff-stat-head">
               <span class="staff-stat-label">🏃 Serve <span class="staff-stat-sub">Delivery Speed</span></span>
-              <span class="staff-stat-score"><span id="statServeVal">92</span><span class="staff-grade-tag" id="statServeGrade">S</span></span>
+              <span class="staff-stat-score"><span id="statServeVal">76</span><span class="staff-grade-tag" id="statServeGrade">B</span></span>
             </div>
-            <div class="staff-stat-track"><div class="staff-stat-fill serve" id="statServeBar" style="width:92%"></div></div>
+            <div class="staff-stat-track"><div class="staff-stat-fill serve" id="statServeBar" style="width:76%"></div></div>
           </div>
 
           <div class="staff-stat-row" title="Cooking Speed">
             <div class="staff-stat-head">
               <span class="staff-stat-label">🍳 Cook <span class="staff-stat-sub">Kitchen Speed</span></span>
-              <span class="staff-stat-score"><span id="statCookVal">88</span><span class="staff-grade-tag" id="statCookGrade">A+</span></span>
+              <span class="staff-stat-score"><span id="statCookVal">71</span><span class="staff-grade-tag" id="statCookGrade">B</span></span>
             </div>
-            <div class="staff-stat-track"><div class="staff-stat-fill cook" id="statCookBar" style="width:88%"></div></div>
+            <div class="staff-stat-track"><div class="staff-stat-fill cook" id="statCookBar" style="width:71%"></div></div>
           </div>
 
           <div class="staff-stat-row" title="Community & Hospitality Skill">
             <div class="staff-stat-head">
               <span class="staff-stat-label">✨ Charm <span class="staff-stat-sub">Social Skill</span></span>
-              <span class="staff-stat-score"><span id="statCharmVal">97</span><span class="staff-grade-tag" id="statCharmGrade">S+</span></span>
+              <span class="staff-stat-score"><span id="statCharmVal">81</span><span class="staff-grade-tag" id="statCharmGrade">A</span></span>
             </div>
-            <div class="staff-stat-track"><div class="staff-stat-fill charm" id="statCharmBar" style="width:97%"></div></div>
+            <div class="staff-stat-track"><div class="staff-stat-fill charm" id="statCharmBar" style="width:81%"></div></div>
           </div>
         </div>
       </div>
@@ -2147,7 +2163,7 @@
       <div class="staff-empty-title">🌸 No Staff Recruited Yet</div>
       <div class="staff-empty-desc">
         Employees can only be recruited from <strong>Gacha</strong> (Coming Soon).<br />
-        Check your <strong>Mail</strong> for a complimentary 5★ welcome gift!
+        Check your <strong>Mail</strong> for a complimentary <strong>SSS</strong> welcome gift!
       </div>
       <button class="mail-claim-btn" id="staffEmptyOpenMailBtn" type="button">🎁 Open Mail</button>
     </div>
@@ -2539,30 +2555,38 @@
     const DRINK_KEYS = Object.keys(DRINKS);
 
     const MAX_STAFF_LEVEL = 5;
-    // Gacha-only staff roster (future gacha characters simply add entries here with their own art, theme, and 4 stats)
+    // Character rating tiers (lowest -> highest): C, B, A, S, SSS, UR, LR
+    const STAFF_RATINGS = ['C', 'B', 'A', 'S', 'SSS', 'UR', 'LR'];
+
+    function getRatingBadgeClass(rating) {
+      const r = String(rating || 'C').toUpperCase();
+      return `rank-${STAFF_RATINGS.includes(r) ? r.toLowerCase() : 'c'}`;
+    }
+
+    // Gacha-only staff roster (future gacha characters simply add entries here with their own art, theme, rating & 4 stats)
     const STAFF_CATALOG = {
       high_roller_rabbit: {
         role: 'high_roller_rabbit',
-        name: 'High Roller Red Rabbit',
+        name: 'Gamble Rabbit',
         title: 'Ace of Hearts VIP Hostess',
-        rarity: 5,
+        rating: 'SSS',
         source: 'Gacha',
         artSrc: (window.STAFF_ART && window.STAFF_ART.high_roller_rabbit) || 'assets/high-roller-red-rabbit.png',
         themeBg: 'radial-gradient(circle at 50% 35%, #4a1220 0%, #1c080f 70%, #0d0408 100%)',
         // Employee 4-section speeds/skills (short clear labels for UI & future mechanics):
         // Brew = Making Coffee | Serve = Bringing Coffee to Guests | Cook = Cooking | Charm = Community Skill
         skills: {
-          brew: 95,
-          serve: 92,
-          cook: 88,
-          charm: 97
+          brew: 78,
+          serve: 76,
+          cook: 71,
+          charm: 81
         },
-        // Live Café simulation attributes derived from her 5★ stats
-        speed: 148,
-        brewTime: 0.46,
-        tipBonus: 3,
-        patienceSlow: 0.22,
-        desc: '5★ crimson-haired ace hostess who brews and serves at dazzling speed while enchanting every guest.'
+        // Live Café simulation attributes tuned for SSS Gamble Rabbit
+        speed: 132,
+        brewTime: 0.62,
+        tipBonus: 2,
+        patienceSlow: 0.16,
+        desc: 'SSS crimson-haired ace hostess who charms every guest and keeps coffee flowing with lucky flair.'
       }
     };
     const MAX_TOTAL_STAFF = Object.keys(STAFF_CATALOG).length;
@@ -2570,21 +2594,22 @@
     const MAIL_CATALOG = [
       {
         id: 'welcome_high_roller_rabbit',
-        title: 'Welcome Gift: 5★ High Roller Red Rabbit',
+        title: 'Welcome Gift: SSS Gamble Rabbit',
         sender: 'Rabbit House Management',
-        body: 'The Gacha section is still being prepared! Please accept this complimentary 5★ café employee to join your staff right away.',
+        body: 'The Gacha section is still being prepared! Please accept this complimentary SSS café employee to join your staff right away.',
         rewardType: 'staff',
         staffRole: 'high_roller_rabbit'
       }
     ];
 
     function getStatGrade(val) {
-      if (val >= 96) return 'S+';
-      if (val >= 90) return 'S';
-      if (val >= 85) return 'A+';
-      if (val >= 78) return 'A';
-      if (val >= 70) return 'B+';
-      return 'B';
+      if (val >= 95) return 'LR';
+      if (val >= 88) return 'UR';
+      if (val >= 80) return 'SSS';
+      if (val >= 74) return 'S';
+      if (val >= 66) return 'A';
+      if (val >= 55) return 'B';
+      return 'C';
     }
 
     function getStaffByRole(role) {
@@ -2733,7 +2758,6 @@
       { x: 616, y: 0,   w: 24,  h: LH  },
       { x: 0,   y: 346, w: LW,  h: 18  },
       { x: 42,  y: 138, w: 256, h: 24  },
-      { x: 286, y: 192, w: 12,  h: 150 },
       { x: 130, y: 196, w: 64,  h: 32  },
       { x: 130, y: 250, w: 64,  h: 32  },
       { x: 130, y: 304, w: 64,  h: 32  },
@@ -4157,59 +4181,6 @@
       });
     }
 
-    function drawBalustradeRailings() {
-      const pTop = project(288, 194);
-      const pBot = project(288, 340);
-      const steps = 9;
-
-      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y); ctx.lineTo(pBot.x, pBot.y); ctx.stroke();
-      ctx.strokeStyle = '#3d2214'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y); ctx.lineTo(pBot.x, pBot.y); ctx.stroke();
-
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const bx = Math.round(pTop.x + (pBot.x - pTop.x) * t);
-        const by = Math.round(pTop.y + (pBot.y - pTop.y) * t);
-        const sc = pTop.s + (pBot.s - pTop.s) * t;
-        const h = Math.round(26 * sc);
-        ctx.fillStyle = OUTLINE;    ctx.fillRect(bx - Math.round(3 * sc), by - h, Math.round(6 * sc), h);
-        ctx.fillStyle = '#472818';  ctx.fillRect(bx - Math.round(2 * sc), by - h, Math.round(4 * sc), h);
-        ctx.fillStyle = '#734529';  ctx.fillRect(bx - Math.round(1 * sc), by - h + 2, Math.round(2 * sc), h - 4);
-        ctx.fillStyle = '#a36841';  ctx.fillRect(bx - Math.round(1 * sc), by - Math.round(h * 0.6), Math.round(1 * sc), Math.round(h * 0.35));
-      }
-
-      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 8;
-      ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y - 26 * pTop.s); ctx.lineTo(pBot.x, pBot.y - 26 * pBot.s); ctx.stroke();
-      ctx.strokeStyle = '#59331e'; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y - 26 * pTop.s); ctx.lineTo(pBot.x, pBot.y - 26 * pBot.s); ctx.stroke();
-      ctx.strokeStyle = '#99623d'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y - 27 * pTop.s); ctx.lineTo(pBot.x, pBot.y - 27 * pBot.s); ctx.stroke();
-
-      [pTop, pBot].forEach((pt, idx) => {
-        const sc = pt.s;
-        const h = Math.round(30 * sc);
-        const pw = Math.round(10 * sc);
-        ctx.fillStyle = OUTLINE;   ctx.fillRect(pt.x - pw / 2 - 1, pt.y - h - 1, pw + 2, h + 3);
-        ctx.fillStyle = '#4f2e1c'; ctx.fillRect(pt.x - pw / 2,     pt.y - h,     pw,     h + 1);
-        ctx.fillStyle = '#2e190e'; ctx.fillRect(pt.x - pw / 2 + 2, pt.y - h + 4, pw - 4, h - 8);
-        if (idx === 0) {
-          // Small potted trailing ivy on the top newel post (classic Rabbit House touch!)
-          ctx.fillStyle = OUTLINE; ctx.fillRect(pt.x - 5 * sc, pt.y - h - 7 * sc, 10 * sc, 7 * sc);
-          ctx.fillStyle = '#a65336'; ctx.fillRect(pt.x - 4 * sc, pt.y - h - 6 * sc, 8 * sc, 5 * sc);
-          ctx.fillStyle = '#4c7d53'; ctx.fillRect(pt.x - 7 * sc, pt.y - h - 11 * sc, 14 * sc, 6 * sc);
-          ctx.fillStyle = '#70a876'; ctx.fillRect(pt.x - 4 * sc, pt.y - h - 13 * sc, 8 * sc, 4 * sc);
-        } else {
-          ctx.fillStyle = OUTLINE;
-          ctx.beginPath(); ctx.arc(pt.x, pt.y - h - 5 * sc, 6 * sc, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#6e4126';
-          ctx.beginPath(); ctx.arc(pt.x, pt.y - h - 5 * sc, 4.8 * sc, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#b87d52';
-          ctx.beginPath(); ctx.arc(pt.x - 1.5 * sc, pt.y - h - 6.5 * sc, 2 * sc, 0, Math.PI * 2); ctx.fill();
-        }
-      });
-    }
-
     function drawWoodenChair(wx, wy, facing, isBooth = false) {
       const pt = project(wx, wy);
       const x = Math.round(pt.x);
@@ -5363,7 +5334,7 @@
       if (!silent) {
         const spec = mail.staffRole ? STAFF_CATALOG[mail.staffRole] : null;
         AudioSFX.hire();
-        showToast(spec ? `🎁 Claimed ${'★'.repeat(spec.rarity)} ${spec.name}! Check Staff!` : `🎁 Claimed ${mail.title}!`, true);
+        showToast(spec ? `🎁 Claimed [${spec.rating}] ${spec.name}! Check Staff!` : `🎁 Claimed ${mail.title}!`, true);
         updateHUD();
         renderMailModal();
         if (state.activeScreen === 'staff') renderStaffScreenUI();
@@ -5388,7 +5359,7 @@
       AudioSFX.hire();
       showToast(
         claimedCount === 1 && lastSpec
-          ? `🎁 Claimed ${'★'.repeat(lastSpec.rarity)} ${lastSpec.name}! Check Staff!`
+          ? `🎁 Claimed [${lastSpec.rating}] ${lastSpec.name}! Check Staff!`
           : `🎁 Claimed ${claimedCount} mail gifts!`,
         true
       );
@@ -5914,8 +5885,6 @@
 
       drawables.sort((a, b) => a.y - b.y);
       drawables.forEach((d) => d.draw());
-
-      drawBalustradeRailings();
 
       // Steam & Burst Particles
       state.particles.forEach((pt) => {
@@ -8813,7 +8782,7 @@
           btn.innerHTML = `
             <img class="staff-roster-thumb" src="${sp.artSrc}" alt="${sp.name}" />
             <div class="staff-roster-meta">
-              <div class="staff-roster-stars">${'★'.repeat(sp.rarity)}</div>
+              <div class="staff-roster-rank ${getRatingBadgeClass(sp.rating)}">${sp.rating}</div>
               <div class="staff-roster-name">${sp.name}</div>
             </div>
           `;
@@ -8837,11 +8806,14 @@
       const rarityEl = document.getElementById('staffHeroRarity');
       const nameEl = document.getElementById('staffHeroName');
       const titleEl = document.getElementById('staffHeroTitle');
-      if (rarityEl) rarityEl.textContent = '★'.repeat(spec.rarity);
+      if (rarityEl) {
+        rarityEl.textContent = spec.rating;
+        rarityEl.className = `staff-rarity-badge ${getRatingBadgeClass(spec.rating)}`;
+      }
       if (nameEl) nameEl.textContent = spec.name;
       if (titleEl) titleEl.textContent = spec.title;
 
-      const sk = spec.skills || { brew: 80, serve: 80, cook: 80, charm: 80 };
+      const sk = spec.skills || { brew: 75, serve: 75, cook: 75, charm: 75 };
       [
         ['Brew', sk.brew],
         ['Serve', sk.serve],
@@ -8849,11 +8821,15 @@
         ['Charm', sk.charm]
       ].forEach(([key, val]) => {
         const clamped = Math.max(0, Math.min(100, Math.round(val)));
+        const grade = getStatGrade(clamped);
         const valEl = document.getElementById(`stat${key}Val`);
         const gradeEl = document.getElementById(`stat${key}Grade`);
         const barEl = document.getElementById(`stat${key}Bar`);
         if (valEl) valEl.textContent = String(clamped);
-        if (gradeEl) gradeEl.textContent = getStatGrade(clamped);
+        if (gradeEl) {
+          gradeEl.textContent = grade;
+          gradeEl.className = `staff-grade-tag ${getRatingBadgeClass(grade)}`;
+        }
         if (barEl) barEl.style.width = `${clamped}%`;
       });
 
@@ -9189,7 +9165,7 @@
             <div class="mail-info">
               <div class="mail-title">
                 <span>${mail.title}</span>
-                ${spec ? `<span class="staff-rarity-badge">${'★'.repeat(spec.rarity)}</span>` : ''}
+                ${spec ? `<span class="staff-rarity-badge ${getRatingBadgeClass(spec.rating)}">${spec.rating}</span>` : ''}
               </div>
               <div class="mail-sender">From: ${mail.sender}</div>
               <div class="mail-body">${mail.body}</div>
