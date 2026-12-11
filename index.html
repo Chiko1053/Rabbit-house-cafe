@@ -228,6 +228,43 @@
       animation: urgentPulse 1.1s infinite;
     }
 
+    .cafe-btn.mail-btn {
+      position: relative;
+      background: linear-gradient(180deg, #9c3852 0%, #661d31 100%);
+      box-shadow: inset 0 1px 0 #ff9cb6, 0 2px 0 var(--walnut-ink);
+    }
+
+    .hud-mail-icon {
+      width: 22px;
+      height: 18px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      flex-shrink: 0;
+    }
+
+    .mail-badge {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      margin-left: 2px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffe27a 0%, #e09624 100%);
+      color: #241008;
+      border: 1px solid var(--walnut-ink);
+      font-size: 0.62rem;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: 0 0 8px rgba(255, 224, 122, 0.75);
+    }
+
+    .mail-badge.visible {
+      display: inline-flex;
+      animation: urgentPulse 1.1s infinite;
+    }
+
     .cafe-btn.view-btn {
       background: linear-gradient(180deg, var(--sky) 0%, var(--sky-dark) 100%);
       box-shadow: inset 0 1px 0 var(--sky-hi), 0 2px 0 var(--walnut-ink);
@@ -776,19 +813,557 @@
       pointer-events: none;
     }
 
-    /* ==================== STAFF SCREEN (CHERRY BLOSSOM WALL - COMING SOON) ==================== */
+    /* ==================== STAFF SCREEN (CHARACTER SHOWCASE + 1/3 STAT BOARD + ART-ONLY MODE) ==================== */
     #staff-screen {
-      background: #1b1726;
+      background: #14080e;
+      overflow: hidden;
+    }
+
+    #staff-screen.art-only {
+      cursor: pointer;
+    }
+
+    .staff-art-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #3d101c 0%, #19070d 70%, #0d0407 100%);
+    }
+
+    .staff-art-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: transform 0.35s ease, object-position 0.35s ease;
+    }
+
+    #staff-screen.art-only .staff-art-img {
+      object-fit: contain;
+      object-position: center center;
+    }
+
+    .staff-art-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(16, 6, 10, 0.45) 0%, rgba(16, 6, 10, 0) 18%, rgba(16, 6, 10, 0.08) 62%, rgba(12, 4, 8, 0.72) 100%);
+      transition: opacity 0.25s ease;
+    }
+
+    #staff-screen.art-only .staff-art-vignette {
+      opacity: 0;
+    }
+
+    #staffCanvas {
+      z-index: 2;
+      pointer-events: none;
     }
 
     .staff-topbar {
       position: relative;
-      z-index: 4;
+      z-index: 6;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       padding: 12px 16px;
       pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .staff-topbar-left,
+    .staff-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .staff-gacha-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: rgba(24, 12, 16, 0.84);
+      border: 2px solid rgba(232, 184, 96, 0.75);
+      border-radius: 9px;
+      color: #ffe8b8;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-shadow: 1px 1px 0 #14080c;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .staff-art-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: linear-gradient(180deg, rgba(84, 29, 44, 0.94) 0%, rgba(44, 14, 24, 0.96) 100%);
+      border: 2px solid #f0c975;
+      border-radius: 9px;
+      color: #fff4d6;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 150, 0.55), 0 3px 10px rgba(0, 0, 0, 0.55);
+      text-shadow: 1px 1px 0 #1c0810;
+      transition: transform 0.1s ease, filter 0.12s ease;
+    }
+
+    .staff-art-btn:hover { filter: brightness(1.14); transform: translateY(-1px); }
+    .staff-art-btn:active { transform: translateY(1px); }
+
+    /* Left compact roster rail for switching between owned Gacha employees */
+    .staff-roster-rail {
+      position: fixed;
+      top: 66px;
+      left: 16px;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 176px;
+      max-height: calc(64vh - 80px);
+      overflow-y: auto;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .staff-roster-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 9px;
+      background: rgba(24, 11, 16, 0.86);
+      border: 2px solid rgba(212, 160, 88, 0.55);
+      border-radius: 10px;
+      color: #fff6e6;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .staff-roster-card:hover { transform: translateX(2px); border-color: #ffe08a; }
+    .staff-roster-card.selected {
+      background: linear-gradient(135deg, rgba(112, 26, 46, 0.94) 0%, rgba(44, 12, 22, 0.96) 100%);
+      border-color: #ffe285;
+      box-shadow: 0 0 14px rgba(255, 198, 92, 0.35), 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .staff-roster-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      object-fit: cover;
+      object-position: center 15%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      border: 2px solid #f0c975;
+      flex-shrink: 0;
+    }
+
+    .staff-roster-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .staff-roster-stars {
+      font-size: 0.62rem;
+      letter-spacing: 1px;
+      color: #ffe178;
+      text-shadow: 0 1px 0 #1f0a10;
+    }
+
+    .staff-roster-name {
+      font-size: 0.72rem;
+      font-weight: 900;
+      line-height: 1.15;
+      color: #fff7eb;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .staff-roster-locked {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: rgba(18, 10, 14, 0.68);
+      border: 1.5px dashed rgba(224, 180, 120, 0.42);
+      border-radius: 10px;
+      color: #d6c0b0;
+      font-size: 0.66rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    /* Bottom Stat Board covering the lower ~1/3 of the character */
+    .staff-stat-board {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: clamp(188px, 33.33vh, 260px);
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 14px clamp(16px, 4vw, 44px) 16px;
+      background: linear-gradient(180deg, rgba(28, 11, 18, 0.88) 0%, rgba(16, 7, 11, 0.96) 100%);
+      border-top: 3px solid #ecc26c;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 232, 168, 0.32),
+        0 -10px 30px rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    .staff-stat-inner {
+      width: min(920px, 100%);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .staff-stat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(240, 198, 112, 0.28);
+    }
+
+    .staff-hero-id {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+
+    .staff-rarity-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #ffe278 0%, #c9861d 100%);
+      border: 1.5px solid #2b130a;
+      color: #210e06;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      box-shadow: 0 2px 8px rgba(255, 210, 96, 0.35);
+    }
+
+    .staff-hero-name {
+      font-size: clamp(1.05rem, 2.2vw, 1.42rem);
+      font-weight: 900;
+      color: #fff6e8;
+      letter-spacing: 0.02em;
+      text-shadow: 2px 2px 0 #1a070d;
+    }
+
+    .staff-hero-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #f5b8c8;
+      background: rgba(156, 36, 66, 0.38);
+      border: 1px solid rgba(255, 148, 178, 0.4);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .staff-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      background: rgba(45, 122, 68, 0.34);
+      border: 1.5px solid #7fe09a;
+      color: #c8ffd6;
+    }
+
+    .staff-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 26px;
+    }
+
+    .staff-stat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .staff-stat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #fff3e0;
+    }
+
+    .staff-stat-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .staff-stat-sub {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #cbb0b8;
+    }
+
+    .staff-stat-score {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #ffe38f;
+    }
+
+    .staff-grade-tag {
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.64rem;
+      font-weight: 900;
+      background: rgba(255, 220, 118, 0.2);
+      border: 1px solid rgba(255, 220, 118, 0.55);
+      color: #ffe9a3;
+    }
+
+    .staff-stat-track {
+      position: relative;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(12, 5, 9, 0.88);
+      border: 1.5px solid rgba(232, 184, 102, 0.45);
+      overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.65);
+    }
+
+    .staff-stat-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .staff-stat-fill.brew  { background: linear-gradient(90deg, #c9712e 0%, #f5b651 100%); }
+    .staff-stat-fill.serve { background: linear-gradient(90deg, #2b82b8 0%, #75dbff 100%); }
+    .staff-stat-fill.cook  { background: linear-gradient(90deg, #b83b4e 0%, #ff7a8a 100%); }
+    .staff-stat-fill.charm { background: linear-gradient(90deg, #8e3cb8 0%, #ff99e0 100%); }
+
+    /* Empty Staff State (before claiming Mail gift) */
+    .staff-empty-card {
+      position: fixed;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      width: min(440px, calc(100vw - 32px));
+      padding: 24px 26px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(38, 22, 17, 0.94) 0%, rgba(22, 12, 10, 0.97) 100%);
+      border: 3px solid #ecc26c;
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+      color: #fff6e6;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .staff-empty-card.show { display: flex; }
+    .staff-empty-title { font-size: 1.15rem; font-weight: 900; color: #ffe599; }
+    .staff-empty-desc { font-size: 0.8rem; color: #e2ccbc; line-height: 1.45; }
+
+    /* Hide all overlays cleanly in Art-Only mode */
+    #staff-screen.art-only .staff-topbar,
+    #staff-screen.art-only .staff-roster-rail,
+    #staff-screen.art-only .staff-stat-board {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #staff-screen.art-only .staff-stat-board {
+      transform: translateY(24px);
+    }
+
+    #staff-screen.art-only .staff-topbar {
+      transform: translateY(-16px);
+    }
+
+    #staff-screen.art-only .staff-roster-rail {
+      transform: translateX(-16px);
+    }
+
+    /* ==================== MAIL MODAL STYLES ==================== */
+    .mail-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 58vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .mail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: linear-gradient(180deg, rgba(66, 38, 28, 0.92) 0%, rgba(44, 24, 18, 0.96) 100%);
+      border: 2px solid var(--walnut-light);
+      border-radius: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 168, 0.16);
+    }
+
+    .mail-row.unclaimed {
+      border-color: #ecc26c;
+      background: linear-gradient(180deg, rgba(84, 34, 42, 0.92) 0%, rgba(46, 18, 24, 0.96) 100%);
+    }
+
+    .mail-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mail-reward-thumb {
+      width: 66px;
+      height: 66px;
+      border-radius: 9px;
+      object-fit: cover;
+      object-position: center 15%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      border: 2px solid #f0c975;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+      flex-shrink: 0;
+    }
+
+    .mail-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .mail-title {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: #fff5e3;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mail-sender {
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #f5c38a;
+    }
+
+    .mail-body {
+      font-size: 0.72rem;
+      color: #e4cfc2;
+      line-height: 1.32;
+    }
+
+    .mail-stat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .mail-chip {
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.64rem;
+      font-weight: 900;
+      background: rgba(20, 9, 13, 0.72);
+      border: 1px solid rgba(240, 198, 112, 0.45);
+      color: #ffe5a3;
+    }
+
+    .mail-claim-btn {
+      flex-shrink: 0;
+      min-width: 96px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 2px solid var(--walnut-ink);
+      background: linear-gradient(180deg, #ffd76a 0%, #c9851e 100%);
+      color: #210f06;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 #fff3bd, 0 2px 0 var(--walnut-ink);
+    }
+
+    .mail-claim-btn:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+    .mail-claim-btn:disabled {
+      background: linear-gradient(180deg, #4b3830 0%, #332520 100%);
+      color: #a8968a;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    @media (max-width: 680px) {
+      .staff-roster-rail {
+        top: auto;
+        bottom: calc(clamp(188px, 33.33vh, 260px) + 10px);
+        left: 10px;
+        flex-direction: row;
+        width: auto;
+        max-width: calc(100vw - 20px);
+        max-height: none;
+      }
+      .staff-roster-card { width: 152px; flex-shrink: 0; }
+      .staff-stat-board { padding: 10px 14px 12px; }
+      .staff-stats-grid { gap: 8px 14px; }
+      .mail-row { flex-direction: column; align-items: stretch; }
+      .mail-claim-btn { width: 100%; }
     }
 
     @keyframes urgentPulse {
@@ -1378,7 +1953,11 @@
       <button class="cafe-btn mobile-only" id="dpadToggleBtn" title="Toggle Touch D-Pad">🕹️</button>
       <button class="cafe-btn" id="fullscreenBtn" title="Toggle Browser Fullscreen (F)">⛶</button>
       <button class="cafe-btn quest-btn" id="openQuestsBtn" title="Daily Quests">📋 Quests<span class="quest-badge" id="hudQuestBadge"></span></button>
-      <button class="cafe-btn primary" id="openStaffBtn">👥 Staff (<span id="hudStaffCount">0</span>/3)</button>
+      <button class="cafe-btn mail-btn" id="openMailBtn" title="Café Mail &amp; Gifts">
+        <canvas class="hud-mail-icon" id="hudMailIcon" width="22" height="18" aria-hidden="true"></canvas>
+        <span>Mail</span>
+        <span class="mail-badge" id="hudMailBadge"></span>
+      </button>
       <button class="cafe-btn account-btn" id="accountBtn" title="Google Account & Cloud Save">
         <span class="sync-dot" id="syncDot"></span>
         <img class="account-avatar" id="hudAvatar" alt="" />
@@ -1496,13 +2075,81 @@
     </div>
   </section>
 
-  <!-- ==================== STAFF SCREEN (CHERRY BLOSSOM WALL - COMING SOON) ==================== -->
-  <section class="sub-screen" id="staff-screen" aria-label="Staff Coming Soon" aria-hidden="true">
-    <canvas class="sub-screen-canvas" id="staffCanvas" aria-label="Staff Coming Soon Cherry Blossom Wall"></canvas>
+  <!-- ==================== STAFF SCREEN (CHARACTER SHOWCASE + BOTTOM 1/3 STAT BOARD) ==================== -->
+  <section class="sub-screen" id="staff-screen" aria-label="Staff Roster" aria-hidden="true">
+    <div class="staff-art-stage" id="staffArtStage">
+      <img class="staff-art-img" id="staffArtImg" alt="Staff Character Artwork" />
+      <div class="staff-art-vignette"></div>
+    </div>
+    <canvas class="sub-screen-canvas" id="staffCanvas" aria-hidden="true"></canvas>
 
     <div class="staff-topbar">
-      <button class="screen-back-btn" id="closeStaffScreenBtn" type="button">← Back</button>
-      <div class="hud-pill diamond-pill shop-diamond-pill" title="Diamonds">💎<span class="val" id="staffDiamonds">0</span></div>
+      <div class="staff-topbar-left">
+        <button class="screen-back-btn" id="closeStaffScreenBtn" type="button">← Back</button>
+        <div class="staff-gacha-pill" id="staffCountPill">👥 Staff: 0 • Recruit via Gacha</div>
+      </div>
+      <div class="staff-topbar-right">
+        <div class="hud-pill diamond-pill shop-diamond-pill" title="Diamonds">💎<span class="val" id="staffDiamonds">0</span></div>
+        <button class="staff-art-btn" id="staffArtOnlyBtn" type="button" title="View Character Art Only">🖼️ View Art</button>
+      </div>
+    </div>
+
+    <aside class="staff-roster-rail" id="staffRosterRail" aria-label="Owned Staff"></aside>
+
+    <div class="staff-stat-board" id="staffStatBoard" aria-label="Employee Stats">
+      <div class="staff-stat-inner">
+        <div class="staff-stat-header">
+          <div class="staff-hero-id">
+            <span class="staff-rarity-badge" id="staffHeroRarity">★★★★★</span>
+            <span class="staff-hero-name" id="staffHeroName">High Roller Red Rabbit</span>
+            <span class="staff-hero-title" id="staffHeroTitle">Ace of Hearts VIP Hostess</span>
+          </div>
+          <span class="staff-status-chip" id="staffHeroStatus">☕ Working in Café</span>
+        </div>
+
+        <div class="staff-stats-grid" id="staffStatsGrid">
+          <div class="staff-stat-row" title="Coffee Making Speed">
+            <div class="staff-stat-head">
+              <span class="staff-stat-label">☕ Brew <span class="staff-stat-sub">Coffee Speed</span></span>
+              <span class="staff-stat-score"><span id="statBrewVal">95</span><span class="staff-grade-tag" id="statBrewGrade">S</span></span>
+            </div>
+            <div class="staff-stat-track"><div class="staff-stat-fill brew" id="statBrewBar" style="width:95%"></div></div>
+          </div>
+
+          <div class="staff-stat-row" title="Serving Guests Speed">
+            <div class="staff-stat-head">
+              <span class="staff-stat-label">🏃 Serve <span class="staff-stat-sub">Delivery Speed</span></span>
+              <span class="staff-stat-score"><span id="statServeVal">92</span><span class="staff-grade-tag" id="statServeGrade">S</span></span>
+            </div>
+            <div class="staff-stat-track"><div class="staff-stat-fill serve" id="statServeBar" style="width:92%"></div></div>
+          </div>
+
+          <div class="staff-stat-row" title="Cooking Speed">
+            <div class="staff-stat-head">
+              <span class="staff-stat-label">🍳 Cook <span class="staff-stat-sub">Kitchen Speed</span></span>
+              <span class="staff-stat-score"><span id="statCookVal">88</span><span class="staff-grade-tag" id="statCookGrade">A+</span></span>
+            </div>
+            <div class="staff-stat-track"><div class="staff-stat-fill cook" id="statCookBar" style="width:88%"></div></div>
+          </div>
+
+          <div class="staff-stat-row" title="Community & Hospitality Skill">
+            <div class="staff-stat-head">
+              <span class="staff-stat-label">✨ Charm <span class="staff-stat-sub">Social Skill</span></span>
+              <span class="staff-stat-score"><span id="statCharmVal">97</span><span class="staff-grade-tag" id="statCharmGrade">S+</span></span>
+            </div>
+            <div class="staff-stat-track"><div class="staff-stat-fill charm" id="statCharmBar" style="width:97%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="staff-empty-card" id="staffEmptyCard">
+      <div class="staff-empty-title">🌸 No Staff Recruited Yet</div>
+      <div class="staff-empty-desc">
+        Employees can only be recruited from <strong>Gacha</strong> (Coming Soon).<br />
+        Check your <strong>Mail</strong> for a complimentary 5★ welcome gift!
+      </div>
+      <button class="mail-claim-btn" id="staffEmptyOpenMailBtn" type="button">🎁 Open Mail</button>
     </div>
   </section>
 
@@ -1516,15 +2163,21 @@
     </div>
   </section>
 
-  <!-- ==================== STAFF HIRING & UPGRADE MODAL ==================== -->
-  <div class="modal-backdrop" id="staffModal" role="dialog" aria-modal="true" aria-labelledby="staffModalTitle">
+  <!-- ==================== MAIL & GIFTS MODAL ==================== -->
+  <div class="modal-backdrop" id="mailModal" role="dialog" aria-modal="true" aria-labelledby="mailModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <h2 class="modal-title" id="staffModalTitle">👥 Café Staff &amp; Upgrades</h2>
-        <button class="cafe-btn" id="closeStaffBtn">✕ Close</button>
+        <h2 class="modal-title" id="mailModalTitle" style="display:flex;align-items:center;gap:8px;">
+          <canvas class="hud-mail-icon" id="modalMailIcon" width="22" height="18" aria-hidden="true"></canvas>
+          <span>Café Mail</span>
+        </h2>
+        <div class="mail-header-actions">
+          <button class="mail-claim-btn" id="claimAllMailBtn" type="button">🎁 Claim All</button>
+          <button class="cafe-btn" id="closeMailBtn" type="button">✕ Close</button>
+        </div>
       </div>
-      <div class="staff-subtitle">Limit 1 of each employee • Upgrade hired staff up to Lv. 5 for faster speed, quicker brewing &amp; bigger tips!</div>
-      <div class="staff-list" id="staffList"></div>
+      <div class="staff-subtitle">Claim welcome gifts &amp; special employee rewards • New staff are recruited via Gacha (Coming Soon)</div>
+      <div class="mail-list" id="mailList"></div>
     </div>
   </div>
 
@@ -1648,6 +2301,7 @@
 
   <!-- Optional external Firebase config for GitHub Pages hosting (edit firebase-config.js in repo!) -->
   <script src="firebase-config.js" onerror="window.__NO_EXTERNAL_FIREBASE_CFG = true"></script>
+  <script src="staff-art.js"></script>
   <script>
     /* =========================================================================
        RABBIT HOUSE CAFÉ — 64-BIT HD CHIBI PIXEL ART ENGINE (1280 x 720 Native)
@@ -1786,6 +2440,18 @@
           shirt: '#ffffff', tie: '#1a1c24', tieHi: '#3d4152', pocketSquare: '#e6e8f0',
           pants: '#0f1014', shoes: '#060608'
         }
+      },
+      high_roller_rabbit: {
+        // 5★ High Roller Red Rabbit — flowing crimson hair, ruby eyes, sleek black bunny suit & velvet bunny ears
+        outfitType: 'bunny_suit',
+        hairStyle: 'long', hairBase: '#c9283e', hairDark: '#751123', hairHi: '#ff6e82',
+        eyeColor: '#d92644', eyeHi: '#ff8ca0', skinBase: '#fce8dc', skinShade: '#e3bfa9',
+        accessory: 'black_bunny_ears',
+        outfit: {
+          suit: '#181820', suitHi: '#383847', suitDark: '#0a0a0f',
+          collar: '#ffffff', tie: '#121218', cuffs: '#ffffff',
+          tights: '#453b42', shoes: '#0c0c12', accent: '#d92644'
+        }
       }
     };
 
@@ -1873,12 +2539,53 @@
     const DRINK_KEYS = Object.keys(DRINKS);
 
     const MAX_STAFF_LEVEL = 5;
+    // Gacha-only staff roster (future gacha characters simply add entries here with their own art, theme, and 4 stats)
     const STAFF_CATALOG = {
-      trainee:  { role: 'trainee',  name: 'Mina (Trainee)',  cost: 25,  upgradeCosts: [40, 75, 130, 210],  speed: 86,  brewTime: 1.35, tipPerLevel: 1, spdBars: 3, brewBars: 2, desc: 'Cheerful amber-vest trainee who warmly serves guests.' },
-      employee: { role: 'employee', name: 'Nora (Barista)',  cost: 60,  upgradeCosts: [95, 165, 270, 420], speed: 118, brewTime: 0.80, tipPerLevel: 1, spdBars: 4, brewBars: 5, desc: 'Focused specialty brewer in sage-green vest & glasses.' },
-      manager:  { role: 'manager',  name: 'Clara (Senior)',  cost: 120, upgradeCosts: [180, 300, 480, 720], speed: 148, brewTime: 0.55, tipPerLevel: 2, spdBars: 5, brewBars: 5, desc: 'Seasoned floor lead in burgundy vest — slows guest patience drain!' }
+      high_roller_rabbit: {
+        role: 'high_roller_rabbit',
+        name: 'High Roller Red Rabbit',
+        title: 'Ace of Hearts VIP Hostess',
+        rarity: 5,
+        source: 'Gacha',
+        artSrc: (window.STAFF_ART && window.STAFF_ART.high_roller_rabbit) || 'assets/high-roller-red-rabbit.png',
+        themeBg: 'radial-gradient(circle at 50% 35%, #4a1220 0%, #1c080f 70%, #0d0408 100%)',
+        // Employee 4-section speeds/skills (short clear labels for UI & future mechanics):
+        // Brew = Making Coffee | Serve = Bringing Coffee to Guests | Cook = Cooking | Charm = Community Skill
+        skills: {
+          brew: 95,
+          serve: 92,
+          cook: 88,
+          charm: 97
+        },
+        // Live Café simulation attributes derived from her 5★ stats
+        speed: 148,
+        brewTime: 0.46,
+        tipBonus: 3,
+        patienceSlow: 0.22,
+        desc: '5★ crimson-haired ace hostess who brews and serves at dazzling speed while enchanting every guest.'
+      }
     };
     const MAX_TOTAL_STAFF = Object.keys(STAFF_CATALOG).length;
+
+    const MAIL_CATALOG = [
+      {
+        id: 'welcome_high_roller_rabbit',
+        title: 'Welcome Gift: 5★ High Roller Red Rabbit',
+        sender: 'Rabbit House Management',
+        body: 'The Gacha section is still being prepared! Please accept this complimentary 5★ café employee to join your staff right away.',
+        rewardType: 'staff',
+        staffRole: 'high_roller_rabbit'
+      }
+    ];
+
+    function getStatGrade(val) {
+      if (val >= 96) return 'S+';
+      if (val >= 90) return 'S';
+      if (val >= 85) return 'A+';
+      if (val >= 78) return 'A';
+      if (val >= 70) return 'B+';
+      return 'B';
+    }
 
     function getStaffByRole(role) {
       return state.staff.find((s) => s.role === role) || null;
@@ -1886,14 +2593,14 @@
 
     function getStaffStats(role, level = 1) {
       const spec = STAFF_CATALOG[role];
+      if (!spec) return { level: 1, speed: 100, brewTime: 1.0, tipBonus: 1, patienceSlow: 0 };
       const lv = Math.max(1, Math.min(MAX_STAFF_LEVEL, Math.floor(Number(level) || 1)));
       const ups = lv - 1;
-      const speed = Math.round(spec.speed * (1 + ups * 0.16));
-      const brewTime = Math.max(0.18, +(spec.brewTime * Math.pow(0.84, ups)).toFixed(2));
-      const tipBonus = 1 + ups * (spec.tipPerLevel || 1);
-      const patienceSlow = role === 'manager' ? Math.min(0.52, +(0.20 + ups * 0.08).toFixed(2)) : 0;
-      const nextCost = lv < MAX_STAFF_LEVEL ? spec.upgradeCosts[lv - 1] : null;
-      return { level: lv, speed, brewTime, tipBonus, patienceSlow, nextCost };
+      const speed = Math.round(spec.speed * (1 + ups * 0.12));
+      const brewTime = Math.max(0.18, +(spec.brewTime * Math.pow(0.88, ups)).toFixed(2));
+      const tipBonus = (spec.tipBonus || 1) + ups;
+      const patienceSlow = spec.patienceSlow || 0;
+      return { level: lv, speed, brewTime, tipBonus, patienceSlow };
     }
 
     const DAILY_QUESTS = [
@@ -2596,9 +3303,12 @@
       time: 0,
       paused: false,
       activeScreen: 'cafe',
-      staffModalOpen: false,
+      mailModalOpen: false,
       accountModalOpen: false,
       questModalOpen: false,
+      claimedMail: {},
+      selectedStaffRole: null,
+      staffArtOnly: false,
       gameOver: false,
       viewMode: 'perspective',
       mood: 'morning',
@@ -3862,6 +4572,36 @@
         drawBellShape(61, 75, 8.5, 12.5, 12, o.main);
         fillEllipse(cx - 5.5, 69, 4, 6, o.shade);
         if (!isBack) fillEllipse(cx, 68, 4.2, 6.5, o.shirt);
+      } else if (outfitType === 'bunny_suit') {
+        // High Roller Red Rabbit: sleek black satin bunny suit, crisp white collar, black tie, white cuffs & fluffy tail
+        sleeveCol = preset.skinBase;
+        sleeveShade = preset.skinShade;
+        // Sheer dark charcoal tights base + black satin bodice
+        drawBellShape(63, 83, 8.5, 10.5, 11.2, o.suit);
+        fillEllipse(cx - 4.5, 73, 3.6, 7.5, o.suitDark);
+        fillEllipse(cx + 3.8, 70, 2.8, 5.2, o.suitHi);
+        // Crisp white collar & sleek black silk tie
+        fillEllipse(cx, 62.5, 6.6, 2.4, o.collar);
+        if (!isBack) {
+          cctx.fillStyle = o.tie;
+          cctx.beginPath();
+          cctx.moveTo(cx - 2.0, 62.5);
+          cctx.lineTo(cx + 2.0, 62.5);
+          cctx.lineTo(cx + 1.4, 73.5);
+          cctx.lineTo(cx, 75.5);
+          cctx.lineTo(cx - 1.4, 73.5);
+          cctx.closePath();
+          cctx.fill();
+          // Tiny ruby Ace-of-Hearts charm glint on hip
+          fillEllipse(cx + 5.5, 79, 1.5, 1.5, o.accent);
+        } else {
+          // Cute fluffy white rabbit tail on back of bunny suit!
+          fillEllipse(cx, 81, 4.2, 3.8, '#ffffff');
+          fillEllipse(cx, 82.5, 3.4, 1.6, '#e0d6e6');
+        }
+        // Crisp white wrist cuffs above hands
+        fillEllipse(cx - 12.2, 73.2, 3.2, 1.8, o.cuffs);
+        fillEllipse(cx + 12.2, 73.2, 3.2, 1.8, o.cuffs);
       } else {
         // Rounded cozy sweater / hoodie / denim jacket
         sleeveCol = o.main;
@@ -4127,6 +4867,18 @@
       } else if (preset.accessory === 'ribbon') {
         fillEllipse(cx + 10, 30, 4.2, 2.5, '#eb6373', 0.3);
         fillEllipse(cx + 15, 32, 4.2, 2.5, '#eb6373', -0.2);
+      } else if (preset.accessory === 'black_bunny_ears') {
+        // Tall sleek glossy black velvet bunny ears on curved headband (High Roller Red Rabbit!)
+        cctx.strokeStyle = '#14141c';
+        cctx.lineWidth = 3.0;
+        cctx.beginPath();
+        cctx.arc(cx, 41, 15.8, Math.PI * 1.15, Math.PI * 1.85);
+        cctx.stroke();
+        // Left tall upright ear & right slightly bent playful ear
+        fillEllipse(cx - 7.5, 19.5, 4.2, 11.2, '#16161f', -0.26);
+        fillEllipse(cx - 7.2, 19.8, 1.9, 7.6, '#38384a', -0.26);
+        fillEllipse(cx + 8.0, 20.5, 4.2, 10.6, '#16161f', 0.34);
+        fillEllipse(cx + 7.7, 20.8, 1.9, 7.0, '#38384a', 0.34);
       }
 
       // I. Iconic Fluffy Tippy Perched on Chino's Head!! (Just like sprite #4 in reference!)
@@ -4577,62 +5329,72 @@
         waypoints: []
       };
       state.staff.push(member);
+      if (!state.selectedStaffRole) state.selectedStaffRole = role;
       return member;
     }
 
-    function hireStaff(role) {
+    // Staff can only be recruited from Gacha or special Mail gifts
+    function grantStaffCharacter(role) {
       const spec = STAFF_CATALOG[role];
-      if (!spec) return;
-      if (getStaffByRole(role)) {
-        showToast(`${spec.name} is already hired! Upgrade them instead.`, false);
-        return;
+      if (!spec) return false;
+      const existing = getStaffByRole(role);
+      if (!existing) {
+        spawnStaffMember(role, 1);
       }
-      if (state.money < spec.cost) return;
-      state.money -= spec.cost;
-      spawnStaffMember(role, 1);
-      AudioSFX.hire();
-      showToast(`Hired ${spec.name}!`, true);
-      updateHUD();
-      renderStaffModal();
-      CloudSave.markDirty(true);
+      state.selectedStaffRole = role;
+      return true;
     }
 
-    function upgradeStaff(role) {
-      const spec = STAFF_CATALOG[role];
-      const st = getStaffByRole(role);
-      if (!spec || !st || st.level >= MAX_STAFF_LEVEL) return;
-      const currentStats = getStaffStats(role, st.level);
-      const cost = currentStats.nextCost;
-      if (cost === null || state.money < cost) return;
+    function getUnclaimedMailCount() {
+      let n = 0;
+      MAIL_CATALOG.forEach((m) => {
+        if (!state.claimedMail[m.id]) n++;
+      });
+      return n;
+    }
 
-      state.money -= cost;
-      st.level += 1;
-      const newStats = getStaffStats(role, st.level);
-      st.brewTotal = newStats.brewTime;
-      if (st.state === 'brewing' && st.brewTimer > newStats.brewTime) {
-        st.brewTimer = newStats.brewTime;
+    function claimMailGift(mailId, silent = false) {
+      const mail = MAIL_CATALOG.find((m) => m.id === mailId);
+      if (!mail || state.claimedMail[mail.id]) return false;
+      state.claimedMail[mail.id] = true;
+      if (mail.rewardType === 'staff' && mail.staffRole) {
+        grantStaffCharacter(mail.staffRole);
       }
-
-      spawnFloatingText(st.x, st.y - 44, `⬆ Lv.${st.level}!`, '#ffecaa');
-      for (let i = 0; i < 10; i++) {
-        const ang = (Math.PI * 2 * i) / 10;
-        state.particles.push({
-          wx: st.x, wy: st.y - 16,
-          vx: Math.cos(ang) * 26, vy: Math.sin(ang) * 18 - 14,
-          size: 3, color: i % 2 === 0 ? '#ffecaa' : '#e5b75a',
-          life: 0, maxLife: 0.65
-        });
+      if (!silent) {
+        const spec = mail.staffRole ? STAFF_CATALOG[mail.staffRole] : null;
+        AudioSFX.hire();
+        showToast(spec ? `🎁 Claimed ${'★'.repeat(spec.rarity)} ${spec.name}! Check Staff!` : `🎁 Claimed ${mail.title}!`, true);
+        updateHUD();
+        renderMailModal();
+        if (state.activeScreen === 'staff') renderStaffScreenUI();
+        CloudSave.markDirty(true);
       }
+      return true;
+    }
 
-      AudioSFX.upgrade();
+    function claimAllMailGifts() {
+      let claimedCount = 0;
+      let lastSpec = null;
+      MAIL_CATALOG.forEach((m) => {
+        if (!state.claimedMail[m.id] && claimMailGift(m.id, true)) {
+          claimedCount++;
+          if (m.staffRole && STAFF_CATALOG[m.staffRole]) lastSpec = STAFF_CATALOG[m.staffRole];
+        }
+      });
+      if (claimedCount === 0) {
+        showToast('All mail gifts have already been claimed!', false);
+        return;
+      }
+      AudioSFX.hire();
       showToast(
-        st.level >= MAX_STAFF_LEVEL
-          ? `★ ${spec.name} reached MAX Lv.${MAX_STAFF_LEVEL}!`
-          : `⬆ Upgraded ${spec.name} to Lv.${st.level}!`,
+        claimedCount === 1 && lastSpec
+          ? `🎁 Claimed ${'★'.repeat(lastSpec.rarity)} ${lastSpec.name}! Check Staff!`
+          : `🎁 Claimed ${claimedCount} mail gifts!`,
         true
       );
       updateHUD();
-      renderStaffModal();
+      renderMailModal();
+      if (state.activeScreen === 'staff') renderStaffScreenUI();
       CloudSave.markDirty(true);
     }
 
@@ -4654,7 +5416,7 @@
     }
 
     function update(dt, opts = {}) {
-      if (state.paused || state.activeScreen !== 'cafe' || state.staffModalOpen || state.accountModalOpen || state.questModalOpen || state.gameOver) return;
+      if (state.paused || state.activeScreen !== 'cafe' || state.mailModalOpen || state.accountModalOpen || state.questModalOpen || state.gameOver) return;
       const isHidden = !!document.hidden;
       state.time += dt;
       if (state.espressoShake > 0) state.espressoShake = Math.max(0, state.espressoShake - dt);
@@ -4854,9 +5616,12 @@
         state.spawnTimer = Math.max(2.6, 4.6 - state.served * 0.04) + Math.random() * 1.4;
       }
 
-      const managerStaff = getStaffByRole('manager');
-      const managerSlow = managerStaff ? getStaffStats('manager', managerStaff.level).patienceSlow : 0;
-      const patienceMult = Math.max(0.45, 1 - managerSlow);
+      let bestCalmAura = 0;
+      state.staff.forEach((st) => {
+        const s = getStaffStats(st.role, st.level);
+        if (s.patienceSlow > bestCalmAura) bestCalmAura = s.patienceSlow;
+      });
+      const patienceMult = Math.max(0.45, 1 - bestCalmAura);
 
       // 3. Update Customers
       for (let i = state.customers.length - 1; i >= 0; i--) {
@@ -7861,13 +8626,55 @@
         return bg.canvas;
       }
 
+      // Custom pixel-art Mail envelope icon with a cute bunny emoji face in the middle!
+      function paintMailBunnyIcon(canvas) {
+        if (!canvas) return;
+        const g = canvas.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        g.clearRect(0, 0, 22, 18);
+
+        const body = makeCanvas(22, 18);
+        const b = body.ctx;
+        // Crisp warm parchment envelope body with golden border highlights
+        px(b, 2, 3, 18, 13, '#fff4df');
+        px(b, 2, 3, 18, 2, '#f5d28c');
+        px(b, 2, 14, 18, 2, '#d6b078');
+        px(b, 2, 3, 2, 13, '#ffe7bc');
+        px(b, 18, 3, 2, 13, '#e3be86');
+        // Classic V-shaped envelope flap crease
+        for (let i = 0; i < 6; i++) {
+          px(b, 3 + i, 4 + i, 2, 1, '#c9935a');
+          px(b, 17 - i, 4 + i, 2, 1, '#c9935a');
+        }
+        // Cute tiny white bunny face/emoji right in the center seal of the envelope!
+        // Bunny ears sticking cleanly up
+        px(b, 8, 2, 2, 4, '#ffffff');
+        px(b, 12, 2, 2, 4, '#ffffff');
+        px(b, 9, 3, 1, 2, '#ff9ec2');
+        px(b, 12, 3, 1, 2, '#ff9ec2');
+        // Round fluffy bunny head
+        px(b, 7, 6, 8, 7, '#ffffff');
+        px(b, 8, 5, 6, 9, '#ffffff');
+        px(b, 8, 13, 6, 1, '#e6d8e8');
+        // Tiny dark shiny eyes & rosy cheeks & pink nose
+        px(b, 8, 8, 2, 2, '#2a1626');
+        px(b, 12, 8, 2, 2, '#2a1626');
+        px(b, 8, 8, 1, 1, '#ffffff');
+        px(b, 12, 8, 1, 1, '#ffffff');
+        px(b, 7, 10, 2, 1, '#ff99be');
+        px(b, 13, 10, 2, 1, '#ff99be');
+        px(b, 10, 10, 2, 1, '#e86892');
+
+        const outlined = addPixelOutline(body.canvas, '#291318', false);
+        g.drawImage(outlined, 0, 0);
+      }
+
       function renderStaffScreen(dt) {
         const cvs = document.getElementById('staffCanvas');
         if (!cvs) return;
         const vw = Math.max(320, window.innerWidth || 640);
         const vh = Math.max(240, window.innerHeight || 360);
 
-        // High-Res 640x360 Cherry Blossom Wooden Wall + "Coming Soon" board
         const logicalH = 360;
         const logicalW = Math.max(520, Math.min(760, Math.round(logicalH * (vw / vh))));
         if (cvs.width !== logicalW || cvs.height !== logicalH) {
@@ -7879,28 +8686,34 @@
           staffState.cacheH = logicalH;
           staffState.devWallBg = rebuildDevSakuraWall(logicalW, logicalH);
           staffState.wallPetals = [];
-          for (let i = 0; i < 34; i++) {
+          for (let i = 0; i < 28; i++) {
             staffState.wallPetals.push({
               x: Math.random() * logicalW,
               y: Math.random() * logicalH,
-              vx: -(10 + Math.random() * 14),
-              vy: 12 + Math.random() * 14,
+              vx: -(9 + Math.random() * 12),
+              vy: 10 + Math.random() * 12,
               phase: Math.random() * Math.PI * 2,
-              col: i % 3 === 0 ? '#ffd6e8' : (i % 3 === 1 ? '#ffa6cb' : '#fff0f7')
+              col: i % 3 === 0 ? '#ffd6e8' : (i % 3 === 1 ? '#ff9ec2' : '#ffe8a6')
             });
           }
         }
         staffState.time += dt;
         const g = cvs.getContext('2d');
         g.imageSmoothingEnabled = false;
-        g.drawImage(staffState.devWallBg, 0, 0);
+        g.clearRect(0, 0, logicalW, logicalH);
 
-        // Gentle tumbling cherry blossom petals drifting past the wooden wall
-        staffState.wallPetals.forEach((p) => {
+        // If no staff recruited yet, show the warm cherry blossom wooden wall behind the empty prompt
+        if (state.staff.length === 0) {
+          g.drawImage(staffState.devWallBg, 0, 0);
+        }
+
+        // Gentle tumbling cherry petals & warm golden glints drifting over the showcase
+        staffState.wallPetals.forEach((p, idx) => {
           p.x += (p.vx + Math.sin(staffState.time * 1.4 + p.phase) * 7) * dt;
           p.y += p.vy * dt;
           if (p.y > logicalH + 6) { p.y = -5; p.x = Math.random() * (logicalW + 60); }
           if (p.x < -8) { p.x = logicalW + 6; p.y = Math.random() * (logicalH * 0.7); }
+          if (state.staff.length > 0 && idx % 2 === 1) return; // keep art showcase airy & uncluttered!
           const sx = Math.round(p.x), sy = Math.round(p.y);
           const flip = Math.sin(staffState.time * 2.5 + p.phase) > 0;
           px(g, sx, sy, flip ? 3 : 2, flip ? 2 : 3, p.col);
@@ -7913,6 +8726,8 @@
         paintStaffDockIcon(document.getElementById('dockStaffIcon'));
         paintSakuraDockIcon(document.getElementById('dockSakuraIcon'));
         paintCharmShopBunnySign(document.getElementById('charmShopSignCanvas'));
+        paintMailBunnyIcon(document.getElementById('hudMailIcon'));
+        paintMailBunnyIcon(document.getElementById('modalMailIcon'));
         document.querySelectorAll('.lucky-charm-icon').forEach((cvs) => {
           paintLuckyCharmIcon(cvs, cvs.dataset.charm || 'dock');
         });
@@ -7934,14 +8749,126 @@
       };
     })();
 
+    function setStaffArtOnly(enabled) {
+      const hasStaff = state.staff.length > 0;
+      state.staffArtOnly = !!(enabled && hasStaff);
+      const staffEl = document.getElementById('staff-screen');
+      if (staffEl) staffEl.classList.toggle('art-only', state.staffArtOnly);
+    }
+
+    function renderStaffScreenUI() {
+      const staffEl = document.getElementById('staff-screen');
+      const artStage = document.getElementById('staffArtStage');
+      const artImg = document.getElementById('staffArtImg');
+      const rail = document.getElementById('staffRosterRail');
+      const statBoard = document.getElementById('staffStatBoard');
+      const emptyCard = document.getElementById('staffEmptyCard');
+      const artBtn = document.getElementById('staffArtOnlyBtn');
+      const countPill = document.getElementById('staffCountPill');
+
+      const owned = state.staff.filter((s) => !!STAFF_CATALOG[s.role]);
+      if (countPill) {
+        countPill.textContent = `👥 Staff: ${owned.length} • Recruit via Gacha`;
+      }
+
+      if (owned.length === 0) {
+        setStaffArtOnly(false);
+        if (artStage) artStage.style.display = 'none';
+        if (rail) rail.style.display = 'none';
+        if (statBoard) statBoard.style.display = 'none';
+        if (artBtn) artBtn.style.display = 'none';
+        if (emptyCard) emptyCard.classList.add('show');
+        return;
+      }
+
+      if (artStage) artStage.style.display = 'flex';
+      if (rail) rail.style.display = 'flex';
+      if (statBoard) statBoard.style.display = 'flex';
+      if (artBtn) artBtn.style.display = 'inline-flex';
+      if (emptyCard) emptyCard.classList.remove('show');
+
+      if (!state.selectedStaffRole || !owned.some((s) => s.role === state.selectedStaffRole)) {
+        state.selectedStaffRole = owned[0].role;
+      }
+      const activeMember = owned.find((s) => s.role === state.selectedStaffRole) || owned[0];
+      const spec = STAFF_CATALOG[activeMember.role];
+      if (!spec) return;
+
+      // Update full-screen themed character illustration
+      if (artStage && spec.themeBg) artStage.style.background = spec.themeBg;
+      if (artImg) {
+        if (artImg.getAttribute('src') !== spec.artSrc) artImg.src = spec.artSrc;
+        artImg.alt = `${spec.name} — ${spec.title}`;
+      }
+
+      // Populate left roster rail so players can switch between future Gacha employees
+      if (rail) {
+        rail.innerHTML = '';
+        owned.forEach((m) => {
+          const sp = STAFF_CATALOG[m.role];
+          if (!sp) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `staff-roster-card${m.role === spec.role ? ' selected' : ''}`;
+          btn.innerHTML = `
+            <img class="staff-roster-thumb" src="${sp.artSrc}" alt="${sp.name}" />
+            <div class="staff-roster-meta">
+              <div class="staff-roster-stars">${'★'.repeat(sp.rarity)}</div>
+              <div class="staff-roster-name">${sp.name}</div>
+            </div>
+          `;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (state.selectedStaffRole !== m.role) {
+              AudioSFX.clink();
+              state.selectedStaffRole = m.role;
+              renderStaffScreenUI();
+            }
+          });
+          rail.appendChild(btn);
+        });
+        const lockHint = document.createElement('div');
+        lockHint.className = 'staff-roster-locked';
+        lockHint.innerHTML = '<span>🌸</span><span>More staff via Gacha (Coming Soon)</span>';
+        rail.appendChild(lockHint);
+      }
+
+      // Populate bottom 1/3 stat board (Brew, Serve, Cook, Charm)
+      const rarityEl = document.getElementById('staffHeroRarity');
+      const nameEl = document.getElementById('staffHeroName');
+      const titleEl = document.getElementById('staffHeroTitle');
+      if (rarityEl) rarityEl.textContent = '★'.repeat(spec.rarity);
+      if (nameEl) nameEl.textContent = spec.name;
+      if (titleEl) titleEl.textContent = spec.title;
+
+      const sk = spec.skills || { brew: 80, serve: 80, cook: 80, charm: 80 };
+      [
+        ['Brew', sk.brew],
+        ['Serve', sk.serve],
+        ['Cook', sk.cook],
+        ['Charm', sk.charm]
+      ].forEach(([key, val]) => {
+        const clamped = Math.max(0, Math.min(100, Math.round(val)));
+        const valEl = document.getElementById(`stat${key}Val`);
+        const gradeEl = document.getElementById(`stat${key}Grade`);
+        const barEl = document.getElementById(`stat${key}Bar`);
+        if (valEl) valEl.textContent = String(clamped);
+        if (gradeEl) gradeEl.textContent = getStatGrade(clamped);
+        if (barEl) barEl.style.width = `${clamped}%`;
+      });
+
+      if (staffEl) staffEl.classList.toggle('art-only', state.staffArtOnly);
+    }
+
     function openBuffShop() {
       if (state.gameOver) return;
       AudioSFX.init();
       AudioSFX.bell();
-      closeStaffModal();
+      closeMailModal();
       closeQuestModal();
       closeAccountModal();
       clearMovementInputs();
+      setStaffArtOnly(false);
       state.activeScreen = 'buffShop';
       const buffEl = document.getElementById('buff-shop-screen');
       const staffEl = document.getElementById('staff-screen');
@@ -7957,10 +8884,11 @@
       if (state.gameOver) return;
       AudioSFX.init();
       AudioSFX.bell();
-      closeStaffModal();
+      closeMailModal();
       closeQuestModal();
       closeAccountModal();
       clearMovementInputs();
+      setStaffArtOnly(false);
       state.activeScreen = 'staff';
       const buffEl = document.getElementById('buff-shop-screen');
       const staffEl = document.getElementById('staff-screen');
@@ -7968,6 +8896,7 @@
       if (buffEl) { buffEl.classList.remove('open'); buffEl.setAttribute('aria-hidden', 'true'); }
       if (gachaEl) { gachaEl.classList.remove('open'); gachaEl.setAttribute('aria-hidden', 'true'); }
       if (staffEl) { staffEl.classList.add('open'); staffEl.setAttribute('aria-hidden', 'false'); }
+      renderStaffScreenUI();
       updateHUD();
       PixelStudio.renderStaffScreen(0);
     }
@@ -7976,10 +8905,11 @@
       if (state.gameOver) return;
       AudioSFX.init();
       AudioSFX.bell();
-      closeStaffModal();
+      closeMailModal();
       closeQuestModal();
       closeAccountModal();
       clearMovementInputs();
+      setStaffArtOnly(false);
       state.activeScreen = 'gacha';
       const buffEl = document.getElementById('buff-shop-screen');
       const staffEl = document.getElementById('staff-screen');
@@ -7997,6 +8927,7 @@
         AudioSFX.init();
         AudioSFX.clink();
       }
+      setStaffArtOnly(false);
       state.activeScreen = 'cafe';
       const buffEl = document.getElementById('buff-shop-screen');
       const staffEl = document.getElementById('staff-screen');
@@ -8115,7 +9046,6 @@
       document.getElementById('hudServed').textContent = state.served;
       document.getElementById('hudCombo').textContent = `x${state.combo}`;
       document.getElementById('comboPill').classList.toggle('combo-hot', state.combo >= 3);
-      document.getElementById('hudStaffCount').textContent = state.staff.length;
       document.getElementById('hudHearts').textContent =
         '❤️'.repeat(state.hearts) + '🤍'.repeat(state.maxHearts - state.hearts);
 
@@ -8124,6 +9054,12 @@
         const readyCount = getUnclaimedQuestCount();
         badge.textContent = readyCount > 0 ? String(readyCount) : '';
         badge.classList.toggle('visible', readyCount > 0);
+      }
+      const mailBadge = document.getElementById('hudMailBadge');
+      if (mailBadge) {
+        const unread = getUnclaimedMailCount();
+        mailBadge.textContent = unread > 0 ? String(unread) : '';
+        mailBadge.classList.toggle('visible', unread > 0);
       }
       updateBuffBar();
     }
@@ -8228,71 +9164,52 @@
       return html + '</span>';
     }
 
-    function renderStaffModal() {
-      const list = document.getElementById('staffList');
+    function renderMailModal() {
+      const list = document.getElementById('mailList');
+      const claimAllBtn = document.getElementById('claimAllMailBtn');
+      if (!list) return;
       list.innerHTML = '';
-      Object.values(STAFF_CATALOG).forEach((spec) => {
-        const member = getStaffByRole(spec.role);
-        const isHired = !!member;
-        const level = isHired ? member.level : 1;
-        const stats = getStaffStats(spec.role, level);
-        const isMaxed = isHired && level >= MAX_STAFF_LEVEL;
-        const nextStats = isHired && !isMaxed ? getStaffStats(spec.role, level + 1) : null;
 
-        let badgeHTML = '<span class="staff-count avail">(0/1)</span>';
-        if (isMaxed) {
-          badgeHTML = `<span class="staff-level-badge maxed">MAX Lv.${MAX_STAFF_LEVEL}</span><span class="staff-stars">${'★'.repeat(MAX_STAFF_LEVEL)}</span><span class="staff-count">1/1</span>`;
-        } else if (isHired) {
-          badgeHTML = `<span class="staff-level-badge">Lv.${level}/${MAX_STAFF_LEVEL}</span><span class="staff-stars">${'★'.repeat(level)}${'☆'.repeat(MAX_STAFF_LEVEL - level)}</span><span class="staff-count">1/1</span>`;
-        }
+      const unclaimedCount = getUnclaimedMailCount();
+      if (claimAllBtn) {
+        claimAllBtn.disabled = unclaimedCount === 0;
+        claimAllBtn.textContent = unclaimedCount > 0 ? `🎁 Claim All (${unclaimedCount})` : '✓ All Claimed';
+      }
 
-        const auraHTML = spec.role === 'manager'
-          ? `<span>Aura <span class="staff-stat-val">-${Math.round(stats.patienceSlow * 100)}%</span></span>`
-          : '';
-
-        const previewHTML = nextStats
-          ? `<div class="staff-upgrade-preview">Next Lv.${nextStats.level}: Spd ${nextStats.speed} • Brew ${nextStats.brewTime.toFixed(2)}s • Tip +$${nextStats.tipBonus}${spec.role === 'manager' ? ` • Aura -${Math.round(nextStats.patienceSlow * 100)}%` : ''}</div>`
-          : '';
-
-        let actionBtnHTML = `<button class="hire-btn" ${state.money < spec.cost ? 'disabled' : ''}>Hire $${spec.cost}</button>`;
-        if (isMaxed) {
-          actionBtnHTML = '<button class="hire-btn maxed-btn" disabled>★ MAX LV</button>';
-        } else if (isHired) {
-          actionBtnHTML = `<button class="hire-btn upgrade-btn" ${state.money < stats.nextCost ? 'disabled' : ''}>⬆ Upgrade $${stats.nextCost}</button>`;
-        }
+      MAIL_CATALOG.forEach((mail) => {
+        const isClaimed = !!state.claimedMail[mail.id];
+        const spec = mail.staffRole ? STAFF_CATALOG[mail.staffRole] : null;
+        const sk = spec && spec.skills ? spec.skills : null;
 
         const row = document.createElement('div');
-        row.className = 'staff-row';
+        row.className = `mail-row${isClaimed ? ' claimed' : ' unclaimed'}`;
         row.innerHTML = `
-          <div class="staff-left">
-            <canvas class="staff-portrait" width="76" height="88"></canvas>
-            <div class="staff-info">
-              <div class="staff-name"><span>${spec.name}</span> ${badgeHTML}</div>
-              <div class="staff-desc">${spec.desc}</div>
-              <div class="staff-meters">
-                <span>Speed <span class="staff-stat-val">${stats.speed}</span></span>
-                <span>Brew <span class="staff-stat-val">${stats.brewTime.toFixed(2)}s</span></span>
-                <span>Tip <span class="staff-stat-val">+$${stats.tipBonus}</span></span>
-                ${auraHTML}
+          <div class="mail-left">
+            ${spec ? `<img class="mail-reward-thumb" src="${spec.artSrc}" alt="${spec.name}" />` : ''}
+            <div class="mail-info">
+              <div class="mail-title">
+                <span>${mail.title}</span>
+                ${spec ? `<span class="staff-rarity-badge">${'★'.repeat(spec.rarity)}</span>` : ''}
               </div>
-              ${previewHTML}
+              <div class="mail-sender">From: ${mail.sender}</div>
+              <div class="mail-body">${mail.body}</div>
+              ${sk ? `
+                <div class="mail-stat-chips">
+                  <span class="mail-chip">☕ Brew ${sk.brew}</span>
+                  <span class="mail-chip">🏃 Serve ${sk.serve}</span>
+                  <span class="mail-chip">🍳 Cook ${sk.cook}</span>
+                  <span class="mail-chip">✨ Charm ${sk.charm}</span>
+                </div>
+              ` : ''}
             </div>
           </div>
-          ${actionBtnHTML}
+          <button class="mail-claim-btn" type="button" ${isClaimed ? 'disabled' : ''}>
+            ${isClaimed ? '✓ Claimed' : '🎁 Claim'}
+          </button>
         `;
-        // Paint live 64-bit rounded chibi portrait
-        const pc = row.querySelector('.staff-portrait');
-        const pctx = pc.getContext('2d');
-        pctx.imageSmoothingEnabled = false;
-        drawHighDetailCharacter(pctx, 38, 79, 0.86, CHARACTER_PRESETS[spec.role], 'down', 0, {
-          isStaff: true, seed: spec.cost, pixelRatioScale: 1
-        });
-
-        const btn = row.querySelector('.hire-btn');
-        if (!isHired) {
-          btn.addEventListener('click', () => hireStaff(spec.role));
-        } else if (!isMaxed) {
-          btn.addEventListener('click', () => upgradeStaff(spec.role));
+        const btn = row.querySelector('.mail-claim-btn');
+        if (!isClaimed && btn) {
+          btn.addEventListener('click', () => claimMailGift(mail.id));
         }
         list.appendChild(row);
       });
@@ -8342,8 +9259,12 @@
         BUFF_KEYS.forEach((k) => {
           savedBuffs[k] = Math.max(0, Math.round(state.activeBuffs ? (state.activeBuffs[k] || 0) : 0));
         });
+        const savedMail = {};
+        MAIL_CATALOG.forEach((m) => {
+          if (state.claimedMail && state.claimedMail[m.id]) savedMail[m.id] = true;
+        });
         return {
-          version: 3,
+          version: 4,
           money: Math.max(0, Math.floor(state.money || 0)),
           diamonds: Math.max(0, Math.floor(state.diamonds || 0)),
           totalEarned: Math.max(0, Math.floor(state.totalEarned || 0)),
@@ -8351,6 +9272,7 @@
           bestCombo: Math.max(0, Math.floor(state.bestCombo || 0)),
           staffRoles: Object.keys(staffLevels),
           staffLevels,
+          claimedMail: savedMail,
           dailyQuests: {
             date: state.dailyQuests.date,
             coffeesSold: Math.max(0, Math.floor(state.dailyQuests.coffeesSold || 0)),
@@ -8419,8 +9341,17 @@
         state.activeBuffs = freshBuffs;
         state.buffUiAccum = 0;
 
-        // Rebuild hired staff roster safely (max 1 per role; migrate legacy duplicate hires into levels)
+        // Restore claimed Mail gifts
+        state.claimedMail = {};
+        if (data.claimedMail && typeof data.claimedMail === 'object') {
+          MAIL_CATALOG.forEach((m) => {
+            if (data.claimedMail[m.id]) state.claimedMail[m.id] = true;
+          });
+        }
+
+        // Rebuild recruited Gacha/Mail staff roster safely
         state.staff = [];
+        state.selectedStaffRole = null;
         const roleCounts = {};
         if (Array.isArray(data.staffRoles)) {
           data.staffRoles.slice(0, 24).forEach((role) => {
@@ -8460,8 +9391,9 @@
         }
 
         updateHUD();
-        if (state.staffModalOpen) renderStaffModal();
+        if (state.mailModalOpen) renderMailModal();
         if (state.questModalOpen) renderQuestModal();
+        if (state.activeScreen === 'staff') renderStaffScreenUI();
         this.refreshUI();
         if (opts.toast) showToast(opts.toast, true);
         return true;
@@ -8744,7 +9676,7 @@
     let questModalTicker = null;
 
     function openQuestModal() {
-      closeStaffModal();
+      closeMailModal();
       closeAccountModal();
       state.questModalOpen = true;
       renderQuestModal();
@@ -8774,7 +9706,7 @@
     }
 
     function openAccountModal() {
-      closeStaffModal();
+      closeMailModal();
       closeQuestModal();
       state.accountModalOpen = true;
       CloudSave.refreshUI();
@@ -8784,6 +9716,23 @@
     function closeAccountModal() {
       state.accountModalOpen = false;
       document.getElementById('accountModal').classList.remove('open');
+    }
+
+    function openMailModal() {
+      if (state.gameOver) return;
+      AudioSFX.init();
+      AudioSFX.clink();
+      closeAccountModal();
+      closeQuestModal();
+      state.mailModalOpen = true;
+      renderMailModal();
+      document.getElementById('mailModal').classList.add('open');
+    }
+
+    function closeMailModal() {
+      state.mailModalOpen = false;
+      const el = document.getElementById('mailModal');
+      if (el) el.classList.remove('open');
     }
 
     function setLayoutMode(mode) {
@@ -8813,14 +9762,9 @@
       CloudSave.markDirty(false);
     }
 
-    function closeStaffModal() {
-      state.staffModalOpen = false;
-      document.getElementById('staffModal').classList.remove('open');
-    }
-
     function triggerGameOver() {
       state.gameOver = true;
-      closeStaffModal();
+      closeMailModal();
       closeQuestModal();
       closeAccountModal();
       CloudSave.markDirty(true);
@@ -8835,7 +9779,7 @@
       state.combo = 0;
       state.gameOver = false;
       state.paused = false;
-      state.staffModalOpen = false;
+      closeMailModal();
       state.accountModalOpen = false;
       closeQuestModal();
       state.customers = [];
@@ -8868,6 +9812,8 @@
         state.diamonds = 0; state.displayDiamonds = 0;
         state.totalEarned = 0; state.served = 0;
         state.bestCombo = 0; state.staff = [];
+        state.claimedMail = {};
+        state.selectedStaffRole = null;
         state.dailyQuests = createFreshDailyQuests();
         state.dailyQuestSaveAccum = 0;
         state.activeBuffs = createFreshBuffs();
@@ -8875,7 +9821,8 @@
       }
       state.combo = 0;
       state.hearts = state.maxHearts; state.gameOver = false; state.paused = false;
-      state.staffModalOpen = false; state.accountModalOpen = false;
+      closeMailModal();
+      state.accountModalOpen = false;
       closeQuestModal();
       state.customers = []; state.flyingCups = [];
       state.owner.brewingJob = null; state.owner.brewTimer = 0; state.owner.brewSteamTimer = 0;
@@ -8886,7 +9833,6 @@
       state.staff.forEach((s) => {
         s.state = 'idle'; s.targetCustomer = null; s.carryingDrink = null; s.waypoints = [];
       });
-      document.getElementById('staffModal').classList.remove('open');
       document.getElementById('accountModal').classList.remove('open');
       document.getElementById('gameOverModal').classList.remove('open');
       document.getElementById('pause-overlay').classList.remove('show');
@@ -8906,6 +9852,23 @@
     document.getElementById('closeBuffShopBtn').addEventListener('click', () => closeSubScreens(true));
     document.getElementById('openStaffScreenBtn').addEventListener('click', openStaffScreen);
     document.getElementById('closeStaffScreenBtn').addEventListener('click', () => closeSubScreens(true));
+    document.getElementById('staffArtOnlyBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      AudioSFX.init();
+      AudioSFX.clink();
+      setStaffArtOnly(true);
+    });
+    document.getElementById('staff-screen').addEventListener('click', () => {
+      if (state.activeScreen === 'staff' && state.staffArtOnly) {
+        AudioSFX.clink();
+        setStaffArtOnly(false);
+      }
+    });
+    document.getElementById('staffEmptyOpenMailBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeSubScreens(false);
+      openMailModal();
+    });
     document.getElementById('openGachaBtn').addEventListener('click', openGachaScreen);
     document.getElementById('closeGachaBtn').addEventListener('click', () => closeSubScreens(true));
     document.querySelectorAll('.buff-btn').forEach((b) => b.addEventListener('click', () => activateBuff(b.dataset.buff)));
@@ -8933,16 +9896,11 @@
     document.getElementById('questModal').addEventListener('click', (e) => {
       if (e.target.id === 'questModal') closeQuestModal();
     });
-    document.getElementById('openStaffBtn').addEventListener('click', () => {
-      closeAccountModal();
-      closeQuestModal();
-      state.staffModalOpen = true;
-      renderStaffModal();
-      document.getElementById('staffModal').classList.add('open');
-    });
-    document.getElementById('closeStaffBtn').addEventListener('click', closeStaffModal);
-    document.getElementById('staffModal').addEventListener('click', (e) => {
-      if (e.target.id === 'staffModal') closeStaffModal();
+    document.getElementById('openMailBtn').addEventListener('click', openMailModal);
+    document.getElementById('closeMailBtn').addEventListener('click', closeMailModal);
+    document.getElementById('claimAllMailBtn').addEventListener('click', claimAllMailGifts);
+    document.getElementById('mailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'mailModal') closeMailModal();
     });
 
     // Account & Cloud Save Modal Controls
@@ -9092,7 +10050,11 @@
       if (k === 'escape') {
         if (state.accountModalOpen) { closeAccountModal(); return; }
         if (state.questModalOpen) { closeQuestModal(); return; }
-        if (state.staffModalOpen) { closeStaffModal(); return; }
+        if (state.mailModalOpen) { closeMailModal(); return; }
+        if (state.activeScreen === 'staff' && state.staffArtOnly) {
+          setStaffArtOnly(false);
+          return;
+        }
         if (state.activeScreen !== 'cafe') {
           closeSubScreens(true);
           return;
@@ -9104,7 +10066,7 @@
           return;
         }
       }
-      if (state.accountModalOpen || state.questModalOpen || state.staffModalOpen) return;
+      if (state.accountModalOpen || state.questModalOpen || state.mailModalOpen) return;
       if (state.activeScreen !== 'cafe') {
         if (k === 'm') CafeBGM.toggle();
         return;
@@ -9174,7 +10136,7 @@
         state.displayDiamonds = state.diamonds;
         updateHUD();
         if (state.questModalOpen) renderQuestModal();
-        if (state.staffModalOpen) renderStaffModal();
+        if (state.mailModalOpen) renderMailModal();
         CafeBGM.resumeFromBackground();
       }
     });
@@ -9200,7 +10162,7 @@
         return;
       }
 
-      if (state.paused || state.activeScreen !== 'cafe' || state.staffModalOpen || state.accountModalOpen || state.questModalOpen || state.gameOver) {
+      if (state.paused || state.activeScreen !== 'cafe' || state.mailModalOpen || state.accountModalOpen || state.questModalOpen || state.gameOver) {
         lastSimNow = now;
         return;
       }
