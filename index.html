@@ -2912,7 +2912,7 @@
             <tr><td><span class="staff-rarity-badge rank-ur">UR</span></td><td><strong>Chiffon</strong> — Starlight Latte Barista</td><td><strong>1.0%</strong></td></tr>
             <tr><td><span class="staff-rarity-badge rank-a">A</span></td><td><strong>Caramel Claire</strong> — Pastry &amp; Latte Artisan</td><td><strong>14.0%</strong></td></tr>
             <tr><td><span class="staff-rarity-badge rank-b">B</span></td><td><strong>Matcha Hana</strong> — Tea Whisk Apprentice</td><td><strong>42.5%</strong></td></tr>
-            <tr><td><span class="staff-rarity-badge rank-b">B</span></td><td><strong>Mocha Pip</strong> — Roastery Bunny Barista</td><td><strong>42.5%</strong></td></tr>
+            <tr><td><span class="staff-rarity-badge rank-b">B</span></td><td><strong>Mocha Milo</strong> — Roastery Coffee Barista</td><td><strong>42.5%</strong></td></tr>
           </tbody>
         </table>
         <div style="font-size:0.78rem; font-weight:900; color:#ffe699; margin-bottom:4px;">🌈 UR Rainbow Cup Soft &amp; Hard Pity</div>
@@ -3030,7 +3030,7 @@
 
   <!-- Optional external Firebase config for GitHub Pages hosting (edit firebase-config.js in repo!) -->
   <script src="firebase-config.js" onerror="window.__NO_EXTERNAL_FIREBASE_CFG = true"></script>
-  <script src="staff-art.js?v=5"></script>
+  <script src="staff-art.js?v=6"></script>
   <script>
     /* =========================================================================
        RABBIT HOUSE CAFÉ — 64-BIT HD CHIBI PIXEL ART ENGINE (1280 x 720 Native)
@@ -3218,12 +3218,12 @@
           pants: '#2f3d33', shoes: '#3b2419'
         }
       },
-      mocha_pip: {
-        // B Mocha Pip — caramel-mocha lop-eared barista bunny, espresso vest, forest-teal bowtie
-        outfitType: 'staff_pip',
-        hairStyle: 'short', hairBase: '#b87c4b', hairDark: '#754724', hairHi: '#e6b485',
-        eyeColor: '#9e5619', eyeHi: '#f0b156', skinBase: '#f0ccaa', skinShade: '#cfa078',
-        accessory: 'mocha_bunny_ears',
+      mocha_milo: {
+        // B Mocha Milo — human roastery barista with tousled espresso hair, amber eyes, espresso vest & teal tie
+        outfitType: 'staff_milo',
+        hairStyle: 'parted', hairBase: '#57311e', hairDark: '#2e180d', hairHi: '#965d3d',
+        eyeColor: '#9e5619', eyeHi: '#f0b156', skinBase: '#fae2cf', skinShade: '#deb89b',
+        accessory: 'none',
         outfit: {
           shirt: '#fffdf7', vest: '#4d2b19', vestHi: '#78482e', vestDark: '#2c160b',
           apron: '#d9ae78', apronShade: '#ad804b', bow: '#2f826a', gold: '#f0c563',
@@ -3417,15 +3417,15 @@
         patienceSlow: 0.05,
         desc: 'B-rank cheerful tea specialist who whisks frothy sunlit matcha lattes with infectious energy.'
       },
-      mocha_pip: {
-        role: 'mocha_pip',
-        name: 'Mocha Pip',
-        title: 'Roastery Bunny Barista',
+      mocha_milo: {
+        role: 'mocha_milo',
+        name: 'Mocha Milo',
+        title: 'Roastery Coffee Barista',
         rating: 'B',
         source: 'Gacha',
-        artSrc: (window.STAFF_ART && window.STAFF_ART.mocha_pip) || 'assets/mocha-pip.webp',
-        artPos: 'center 24%',
-        thumbPos: '50% 28%',
+        artSrc: (window.STAFF_ART && window.STAFF_ART.mocha_milo) || 'assets/mocha-milo.webp',
+        artPos: 'center 22%',
+        thumbPos: '50% 24%',
         themeBg: 'radial-gradient(circle at 50% 35%, #52321d 0%, #26160d 70%, #120a06 100%)',
         skills: {
           brew: 51,
@@ -3437,7 +3437,7 @@
         brewTime: 0.90,
         tipBonus: 1,
         patienceSlow: 0.06,
-        desc: 'B-rank dapper lop-eared bunny barista who pours silky mocha foam and zooms trays across the café.'
+        desc: 'B-rank energetic young barista who pours silky mocha latte art and zooms trays across the café.'
       }
     };
     const MAX_TOTAL_STAFF = Object.keys(STAFF_CATALOG).length;
@@ -3459,7 +3459,7 @@
       { role: 'chiffon',        tier: 'UR', baseRate: 1.0,  dupDiamonds: 50 },
       { role: 'caramel_claire', tier: 'A',  baseRate: 14.0, dupDiamonds: 15 },
       { role: 'matcha_hana',    tier: 'B',  baseRate: 42.5, dupDiamonds: 5  },
-      { role: 'mocha_pip',      tier: 'B',  baseRate: 42.5, dupDiamonds: 5  }
+      { role: 'mocha_milo',     tier: 'B',  baseRate: 42.5, dupDiamonds: 5  }
     ];
 
     function getGachaUrRate(rollNumber) {
@@ -5765,14 +5765,6 @@
         // Matcha Hana's fresh sage-green twin tea-leaf hairclip
         fillEllipse(cx + 11.5, 37.5, 4.2, 2.0, '#62b86d', -0.45);
         fillEllipse(cx + 14.0, 39.2, 3.4, 1.7, '#9ae694', 0.25);
-      } else if (preset.accessory === 'mocha_bunny_ears') {
-        // Mocha Pip's adorable floppy caramel lop bunny ears + tiny espresso barista cap
-        fillEllipse(cx - 16.5, 42.5, 4.8, 10.5, '#a86b3d', 0.28);
-        fillEllipse(cx - 16.0, 44.0, 2.2, 6.2, '#f0b6ac', 0.28);
-        fillEllipse(cx + 16.5, 42.5, 4.8, 10.5, '#a86b3d', -0.28);
-        fillEllipse(cx + 16.0, 44.0, 2.2, 6.2, '#f0b6ac', -0.28);
-        fillEllipse(cx + 3.0, 26.5, 9.2, 4.4, '#4a2816', 0.14);
-        fillEllipse(cx + 1.0, 25.5, 2.4, 2.0, '#f2c866');
       }
 
       // I. Iconic Fluffy Tippy Perched on Chino's Head!! (Just like sprite #4 in reference!)
@@ -9903,7 +9895,7 @@
           const u = Math.random() * 99;
           if (u < 14) chosenEntry = GACHA_BANNER_POOL[1];         // A: Caramel Claire
           else if (u < 56.5) chosenEntry = GACHA_BANNER_POOL[2];  // B: Matcha Hana
-          else chosenEntry = GACHA_BANNER_POOL[3];                // B: Mocha Pip
+          else chosenEntry = GACHA_BANNER_POOL[3];                // B: Mocha Milo
         }
         const grant = grantStaffCharacter(chosenEntry.role, true) || { isNew: true, leveledUp: false, level: 1 };
         let bonusDiamonds = 0;
@@ -11010,20 +11002,24 @@
           });
         }
 
-        // Rebuild recruited Gacha/Mail staff roster safely
+        // Rebuild recruited Gacha/Mail staff roster safely (migrate legacy mocha_pip -> mocha_milo)
         state.staff = [];
         state.selectedStaffRole = null;
         const roleCounts = {};
         if (Array.isArray(data.staffRoles)) {
-          data.staffRoles.slice(0, 24).forEach((role) => {
+          data.staffRoles.slice(0, 24).forEach((rawRole) => {
+            const role = rawRole === 'mocha_pip' ? 'mocha_milo' : rawRole;
             if (STAFF_CATALOG[role]) roleCounts[role] = (roleCounts[role] || 0) + 1;
           });
         }
         const savedLevels = (data.staffLevels && typeof data.staffLevels === 'object') ? data.staffLevels : null;
         Object.keys(roleCounts).forEach((role) => {
-          const level = savedLevels && typeof savedLevels[role] === 'number'
+          const savedLv = savedLevels && typeof savedLevels[role] === 'number'
             ? savedLevels[role]
-            : Math.min(MAX_STAFF_LEVEL, roleCounts[role]);
+            : (role === 'mocha_milo' && savedLevels && typeof savedLevels.mocha_pip === 'number'
+              ? savedLevels.mocha_pip
+              : null);
+          const level = savedLv !== null ? savedLv : Math.min(MAX_STAFF_LEVEL, roleCounts[role]);
           spawnStaffMember(role, level);
         });
 
