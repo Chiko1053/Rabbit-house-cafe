@@ -793,19 +793,648 @@
       letter-spacing: 0.06em;
     }
 
-    /* ==================== GACHA SCREEN (SAKURA COMING SOON) ==================== */
+    /* ==================== GACHA SCREEN (UR CHIFFON BANNER + COFFEE CUP SUMMON) ==================== */
     #gacha-screen {
-      background: #6ac4f2;
+      background: #10192b;
+      overflow: hidden;
+    }
+
+    .gacha-banner-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #244568 0%, #122138 68%, #09101d 100%);
+    }
+
+    .gacha-banner-art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      image-rendering: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: opacity 0.28s ease, transform 0.45s ease;
+    }
+
+    .gacha-banner-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(10, 16, 28, 0.56) 0%, rgba(10, 16, 28, 0.04) 22%, rgba(10, 16, 28, 0.14) 56%, rgba(9, 13, 24, 0.88) 100%),
+        linear-gradient(90deg, rgba(10, 16, 28, 0.42) 0%, rgba(10, 16, 28, 0) 35%, rgba(10, 16, 28, 0) 68%, rgba(10, 16, 28, 0.46) 100%);
+    }
+
+    #gachaCanvas {
+      z-index: 3;
+      pointer-events: none;
+      image-rendering: auto;
     }
 
     .gacha-topbar {
       position: relative;
-      z-index: 3;
+      z-index: 6;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
       padding: 12px 16px;
       pointer-events: none;
+    }
+
+    .gacha-topbar-left,
+    .gacha-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .gacha-pity-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: rgba(16, 24, 42, 0.86);
+      border: 2px solid rgba(138, 212, 255, 0.72);
+      border-radius: 9px;
+      color: #e6f6ff;
+      font-size: 0.74rem;
+      font-weight: 900;
+      text-shadow: 1px 1px 0 #0b1120;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.48);
+    }
+
+    .gacha-pity-pill.soft-pity {
+      border-color: #ffe278;
+      background: linear-gradient(135deg, rgba(84, 34, 128, 0.92), rgba(32, 62, 118, 0.92));
+      color: #fff5c4;
+      box-shadow: 0 0 14px rgba(208, 130, 255, 0.55);
+    }
+
+    .gacha-pity-pill.hard-pity {
+      border-color: #ffffff;
+      background: linear-gradient(90deg, #ff6b8b, #ffd966, #7ef2a6, #7ce8ff, #d48cff);
+      background-size: 220% 220%;
+      animation: gachaRainbowShift 2.2s linear infinite;
+      color: #1a0b24;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .gacha-rates-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      background: rgba(24, 32, 52, 0.88);
+      border: 2px solid rgba(240, 201, 117, 0.78);
+      border-radius: 9px;
+      color: #fff3d2;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      transition: transform 0.1s ease, filter 0.12s ease;
+    }
+    .gacha-rates-btn:hover { filter: brightness(1.14); transform: translateY(-1px); }
+
+    .gacha-bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 6;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px clamp(14px, 3vw, 30px) 16px;
+      pointer-events: none;
+    }
+
+    .gacha-banner-card {
+      pointer-events: auto;
+      width: min(636px, 64vw);
+      padding: 13px 16px;
+      background: linear-gradient(180deg, rgba(16, 26, 46, 0.86) 0%, rgba(10, 15, 29, 0.94) 100%);
+      border: 2px solid rgba(235, 198, 120, 0.78);
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 240, 194, 0.25);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .gacha-banner-kicker {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a8dcff;
+    }
+
+    .gacha-rateup-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff749c, #ffd966, #7ce8ff, #d48cff);
+      background-size: 200% 200%;
+      animation: gachaRainbowShift 3s linear infinite;
+      color: #190922;
+      font-size: 0.64rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+    }
+
+    .gacha-hero-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+    }
+
+    .gacha-hero-name {
+      font-size: clamp(1.15rem, 2.3vw, 1.5rem);
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(84, 178, 255, 0.45);
+    }
+
+    .gacha-hero-sub {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #cde8ff;
+      background: rgba(45, 92, 152, 0.45);
+      border: 1px solid rgba(140, 210, 255, 0.42);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .gacha-mini-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .gacha-stat-pill {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.66rem;
+      font-weight: 900;
+      color: #ffe9b6;
+      background: rgba(9, 15, 28, 0.72);
+      border: 1px solid rgba(240, 200, 118, 0.36);
+    }
+
+    .gacha-pool-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .gacha-pool-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+      border-radius: 9px;
+      background: rgba(15, 22, 38, 0.85);
+      border: 1.5px solid rgba(170, 198, 232, 0.34);
+      color: #eef6ff;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .gacha-pool-chip:hover { transform: translateY(-2px); border-color: #ffe28a; }
+    .gacha-pool-chip.active {
+      border-color: #ffe285;
+      background: rgba(42, 66, 112, 0.92);
+      box-shadow: 0 0 12px rgba(130, 204, 255, 0.4);
+    }
+    .gacha-pool-chip img {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      object-fit: cover;
+      object-position: center 22%;
+      border: 1.5px solid rgba(255, 224, 146, 0.75);
+      flex-shrink: 0;
+    }
+    .gacha-pool-chip-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .gacha-pool-chip-top {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.58rem;
+      font-weight: 900;
+    }
+    .gacha-pool-chip-rate {
+      color: #bce4ff;
+      font-variant-numeric: tabular-nums;
+    }
+    .gacha-pool-chip-name {
+      font-size: 0.64rem;
+      font-weight: 900;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gacha-roll-actions {
+      pointer-events: auto;
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .gacha-roll-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 148px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.14s ease, box-shadow 0.16s ease;
+    }
+    .gacha-roll-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .gacha-roll-btn:active { transform: translateY(1px); }
+
+    .gacha-roll-btn.single {
+      background: linear-gradient(180deg, #5e3824 0%, #381f13 100%);
+      border: 2.5px solid #f0c975;
+      color: #fff6e4;
+      box-shadow: inset 0 1px 0 rgba(255, 232, 168, 0.55), 0 6px 18px rgba(0, 0, 0, 0.58);
+    }
+
+    .gacha-roll-btn.multi {
+      background: linear-gradient(135deg, #2d62b5 0%, #5b32a8 52%, #b53f8a 100%);
+      border: 2.5px solid #ffe48a;
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 22px rgba(154, 108, 255, 0.48), 0 6px 20px rgba(0, 0, 0, 0.62);
+    }
+
+    .gacha-roll-btn.unaffordable {
+      opacity: 0.72;
+      filter: saturate(0.6);
+    }
+
+    .gacha-save-badge {
+      position: absolute;
+      top: -10px;
+      right: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffe26a, #ff9966);
+      border: 1.5px solid #2b1307;
+      color: #260d04;
+      font-size: 0.6rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .gacha-roll-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    .gacha-roll-cost {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(8, 12, 24, 0.56);
+      border: 1px solid rgba(156, 232, 255, 0.55);
+      color: #bdf4ff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Coffee Cup Summon Animation Overlay */
+    .gacha-anim-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 48%, #241936 0%, #0b0d1a 78%);
+    }
+    .gacha-anim-overlay.open { display: flex; }
+
+    #gachaCupCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .gacha-skip-btn {
+      position: fixed;
+      top: 16px;
+      right: 18px;
+      z-index: 32;
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: rgba(16, 22, 38, 0.85);
+      border: 2px solid rgba(240, 206, 132, 0.82);
+      color: #fff6e0;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    }
+    .gacha-skip-btn:hover { filter: brightness(1.15); }
+
+    .gacha-anim-caption {
+      position: fixed;
+      left: 50%;
+      bottom: clamp(26px, 6vh, 54px);
+      transform: translateX(-50%);
+      z-index: 32;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: rgba(12, 16, 30, 0.82);
+      border: 2px solid rgba(255, 224, 146, 0.72);
+      color: #fff6de;
+      font-size: clamp(0.84rem, 1.8vw, 1.05rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-align: center;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+    }
+    .gacha-anim-caption.rainbow {
+      border-color: #ffffff;
+      background: linear-gradient(90deg, rgba(255, 86, 138, 0.92), rgba(255, 206, 86, 0.92), rgba(92, 232, 174, 0.92), rgba(102, 208, 255, 0.92), rgba(196, 118, 255, 0.92));
+      background-size: 240% 240%;
+      animation: gachaRainbowShift 1.4s linear infinite;
+      color: #160721;
+      box-shadow: 0 0 28px rgba(255, 198, 255, 0.85);
+    }
+
+    /* Gacha Result Showcase Overlay */
+    .gacha-result-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 18px clamp(12px, 3vw, 28px);
+      background: radial-gradient(circle at 50% 35%, rgba(34, 24, 58, 0.95) 0%, rgba(10, 12, 24, 0.97) 75%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      overflow-y: auto;
+    }
+    .gacha-result-overlay.open { display: flex; }
+
+    .gacha-result-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .gacha-result-title {
+      font-size: clamp(1.1rem, 2.5vw, 1.55rem);
+      font-weight: 900;
+      color: #fff6dc;
+      text-shadow: 0 2px 12px rgba(255, 208, 112, 0.45);
+    }
+    .gacha-result-sub {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #bce4ff;
+    }
+
+    .gacha-result-grid {
+      width: min(1040px, 100%);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .gacha-result-grid.single-mode {
+      grid-template-columns: minmax(0, 560px);
+      justify-content: center;
+    }
+
+    .gacha-pull-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 12px;
+      background: rgba(18, 22, 38, 0.95);
+      border: 2px solid rgba(154, 198, 232, 0.5);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      animation: gachaCardPop 0.34s cubic-bezier(0.2, 0.9, 0.28, 1.15) both;
+    }
+    .gacha-pull-card:hover { transform: translateY(-3px); }
+    .gacha-pull-card.tier-b { border-color: #6bd692; }
+    .gacha-pull-card.tier-a {
+      border-color: #7ccdff;
+      box-shadow: 0 0 16px rgba(98, 194, 255, 0.42), 0 8px 20px rgba(0, 0, 0, 0.55);
+    }
+    .gacha-pull-card.tier-ur {
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 26px rgba(226, 134, 255, 0.8), 0 0 42px rgba(124, 232, 255, 0.55);
+      background: linear-gradient(135deg, rgba(84, 24, 122, 0.96), rgba(22, 54, 108, 0.96));
+    }
+    .gacha-pull-card.tier-ur::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(125deg, rgba(255, 102, 166, 0.22), rgba(255, 226, 110, 0.18), rgba(112, 244, 255, 0.22), rgba(212, 126, 255, 0.25));
+      mix-blend-mode: screen;
+    }
+
+    .gacha-pull-art-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: #101524;
+    }
+    .gacha-result-grid.single-mode .gacha-pull-art-wrap {
+      aspect-ratio: 16 / 9;
+    }
+    .gacha-pull-art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      image-rendering: auto;
+    }
+    .gacha-pull-tags {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      right: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .gacha-new-tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff5f87, #ffb84d);
+      color: #fffef6;
+      font-size: 0.6rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    }
+    .gacha-dup-tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(14, 24, 44, 0.86);
+      border: 1px solid #8be8ff;
+      color: #bdf4ff;
+      font-size: 0.58rem;
+      font-weight: 900;
+    }
+    .gacha-pull-footer {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .gacha-pull-name {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gacha-result-grid.single-mode .gacha-pull-name {
+      font-size: 1.15rem;
+    }
+    .gacha-pull-title {
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: #c6d7ee;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gacha-pull-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .gacha-result-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Rates & Pity Info Modal */
+    .gacha-rates-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(8, 12, 22, 0.78);
+      backdrop-filter: blur(5px);
+    }
+    .gacha-rates-overlay.open { display: flex; }
+    .gacha-rates-card {
+      width: min(560px, 95vw);
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #1d2842 0%, #11182a 100%);
+      border: 2.5px solid #ecc26c;
+      color: #eef6ff;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+    }
+    .gacha-rates-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 12px;
+      font-size: 0.74rem;
+    }
+    .gacha-rates-table th,
+    .gacha-rates-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(180, 210, 245, 0.18);
+      text-align: left;
+    }
+    .gacha-rates-table th {
+      color: #ffe4a0;
+      font-weight: 900;
+    }
+
+    @keyframes gachaRainbowShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes gachaCardPop {
+      0% { opacity: 0; transform: scale(0.86) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      .gacha-bottom-dock {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .gacha-banner-card { width: 100%; }
+      .gacha-roll-actions { justify-content: stretch; }
+      .gacha-roll-btn { flex: 1; min-width: 0; }
+      .gacha-result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .gacha-pool-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     /* ==================== STAFF SCREEN (CHARACTER SHOWCASE + 1/3 STAT BOARD + ART-ONLY MODE) ==================== */
@@ -932,6 +1561,7 @@
       width: 176px;
       max-height: calc(64vh - 80px);
       overflow-y: auto;
+      overflow-x: hidden;
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
@@ -1287,6 +1917,26 @@
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
       flex-shrink: 0;
     }
+
+    .mail-reward-diamond {
+      width: 66px;
+      height: 66px;
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: linear-gradient(135deg, #1b4f78 0%, #2a8cc4 48%, #7be8ff 100%);
+      border: 2px solid #d4f8ff;
+      box-shadow: 0 0 14px rgba(102, 224, 255, 0.45), 0 3px 10px rgba(0, 0, 0, 0.55);
+      color: #ffffff;
+      font-weight: 900;
+      text-shadow: 1px 1px 0 #0a253b;
+      flex-shrink: 0;
+    }
+    .mail-reward-diamond .dia-ic { font-size: 1.45rem; line-height: 1; }
+    .mail-reward-diamond .dia-amt { font-size: 0.68rem; letter-spacing: 0.02em; }
 
     .mail-info {
       display: flex;
@@ -2152,20 +2802,127 @@
     <div class="staff-empty-card" id="staffEmptyCard">
       <div class="staff-empty-title">🌸 No Staff Recruited Yet</div>
       <div class="staff-empty-desc">
-        Employees can only be recruited from <strong>Gacha</strong> (Coming Soon).<br />
+        Recruit talented café employees from the <strong>Gacha</strong> banner!<br />
         Check your <strong>Mail</strong> for a complimentary <strong>SSS</strong> welcome gift!
       </div>
-      <button class="mail-claim-btn" id="staffEmptyOpenMailBtn" type="button">🎁 Open Mail</button>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="mail-claim-btn" id="staffEmptyOpenMailBtn" type="button">🎁 Open Mail</button>
+        <button class="mail-claim-btn" id="staffEmptyOpenGachaBtn" type="button">🌸 Open Gacha</button>
+      </div>
     </div>
   </section>
 
-  <!-- ==================== GACHA SCREEN (SAKURA COMING SOON) ==================== -->
-  <section class="sub-screen" id="gacha-screen" aria-label="Gacha Coming Soon" aria-hidden="true">
-    <canvas class="sub-screen-canvas" id="gachaCanvas" aria-label="Sakura Tree Gacha Preview"></canvas>
+  <!-- ==================== GACHA SCREEN (UR CHIFFON BANNER + COFFEE CUP SUMMON) ==================== -->
+  <section class="sub-screen" id="gacha-screen" aria-label="Café Gacha Banner" aria-hidden="true">
+    <div class="gacha-banner-stage" id="gachaBannerStage">
+      <img class="gacha-banner-art" id="gachaBannerArt" alt="Featured Gacha Character" />
+      <div class="gacha-banner-vignette"></div>
+    </div>
+    <canvas class="sub-screen-canvas" id="gachaCanvas" aria-hidden="true"></canvas>
 
     <div class="gacha-topbar">
-      <button class="screen-back-btn" id="closeGachaBtn" type="button">← Back</button>
-      <div class="hud-pill diamond-pill shop-diamond-pill" title="Diamonds">💎<span class="val" id="gachaDiamonds">0</span></div>
+      <div class="gacha-topbar-left">
+        <button class="screen-back-btn" id="closeGachaBtn" type="button">← Back</button>
+        <div class="gacha-pity-pill" id="gachaPityPill" title="Guaranteed UR Chiffon on your 50th roll (Soft Pity ramps 20%–70% on rolls 44–49)">
+          ✨ UR Pity: <span id="gachaPityCount">0</span> / 50 • Next UR: <span id="gachaNextRate">1%</span>
+        </div>
+        <button class="gacha-rates-btn" id="gachaRatesBtn" type="button">ℹ️ Rates &amp; Pity</button>
+      </div>
+      <div class="gacha-topbar-right">
+        <div class="hud-pill diamond-pill shop-diamond-pill" title="Diamonds">💎<span class="val" id="gachaDiamonds">0</span></div>
+      </div>
+    </div>
+
+    <div class="gacha-bottom-dock">
+      <div class="gacha-banner-card">
+        <div class="gacha-banner-kicker">
+          <span class="gacha-rateup-tag">☕ FEATURED BANNER</span>
+          <span>CLOUD SIPHON BREW</span>
+        </div>
+        <div class="gacha-hero-row">
+          <span class="staff-rarity-badge rank-ur" id="gachaHeroRarity">UR</span>
+          <span class="gacha-hero-name" id="gachaHeroName">Chiffon</span>
+          <span class="gacha-hero-sub" id="gachaHeroTitle">Siphon Cloud Barista</span>
+        </div>
+        <div class="gacha-mini-stats" id="gachaHeroStats">
+          <span class="gacha-stat-pill">☕ Brew 93</span>
+          <span class="gacha-stat-pill">🏃 Serve 89</span>
+          <span class="gacha-stat-pill">🍳 Cook 86</span>
+          <span class="gacha-stat-pill">✨ Charm 94</span>
+        </div>
+        <div class="gacha-pool-strip" id="gachaPoolStrip" aria-label="Banner Pool"></div>
+      </div>
+
+      <div class="gacha-roll-actions">
+        <button class="gacha-roll-btn single" id="gachaRoll1Btn" type="button">
+          <span class="gacha-roll-title">☕ Roll ×1</span>
+          <span class="gacha-roll-cost">💎 50</span>
+        </button>
+        <button class="gacha-roll-btn multi" id="gachaRoll10Btn" type="button">
+          <span class="gacha-save-badge">SAVE 50 💎</span>
+          <span class="gacha-roll-title">✨ Roll ×10</span>
+          <span class="gacha-roll-cost">💎 450</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Animated Café Coffee Cup Summon Overlay -->
+    <div class="gacha-anim-overlay" id="gachaAnimOverlay" aria-hidden="true">
+      <canvas id="gachaCupCanvas"></canvas>
+      <button class="gacha-skip-btn" id="gachaSkipBtn" type="button">⏭ Skip</button>
+      <div class="gacha-anim-caption" id="gachaAnimCaption">☕ Brewing your café cup…</div>
+    </div>
+
+    <!-- Gacha Pull Results Showcase -->
+    <div class="gacha-result-overlay" id="gachaResultOverlay" aria-hidden="true">
+      <div class="gacha-result-header">
+        <div class="gacha-result-title" id="gachaResultTitle">☕ Freshly Brewed Recruits!</div>
+        <div class="gacha-result-sub" id="gachaResultSub">UR Pity: 0 / 50</div>
+      </div>
+      <div class="gacha-result-grid" id="gachaResultGrid"></div>
+      <div class="gacha-result-actions">
+        <button class="gacha-roll-btn single" id="gachaAgain1Btn" type="button" style="min-width:128px;padding:9px 14px;">
+          <span class="gacha-roll-title" style="font-size:0.84rem;">☕ Roll ×1</span>
+          <span class="gacha-roll-cost" style="font-size:0.72rem;">💎 50</span>
+        </button>
+        <button class="gacha-roll-btn multi" id="gachaAgain10Btn" type="button" style="min-width:128px;padding:9px 14px;">
+          <span class="gacha-roll-title" style="font-size:0.84rem;">✨ Roll ×10</span>
+          <span class="gacha-roll-cost" style="font-size:0.72rem;">💎 450</span>
+        </button>
+        <button class="mail-claim-btn" id="gachaResultStaffBtn" type="button">👥 View Staff</button>
+        <button class="cafe-btn" id="gachaResultCloseBtn" type="button" style="padding:9px 16px;">Done</button>
+      </div>
+    </div>
+
+    <!-- Rates & Pity Breakdown Modal -->
+    <div class="gacha-rates-overlay" id="gachaRatesOverlay" aria-hidden="true">
+      <div class="gacha-rates-card">
+        <div class="modal-header" style="margin-bottom:8px;">
+          <h2 class="modal-title" style="font-size:1.05rem;">☕ Cloud Siphon Brew — Drop Rates &amp; Pity</h2>
+          <button class="cafe-btn" id="gachaRatesCloseBtn" type="button">✕ Close</button>
+        </div>
+        <div style="font-size:0.74rem; color:#cde2f7; line-height:1.45;">
+          Roll costs: <strong>💎 50</strong> for 1 roll, or <strong>💎 450</strong> for 10 rolls. Every pull summons a staff member from this banner. Duplicate recruits automatically <strong>Level Up</strong> your staff (up to Lv.5) and award bonus Diamonds (<strong>B: +5 💎</strong>, <strong>A: +15 💎</strong>, <strong>UR: +50 💎</strong>)!
+        </div>
+        <table class="gacha-rates-table">
+          <thead>
+            <tr><th>Rank</th><th>Employee</th><th>Base Rate (Rolls 1–43)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="staff-rarity-badge rank-ur">UR</span></td><td><strong>Chiffon</strong> — Siphon Cloud Barista</td><td><strong>1.0%</strong></td></tr>
+            <tr><td><span class="staff-rarity-badge rank-a">A</span></td><td><strong>Caramel Claire</strong> — Pastry &amp; Latte Artisan</td><td><strong>14.0%</strong></td></tr>
+            <tr><td><span class="staff-rarity-badge rank-b">B</span></td><td><strong>Matcha Hana</strong> — Tea Whisk Apprentice</td><td><strong>42.5%</strong></td></tr>
+            <tr><td><span class="staff-rarity-badge rank-b">B</span></td><td><strong>Mocha Pip</strong> — Roastery Bunny Barista</td><td><strong>42.5%</strong></td></tr>
+          </tbody>
+        </table>
+        <div style="font-size:0.78rem; font-weight:900; color:#ffe699; margin-bottom:4px;">🌈 UR Rainbow Cup Soft &amp; Hard Pity</div>
+        <div style="font-size:0.73rem; color:#d7e8fb; line-height:1.5;">
+          • Rolls <strong>1 – 43</strong>: <strong>1%</strong> UR rate<br />
+          • Roll <strong>44</strong>: <strong>20%</strong> • Roll <strong>45</strong>: <strong>30%</strong> • Roll <strong>46</strong>: <strong>40%</strong><br />
+          • Roll <strong>47</strong>: <strong>50%</strong> • Roll <strong>48</strong>: <strong>60%</strong> • Roll <strong>49</strong>: <strong>70%</strong><br />
+          • Roll <strong>50</strong>: <strong>100% GUARANTEED UR Chiffon!</strong> (Pity resets to 0 whenever UR Chiffon is pulled.)
+        </div>
+      </div>
     </div>
   </section>
 
@@ -2182,7 +2939,7 @@
           <button class="cafe-btn" id="closeMailBtn" type="button">✕ Close</button>
         </div>
       </div>
-      <div class="staff-subtitle">Claim welcome gifts &amp; special employee rewards • New staff are recruited via Gacha (Coming Soon)</div>
+      <div class="staff-subtitle">Claim welcome gifts, diamond deliveries &amp; special rewards • Recruit more staff in Gacha!</div>
       <div class="mail-list" id="mailList"></div>
     </div>
   </div>
@@ -2273,7 +3030,7 @@
 
   <!-- Optional external Firebase config for GitHub Pages hosting (edit firebase-config.js in repo!) -->
   <script src="firebase-config.js" onerror="window.__NO_EXTERNAL_FIREBASE_CFG = true"></script>
-  <script src="staff-art.js?v=3"></script>
+  <script src="staff-art.js?v=4"></script>
   <script>
     /* =========================================================================
        RABBIT HOUSE CAFÉ — 64-BIT HD CHIBI PIXEL ART ENGINE (1280 x 720 Native)
@@ -2414,7 +3171,7 @@
         }
       },
       high_roller_rabbit: {
-        // 5★ High Roller Red Rabbit — flowing crimson hair, ruby eyes, sleek black bunny suit & velvet bunny ears
+        // SSS Gamble Rabbit — flowing crimson hair, ruby eyes, sleek black bunny suit & velvet bunny ears
         outfitType: 'bunny_suit',
         hairStyle: 'long', hairBase: '#c9283e', hairDark: '#751123', hairHi: '#ff6e82',
         eyeColor: '#d92644', eyeHi: '#ff8ca0', skinBase: '#fce8dc', skinShade: '#e3bfa9',
@@ -2423,6 +3180,54 @@
           suit: '#181820', suitHi: '#383847', suitDark: '#0a0a0f',
           collar: '#ffffff', tie: '#121218', cuffs: '#ffffff',
           tights: '#453b42', shoes: '#0c0c12', accent: '#d92644'
+        }
+      },
+      chiffon: {
+        // UR Chiffon — silky pastel silver-blue hair, golden blossom clip, espresso & sky-blue laced barista vest
+        outfitType: 'staff_chiffon',
+        hairStyle: 'long', hairBase: '#bfd4ee', hairDark: '#7a98bf', hairHi: '#eef6ff',
+        eyeColor: '#2f6fc4', eyeHi: '#85c3ff', skinBase: '#fdf0e6', skinShade: '#e3cbb8',
+        accessory: 'gold_blossom',
+        outfit: {
+          shirt: '#fffaf0', vest: '#5f9bc9', vestHi: '#93c8f0', vestDark: '#4a3122',
+          apron: '#fff9ed', apronShade: '#e5d5bc', bow: '#6caee0', gold: '#f5d278',
+          pants: '#452c1e', shoes: '#361f14'
+        }
+      },
+      caramel_claire: {
+        // A Caramel Claire — honey-blonde braided bun, warm amber eyes, burgundy patisserie apron
+        outfitType: 'staff_claire',
+        hairStyle: 'wavy', hairBase: '#d9aa66', hairDark: '#996a2f', hairHi: '#ffe2a6',
+        eyeColor: '#9c5d22', eyeHi: '#e3a552', skinBase: '#fce6d4', skinShade: '#e0bfa6',
+        accessory: 'ribbon',
+        outfit: {
+          shirt: '#fffaf0', vest: '#8f303c', vestHi: '#bd4e5c', vestDark: '#5c1a23',
+          apron: '#47281a', apronShade: '#2c170e', bow: '#c98838', gold: '#f2c86b',
+          pants: '#3a2219', shoes: '#4d2b1c'
+        }
+      },
+      matcha_hana: {
+        // B Matcha Hana — chestnut bob, emerald eyes, green leaf hairclip, forest-green tea apron
+        outfitType: 'staff_hana',
+        hairStyle: 'bob', hairBase: '#7c4e33', hairDark: '#4a2b19', hairHi: '#b8805c',
+        eyeColor: '#2b8a4e', eyeHi: '#7be09b', skinBase: '#fce8d8', skinShade: '#e0c0a8',
+        accessory: 'leaf_clip',
+        outfit: {
+          shirt: '#fffdf7', vest: '#498256', vestHi: '#74b382', vestDark: '#2c5737',
+          apron: '#356642', apronShade: '#21452b', bow: '#9ad483',
+          pants: '#2f3d33', shoes: '#3b2419'
+        }
+      },
+      mocha_pip: {
+        // B Mocha Pip — caramel-mocha lop-eared barista bunny, espresso vest, forest-teal bowtie
+        outfitType: 'staff_pip',
+        hairStyle: 'short', hairBase: '#b87c4b', hairDark: '#754724', hairHi: '#e6b485',
+        eyeColor: '#9e5619', eyeHi: '#f0b156', skinBase: '#f0ccaa', skinShade: '#cfa078',
+        accessory: 'mocha_bunny_ears',
+        outfit: {
+          shirt: '#fffdf7', vest: '#4d2b19', vestHi: '#78482e', vestDark: '#2c160b',
+          apron: '#d9ae78', apronShade: '#ad804b', bow: '#2f826a', gold: '#f0c563',
+          pants: '#301c11', shoes: '#26140b'
         }
       }
     };
@@ -2519,15 +3324,17 @@
       return `rank-${STAFF_RATINGS.includes(r) ? r.toLowerCase() : 'c'}`;
     }
 
-    // Gacha-only staff roster (future gacha characters simply add entries here with their own art, theme, rating & 4 stats)
+    // Gacha-only staff roster (each character has their own non-pixel anime splash art, theme, rating & 4 stats)
     const STAFF_CATALOG = {
       high_roller_rabbit: {
         role: 'high_roller_rabbit',
         name: 'Gamble Rabbit',
         title: 'Ace of Hearts VIP Hostess',
         rating: 'SSS',
-        source: 'Gacha',
+        source: 'Mail Gift',
         artSrc: (window.STAFF_ART && window.STAFF_ART.high_roller_rabbit) || 'assets/gamble-rabbit.webp',
+        artPos: 'center 18%',
+        thumbPos: '58% 20%',
         themeBg: 'radial-gradient(circle at 50% 35%, #4a1220 0%, #1c080f 70%, #0d0408 100%)',
         // Employee 4-section speeds/skills (short clear labels for UI & future mechanics):
         // Brew = Making Coffee | Serve = Bringing Coffee to Guests | Cook = Cooking | Charm = Community Skill
@@ -2543,18 +3350,142 @@
         tipBonus: 2,
         patienceSlow: 0.16,
         desc: 'SSS crimson-haired ace hostess who charms every guest and keeps coffee flowing with lucky flair.'
+      },
+      chiffon: {
+        role: 'chiffon',
+        name: 'Chiffon',
+        title: 'Siphon Cloud Barista',
+        rating: 'UR',
+        source: 'Gacha',
+        artSrc: (window.STAFF_ART && window.STAFF_ART.chiffon) || 'assets/chiffon.webp',
+        artPos: 'center 18%',
+        thumbPos: '48% 20%',
+        themeBg: 'radial-gradient(circle at 50% 35%, #244568 0%, #122138 70%, #09101d 100%)',
+        skills: {
+          brew: 93,
+          serve: 89,
+          cook: 86,
+          charm: 94
+        },
+        speed: 148,
+        brewTime: 0.44,
+        tipBonus: 4,
+        patienceSlow: 0.24,
+        desc: 'UR prodigy siphon barista with silver-blue hair and a fluffy lop-eared companion who brews heavenly sunlit cups.'
+      },
+      caramel_claire: {
+        role: 'caramel_claire',
+        name: 'Caramel Claire',
+        title: 'Pastry & Latte Artisan',
+        rating: 'A',
+        source: 'Gacha',
+        artSrc: (window.STAFF_ART && window.STAFF_ART.caramel_claire) || 'assets/caramel-claire.webp',
+        artPos: 'center 18%',
+        thumbPos: '50% 18%',
+        themeBg: 'radial-gradient(circle at 50% 35%, #5c2620 0%, #2b1210 70%, #140808 100%)',
+        skills: {
+          brew: 64,
+          serve: 62,
+          cook: 69,
+          charm: 66
+        },
+        speed: 118,
+        brewTime: 0.78,
+        tipBonus: 1,
+        patienceSlow: 0.10,
+        desc: 'A-rank patisserie baker and latte artist who fills the café with warm caramel croissants and bright smiles.'
+      },
+      matcha_hana: {
+        role: 'matcha_hana',
+        name: 'Matcha Hana',
+        title: 'Tea Whisk Apprentice',
+        rating: 'B',
+        source: 'Gacha',
+        artSrc: (window.STAFF_ART && window.STAFF_ART.matcha_hana) || 'assets/matcha-hana.webp',
+        artPos: 'center 18%',
+        thumbPos: '52% 20%',
+        themeBg: 'radial-gradient(circle at 50% 35%, #1d4a31 0%, #0f291c 70%, #07140e 100%)',
+        skills: {
+          brew: 54,
+          serve: 50,
+          cook: 48,
+          charm: 55
+        },
+        speed: 106,
+        brewTime: 0.92,
+        tipBonus: 1,
+        patienceSlow: 0.05,
+        desc: 'B-rank cheerful tea specialist who whisks frothy sunlit matcha lattes with infectious energy.'
+      },
+      mocha_pip: {
+        role: 'mocha_pip',
+        name: 'Mocha Pip',
+        title: 'Roastery Bunny Barista',
+        rating: 'B',
+        source: 'Gacha',
+        artSrc: (window.STAFF_ART && window.STAFF_ART.mocha_pip) || 'assets/mocha-pip.webp',
+        artPos: 'center 24%',
+        thumbPos: '50% 28%',
+        themeBg: 'radial-gradient(circle at 50% 35%, #52321d 0%, #26160d 70%, #120a06 100%)',
+        skills: {
+          brew: 51,
+          serve: 56,
+          cook: 46,
+          charm: 52
+        },
+        speed: 108,
+        brewTime: 0.90,
+        tipBonus: 1,
+        patienceSlow: 0.06,
+        desc: 'B-rank dapper lop-eared bunny barista who pours silky mocha foam and zooms trays across the café.'
       }
     };
     const MAX_TOTAL_STAFF = Object.keys(STAFF_CATALOG).length;
+
+    // Featured Gacha Banner Config (UR Chiffon + 1 A + 2 B)
+    const GACHA_SINGLE_COST = 50;
+    const GACHA_TEN_COST = 450;
+    const GACHA_HARD_PITY = 50;
+    const GACHA_SOFT_PITY_RATES = {
+      44: 0.20,
+      45: 0.30,
+      46: 0.40,
+      47: 0.50,
+      48: 0.60,
+      49: 0.70,
+      50: 1.00
+    };
+    const GACHA_BANNER_POOL = [
+      { role: 'chiffon',        tier: 'UR', baseRate: 1.0,  dupDiamonds: 50 },
+      { role: 'caramel_claire', tier: 'A',  baseRate: 14.0, dupDiamonds: 15 },
+      { role: 'matcha_hana',    tier: 'B',  baseRate: 42.5, dupDiamonds: 5  },
+      { role: 'mocha_pip',      tier: 'B',  baseRate: 42.5, dupDiamonds: 5  }
+    ];
+
+    function getGachaUrRate(rollNumber) {
+      const n = Math.max(1, Math.floor(Number(rollNumber) || 1));
+      if (n >= GACHA_HARD_PITY) return 1.0;
+      if (GACHA_SOFT_PITY_RATES[n] !== undefined) return GACHA_SOFT_PITY_RATES[n];
+      return 0.01;
+    }
 
     const MAIL_CATALOG = [
       {
         id: 'welcome_high_roller_rabbit',
         title: 'Welcome Gift: SSS Gamble Rabbit',
         sender: 'Rabbit House Management',
-        body: 'The Gacha section is still being prepared! Please accept this complimentary SSS café employee to join your staff right away.',
+        body: 'Welcome to Rabbit House Café! Please accept this complimentary SSS café employee to join your staff right away.',
         rewardType: 'staff',
         staffRole: 'high_roller_rabbit'
+      },
+      {
+        id: 'vip_diamonds_lehoanggiabao1053',
+        title: 'Special Delivery: 4,500 Diamonds',
+        sender: 'Rabbit House Management',
+        body: 'Thank you for managing Rabbit House Café! Enjoy this special 4,500 💎 Diamond gift for the new UR Chiffon Gacha banner.',
+        rewardType: 'diamonds',
+        diamonds: 4500,
+        targetEmail: 'lehoanggiabao1053@gmail.com'
       }
     ];
 
@@ -2852,6 +3783,23 @@
         } catch (e) {}
         this.tone(1568, 'sine', 0.14, 0.06, 0.02);
         this.tone(2093, 'sine', 0.22, 0.055, 0.06);
+      },
+      gachaPour() {
+        this.steam();
+        this.tone(523, 'sine', 0.16, 0.05, 0);
+        this.tone(659, 'sine', 0.16, 0.05, 0.12);
+        this.tone(784, 'sine', 0.22, 0.055, 0.24);
+      },
+      gachaReveal(isA = false) {
+        this.tone(isA ? 659 : 523, 'triangle', 0.14, 0.075, 0);
+        this.tone(isA ? 880 : 659, 'triangle', 0.16, 0.075, 0.07);
+        this.tone(isA ? 1318 : 988, 'sine', 0.28, 0.08, 0.15);
+      },
+      gachaUR() {
+        const notes = [523, 659, 784, 1046, 1318, 1568, 2093];
+        notes.forEach((f, idx) => {
+          this.tone(f, idx < 3 ? 'triangle' : 'sine', 0.26 + idx * 0.03, 0.075, idx * 0.065);
+        });
       }
     };
 
@@ -3287,6 +4235,11 @@
       accountModalOpen: false,
       questModalOpen: false,
       claimedMail: {},
+      gachaPity: 0,
+      gachaPreviewRole: 'chiffon',
+      gachaAnimating: false,
+      gachaResultOpen: false,
+      gachaRatesOpen: false,
       selectedStaffRole: null,
       staffArtOnly: false,
       viewMode: 'perspective',
@@ -4803,6 +5756,23 @@
         fillEllipse(cx - 7.2, 19.8, 1.9, 7.6, '#38384a', -0.26);
         fillEllipse(cx + 8.0, 20.5, 4.2, 10.6, '#16161f', 0.34);
         fillEllipse(cx + 7.7, 20.8, 1.9, 7.0, '#38384a', 0.34);
+      } else if (preset.accessory === 'gold_blossom' && !isBack) {
+        // Chiffon's delicate golden cherry-blossom & pearl side hairpin
+        fillEllipse(cx - 12.2, 37.5, 4.0, 3.6, '#ffe588');
+        fillEllipse(cx - 12.2, 37.5, 1.8, 1.8, '#ffffff');
+        fillEllipse(cx - 14.5, 40.5, 1.6, 1.6, '#ffd278');
+      } else if (preset.accessory === 'leaf_clip' && !isBack) {
+        // Matcha Hana's fresh sage-green twin tea-leaf hairclip
+        fillEllipse(cx + 11.5, 37.5, 4.2, 2.0, '#62b86d', -0.45);
+        fillEllipse(cx + 14.0, 39.2, 3.4, 1.7, '#9ae694', 0.25);
+      } else if (preset.accessory === 'mocha_bunny_ears') {
+        // Mocha Pip's adorable floppy caramel lop bunny ears + tiny espresso barista cap
+        fillEllipse(cx - 16.5, 42.5, 4.8, 10.5, '#a86b3d', 0.28);
+        fillEllipse(cx - 16.0, 44.0, 2.2, 6.2, '#f0b6ac', 0.28);
+        fillEllipse(cx + 16.5, 42.5, 4.8, 10.5, '#a86b3d', -0.28);
+        fillEllipse(cx + 16.0, 44.0, 2.2, 6.2, '#f0b6ac', -0.28);
+        fillEllipse(cx + 3.0, 26.5, 9.2, 4.4, '#4a2816', 0.14);
+        fillEllipse(cx + 1.0, 25.5, 2.4, 2.0, '#f2c866');
       }
 
       // I. Iconic Fluffy Tippy Perched on Chino's Head!! (Just like sprite #4 in reference!)
@@ -5258,39 +6228,68 @@
     }
 
     // Staff can only be recruited from Gacha or special Mail gifts
-    function grantStaffCharacter(role) {
+    function grantStaffCharacter(role, allowLevelUp = false) {
       const spec = STAFF_CATALOG[role];
-      if (!spec) return false;
+      if (!spec) return null;
       const existing = getStaffByRole(role);
       if (!existing) {
         spawnStaffMember(role, 1);
+        state.selectedStaffRole = role;
+        return { isNew: true, leveledUp: false, level: 1 };
+      }
+      let leveledUp = false;
+      if (allowLevelUp && existing.level < MAX_STAFF_LEVEL) {
+        existing.level = Math.min(MAX_STAFF_LEVEL, (existing.level || 1) + 1);
+        const st = getStaffStats(role, existing.level);
+        existing.brewTotal = st.brewTime;
+        leveledUp = true;
       }
       state.selectedStaffRole = role;
-      return true;
+      return { isNew: false, leveledUp, level: existing.level || 1 };
+    }
+
+    function getVisibleMails() {
+      const userEmail = (typeof CloudSave !== 'undefined' && CloudSave && CloudSave.user && CloudSave.user.email)
+        ? String(CloudSave.user.email).trim().toLowerCase()
+        : '';
+      return MAIL_CATALOG.filter((m) => {
+        if (!m.targetEmail) return true;
+        return userEmail !== '' && userEmail === String(m.targetEmail).trim().toLowerCase();
+      });
     }
 
     function getUnclaimedMailCount() {
       let n = 0;
-      MAIL_CATALOG.forEach((m) => {
+      getVisibleMails().forEach((m) => {
         if (!state.claimedMail[m.id]) n++;
       });
       return n;
     }
 
     function claimMailGift(mailId, silent = false) {
-      const mail = MAIL_CATALOG.find((m) => m.id === mailId);
+      const mail = getVisibleMails().find((m) => m.id === mailId);
       if (!mail || state.claimedMail[mail.id]) return false;
       state.claimedMail[mail.id] = true;
       if (mail.rewardType === 'staff' && mail.staffRole) {
-        grantStaffCharacter(mail.staffRole);
+        grantStaffCharacter(mail.staffRole, false);
+      } else if (mail.rewardType === 'diamonds' && mail.diamonds > 0) {
+        state.diamonds += Math.floor(mail.diamonds);
+        state.displayDiamonds = state.diamonds;
       }
       if (!silent) {
         const spec = mail.staffRole ? STAFF_CATALOG[mail.staffRole] : null;
-        AudioSFX.hire();
-        showToast(spec ? `🎁 Claimed [${spec.rating}] ${spec.name}! Check Staff!` : `🎁 Claimed ${mail.title}!`, true);
+        if (mail.rewardType === 'diamonds' && mail.diamonds > 0) {
+          AudioSFX.diamond();
+          bumpDiamondPill();
+          showToast(`🎁 Claimed 💎 +${mail.diamonds.toLocaleString()} Diamonds!`, true);
+        } else {
+          AudioSFX.hire();
+          showToast(spec ? `🎁 Claimed [${spec.rating}] ${spec.name}! Check Staff!` : `🎁 Claimed ${mail.title}!`, true);
+        }
         updateHUD();
         renderMailModal();
         if (state.activeScreen === 'staff') renderStaffScreenUI();
+        if (state.activeScreen === 'gacha' && typeof renderGachaScreenUI === 'function') renderGachaScreenUI();
         CloudSave.markDirty(true);
       }
       return true;
@@ -5298,10 +6297,12 @@
 
     function claimAllMailGifts() {
       let claimedCount = 0;
+      let totalDiamonds = 0;
       let lastSpec = null;
-      MAIL_CATALOG.forEach((m) => {
+      getVisibleMails().forEach((m) => {
         if (!state.claimedMail[m.id] && claimMailGift(m.id, true)) {
           claimedCount++;
+          if (m.rewardType === 'diamonds' && m.diamonds > 0) totalDiamonds += Math.floor(m.diamonds);
           if (m.staffRole && STAFF_CATALOG[m.staffRole]) lastSpec = STAFF_CATALOG[m.staffRole];
         }
       });
@@ -5309,16 +6310,25 @@
         showToast('All mail gifts have already been claimed!', false);
         return;
       }
-      AudioSFX.hire();
-      showToast(
-        claimedCount === 1 && lastSpec
-          ? `🎁 Claimed [${lastSpec.rating}] ${lastSpec.name}! Check Staff!`
-          : `🎁 Claimed ${claimedCount} mail gifts!`,
-        true
-      );
+      if (totalDiamonds > 0) {
+        AudioSFX.diamond();
+        bumpDiamondPill();
+      } else {
+        AudioSFX.hire();
+      }
+      if (claimedCount === 1 && totalDiamonds > 0) {
+        showToast(`🎁 Claimed 💎 +${totalDiamonds.toLocaleString()} Diamonds!`, true);
+      } else if (claimedCount === 1 && lastSpec) {
+        showToast(`🎁 Claimed [${lastSpec.rating}] ${lastSpec.name}! Check Staff!`, true);
+      } else if (totalDiamonds > 0) {
+        showToast(`🎁 Claimed ${claimedCount} gifts (+💎${totalDiamonds.toLocaleString()})!`, true);
+      } else {
+        showToast(`🎁 Claimed ${claimedCount} mail gifts!`, true);
+      }
       updateHUD();
       renderMailModal();
       if (state.activeScreen === 'staff') renderStaffScreenUI();
+      if (state.activeScreen === 'gacha' && typeof renderGachaScreenUI === 'function') renderGachaScreenUI();
       CloudSave.markDirty(true);
     }
 
@@ -8216,117 +9226,93 @@
         if (!cvs) return;
         const vw = Math.max(320, window.innerWidth || 640);
         const vh = Math.max(240, window.innerHeight || 360);
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const cw = Math.round(vw * dpr);
+        const ch = Math.round(vh * dpr);
 
-        // Higher-resolution crisp pixel art (640x360 at 16:9 landscape; adaptive square pixels!)
-        let logicalW, logicalH;
-        if (vw >= vh) {
-          logicalH = 360;
-          logicalW = Math.max(540, Math.min(760, Math.round(logicalH * (vw / vh))));
-        } else {
-          logicalW = 480;
-          logicalH = Math.max(360, Math.min(720, Math.round(logicalW * (vh / vw))));
+        if (cvs.width !== cw || cvs.height !== ch) {
+          cvs.width = cw;
+          cvs.height = ch;
         }
-
-        if (cvs.width !== logicalW || cvs.height !== logicalH) {
-          cvs.width = logicalW;
-          cvs.height = logicalH;
-        }
-        if (gachaState.cacheW !== logicalW || gachaState.cacheH !== logicalH || !gachaState.bgLayer) {
-          rebuildGachaScene(logicalW, logicalH);
+        if (!gachaState.ambientInit || gachaState.cacheW !== vw || gachaState.cacheH !== vh) {
+          gachaState.cacheW = vw;
+          gachaState.cacheH = vh;
+          gachaState.ambientInit = true;
+          gachaState.ambientPetals = Array.from({ length: 28 }, () => ({
+            x: Math.random() * vw,
+            y: Math.random() * vh,
+            vx: -18 - Math.random() * 24,
+            vy: 16 + Math.random() * 22,
+            size: 4 + Math.random() * 6,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 2.2,
+            phase: Math.random() * Math.PI * 2,
+            col: Math.random() < 0.55 ? '#ffd6e6' : '#ffeef5'
+          }));
+          gachaState.ambientMotes = Array.from({ length: 34 }, () => ({
+            x: Math.random() * vw,
+            y: Math.random() * vh,
+            r: 1.5 + Math.random() * 3.2,
+            vy: -10 - Math.random() * 14,
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.6 + Math.random() * 2.4,
+            col: Math.random() < 0.6 ? '#fff2b8' : '#b8e8ff'
+          }));
         }
 
         gachaState.time += dt;
         const g = cvs.getContext('2d');
-        g.imageSmoothingEnabled = false;
-
-        // 1) Sky, Clouds, Town & Courtyard
-        g.drawImage(gachaState.bgLayer, 0, 0);
-
-        // Diagonal luminous sunlit rays (soft crisp dither glow from top-left)
-        const rayAlpha = 0.09 + Math.sin(gachaState.time * 1.1) * 0.025;
         g.save();
-        g.fillStyle = `rgba(255, 252, 232, ${rayAlpha.toFixed(3)})`;
-        for (let r = 0; r < 3; r++) {
-          const rx = Math.round(logicalW * (0.08 + r * 0.22));
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.clearRect(0, 0, vw, vh);
+
+        // Soft drifting golden sparkles
+        gachaState.ambientMotes.forEach((m) => {
+          m.y += m.vy * dt;
+          if (m.y < -10) { m.y = vh + 10; m.x = Math.random() * vw; }
+          const tw = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(gachaState.time * m.speed + m.phase), 2);
+          const mx = m.x + Math.sin(gachaState.time * 0.8 + m.phase) * 14;
+          g.globalAlpha = tw * 0.78;
+          g.fillStyle = m.col;
           g.beginPath();
-          g.moveTo(rx, 0);
-          g.lineTo(rx + 64, 0);
-          g.lineTo(rx + 210, logicalH);
-          g.lineTo(rx + 126, logicalH);
-          g.closePath();
+          g.arc(mx, m.y, m.r, 0, Math.PI * 2);
           g.fill();
-        }
+          if (tw > 0.78) {
+            g.strokeStyle = '#ffffff';
+            g.lineWidth = 1;
+            g.beginPath();
+            g.moveTo(mx - m.r * 2.1, m.y);
+            g.lineTo(mx + m.r * 2.1, m.y);
+            g.moveTo(mx, m.y - m.r * 2.1);
+            g.lineTo(mx, m.y + m.r * 2.1);
+            g.stroke();
+          }
+        });
+
+        // Graceful falling cherry blossom petals
+        gachaState.ambientPetals.forEach((p) => {
+          p.x += (p.vx + Math.sin(gachaState.time * 1.3 + p.phase) * 14) * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vrot * dt;
+          if (p.y > vh + 14) { p.y = -12; p.x = Math.random() * (vw + 140); }
+          if (p.x < -18) { p.x = vw + 14; p.y = Math.random() * (vh * 0.7); }
+          g.save();
+          g.translate(p.x, p.y);
+          g.rotate(p.rot);
+          g.globalAlpha = 0.72;
+          g.fillStyle = p.col;
+          g.beginPath();
+          g.ellipse(0, 0, p.size, p.size * 0.52, 0, 0, Math.PI * 2);
+          g.fill();
+          g.restore();
+        });
+
         g.restore();
 
-        // 2) Sakura Tree Back Canopy
-        g.drawImage(gachaState.treeBackLayer, 0, 0);
-
-        // 3) Distant tumbling petals (behind trunk)
-        gachaState.petals.forEach((p) => {
-          p.x += (p.vx + Math.sin(gachaState.time * 1.4 + p.phase) * 9) * dt;
-          p.y += p.vy * dt;
-          if (p.y > logicalH + 8) { p.y = -6; p.x = Math.random() * (logicalW + 90); }
-          if (p.x < -10) { p.x = logicalW + 8; p.y = Math.random() * (logicalH * 0.75); }
-          if (p.depth === 0) {
-            const sx = Math.round(p.x), sy = Math.round(p.y);
-            px(g, sx, sy, 2, 2, p.col);
-          }
-        });
-
-        // 4) KAFŪ CHINO PEEKING SHYLY BEHIND RIGHT SIDE OF SAKURA TRUNK!
-        //    Subtle quantized 1-2px shy peek-out lean + periodic natural eye blink!
-        const peekWave = Math.sin(gachaState.time * 1.05);
-        const peekShiftX = Math.round(peekWave * 2); // crisp integer pixel sway
-        const peekShiftY = Math.sin(gachaState.time * 2.1) > 0.4 ? -1 : 0;
-        const blinkMod = gachaState.time % 4.3;
-        const chinoSprite = blinkMod > 4.14 ? gachaState.chinoBlink : gachaState.chinoOpen;
-        g.drawImage(
-          chinoSprite,
-          gachaState.chinoAnchorX + peekShiftX,
-          gachaState.chinoAnchorY + peekShiftY
-        );
-
-        // 5) Foreground Sakura Trunk & Overhead Canopy (cleanly masks left ~62% of Chino!)
-        g.drawImage(gachaState.treeFrontLayer, 0, 0);
-
-        // 6) Chino's tiny porcelain fingertips gripping the front right edge of the tree bark!
-        g.drawImage(
-          gachaState.chinoHand,
-          gachaState.chinoAnchorX + 36 + Math.min(1, Math.max(-1, peekShiftX)),
-          gachaState.chinoAnchorY + 84 + peekShiftY
-        );
-
-        // 7) Wooden "Coming Soon" Garden Signboard on the right courtyard
-        g.drawImage(gachaState.signLayer, 0, 0);
-
-        // 8) Midground & Foreground animated pixel sakura petals + twinkling sunlit sparkles
-        gachaState.petals.forEach((p) => {
-          if (p.depth === 0) return;
-          const sx = Math.round(p.x);
-          const sy = Math.round(p.y);
-          const flip = Math.sin(gachaState.time * p.spin + p.phase) > 0;
-          if (p.depth === 1) {
-            px(g, sx, sy, flip ? 3 : 2, flip ? 2 : 3, p.col);
-            px(g, sx, sy, 1, 1, '#ffffff');
-          } else {
-            px(g, sx, sy, flip ? 4 : 3, flip ? 3 : 4, p.col);
-            px(g, sx + 1, sy, 2, 1, '#fff8fb');
-            px(g, sx, sy + 2, 2, 1, '#e678a8');
-          }
-        });
-
-        gachaState.motes.forEach((m) => {
-          const tw = Math.sin(gachaState.time * m.speed + m.phase);
-          if (tw > 0.45) {
-            const mx = Math.round(m.x + Math.sin(gachaState.time * 0.6 + m.phase) * 6);
-            const my = Math.round(m.y - ((gachaState.time * 5 + m.phase * 14) % 24));
-            if (tw > 0.8) {
-              px(g, mx - 1, my, 3, 1, '#e8fbff');
-              px(g, mx, my - 1, 1, 3, '#e8fbff');
-            }
-            px(g, mx, my, 1, 1, '#ffffff');
-          }
-        });
+        // Advance interactive Coffee Cup summon animation when active
+        if (state.gachaAnimating && typeof GachaSystem !== 'undefined') {
+          GachaSystem.tickAnimation(dt);
+        }
       }
 
       // -----------------------------------------------------------------------
@@ -8684,7 +9670,7 @@
 
       const owned = state.staff.filter((s) => !!STAFF_CATALOG[s.role]);
       if (countPill) {
-        countPill.textContent = `👥 Staff: ${owned.length} • Recruit via Gacha`;
+        countPill.textContent = `👥 Staff: ${owned.length} / ${MAX_TOTAL_STAFF} • Recruit via Gacha`;
       }
 
       if (owned.length === 0) {
@@ -8715,21 +9701,26 @@
       if (artImg) {
         if (artImg.getAttribute('src') !== spec.artSrc) artImg.src = spec.artSrc;
         artImg.alt = `${spec.name} — ${spec.title}`;
+        artImg.style.objectPosition = state.staffArtOnly ? 'center center' : (spec.artPos || 'center 18%');
       }
 
-      // Populate left roster rail so players can switch between future Gacha employees
+      // Populate left roster rail so players can switch between owned Gacha/Mail employees
       if (rail) {
         rail.innerHTML = '';
         owned.forEach((m) => {
           const sp = STAFF_CATALOG[m.role];
           if (!sp) return;
+          const lv = Math.max(1, Math.min(MAX_STAFF_LEVEL, Math.floor(m.level || 1)));
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `staff-roster-card${m.role === spec.role ? ' selected' : ''}`;
           btn.innerHTML = `
-            <img class="staff-roster-thumb" src="${sp.artSrc}" alt="${sp.name}" />
+            <img class="staff-roster-thumb" src="${sp.artSrc}" alt="${sp.name}" style="object-position:${sp.thumbPos || '50% 20%'};" />
             <div class="staff-roster-meta">
-              <div class="staff-roster-rank ${getRatingBadgeClass(sp.rating)}">${sp.rating}</div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <span class="staff-roster-rank ${getRatingBadgeClass(sp.rating)}">${sp.rating}</span>
+                ${lv > 1 ? `<span style="font-size:0.58rem;font-weight:900;color:#ffe699;">Lv.${lv}</span>` : ''}
+              </div>
               <div class="staff-roster-name">${sp.name}</div>
             </div>
           `;
@@ -8743,22 +9734,35 @@
           });
           rail.appendChild(btn);
         });
-        const lockHint = document.createElement('div');
-        lockHint.className = 'staff-roster-locked';
-        lockHint.innerHTML = '<span>🌸</span><span>More staff via Gacha (Coming Soon)</span>';
-        rail.appendChild(lockHint);
+        if (owned.length < MAX_TOTAL_STAFF) {
+          const gachaBtn = document.createElement('button');
+          gachaBtn.type = 'button';
+          gachaBtn.className = 'staff-roster-locked';
+          gachaBtn.style.cursor = 'pointer';
+          gachaBtn.style.fontFamily = 'inherit';
+          gachaBtn.style.textAlign = 'left';
+          gachaBtn.innerHTML = '<span>🌸</span><span>Recruit more in Gacha!</span>';
+          gachaBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openGachaScreen();
+          });
+          rail.appendChild(gachaBtn);
+        }
       }
 
       // Populate bottom 1/3 stat board (Brew, Serve, Cook, Charm)
       const rarityEl = document.getElementById('staffHeroRarity');
       const nameEl = document.getElementById('staffHeroName');
       const titleEl = document.getElementById('staffHeroTitle');
+      const statusEl = document.getElementById('staffHeroStatus');
+      const activeLv = Math.max(1, Math.min(MAX_STAFF_LEVEL, Math.floor(activeMember.level || 1)));
       if (rarityEl) {
         rarityEl.textContent = spec.rating;
         rarityEl.className = `staff-rarity-badge ${getRatingBadgeClass(spec.rating)}`;
       }
       if (nameEl) nameEl.textContent = spec.name;
       if (titleEl) titleEl.textContent = spec.title;
+      if (statusEl) statusEl.textContent = activeLv > 1 ? `☕ Working in Café • Lv.${activeLv}` : '☕ Working in Café';
 
       const sk = spec.skills || { brew: 75, serve: 75, cook: 75, charm: 75 };
       [
@@ -8783,12 +9787,724 @@
       if (staffEl) staffEl.classList.toggle('art-only', state.staffArtOnly);
     }
 
+    // -------------------------------------------------------------------------
+    // 15B. CAFÉ GACHA BANNER, PITY ENGINE & RAINBOW COFFEE-CUP ANIMATION
+    // -------------------------------------------------------------------------
+    const GachaSystem = {
+      animTime: 0,
+      animDuration: 2.68,
+      animTier: 'B', // 'B' | 'A' | 'UR'
+      pendingPulls: [],
+      urChimePlayed: false,
+      revealChimePlayed: false,
+      sparkles: [],
+
+      renderUI() {
+        const previewRole = STAFF_CATALOG[state.gachaPreviewRole] ? state.gachaPreviewRole : 'chiffon';
+        state.gachaPreviewRole = previewRole;
+        const spec = STAFF_CATALOG[previewRole];
+
+        const stage = document.getElementById('gachaBannerStage');
+        const img = document.getElementById('gachaBannerArt');
+        if (stage && spec.themeBg) stage.style.background = spec.themeBg;
+        if (img) {
+          if (img.getAttribute('src') !== spec.artSrc) img.src = spec.artSrc;
+          img.alt = `${spec.name} — ${spec.title}`;
+          img.style.objectPosition = spec.artPos || 'center 20%';
+        }
+
+        const rarityEl = document.getElementById('gachaHeroRarity');
+        const nameEl = document.getElementById('gachaHeroName');
+        const titleEl = document.getElementById('gachaHeroTitle');
+        const statsEl = document.getElementById('gachaHeroStats');
+        if (rarityEl) {
+          rarityEl.textContent = spec.rating;
+          rarityEl.className = `staff-rarity-badge ${getRatingBadgeClass(spec.rating)}`;
+        }
+        if (nameEl) nameEl.textContent = spec.name;
+        if (titleEl) titleEl.textContent = spec.title;
+        if (statsEl && spec.skills) {
+          statsEl.innerHTML = `
+            <span class="gacha-stat-pill">☕ Brew ${spec.skills.brew}</span>
+            <span class="gacha-stat-pill">🏃 Serve ${spec.skills.serve}</span>
+            <span class="gacha-stat-pill">🍳 Cook ${spec.skills.cook}</span>
+            <span class="gacha-stat-pill">✨ Charm ${spec.skills.charm}</span>
+          `;
+        }
+
+        // Update Pity Pill & Live UR Drop Rate
+        const pity = Math.max(0, Math.min(GACHA_HARD_PITY - 1, Math.floor(state.gachaPity || 0)));
+        const nextRollNum = pity + 1;
+        const nextRatePct = Math.round(getGachaUrRate(nextRollNum) * 100);
+        const pityPill = document.getElementById('gachaPityPill');
+        const pityCountEl = document.getElementById('gachaPityCount');
+        const nextRateEl = document.getElementById('gachaNextRate');
+        if (pityCountEl) pityCountEl.textContent = String(pity);
+        if (nextRateEl) nextRateEl.textContent = nextRollNum >= GACHA_HARD_PITY ? '100% GUARANTEED!' : `${nextRatePct}%`;
+        if (pityPill) {
+          pityPill.classList.toggle('soft-pity', nextRollNum >= 44 && nextRollNum < GACHA_HARD_PITY);
+          pityPill.classList.toggle('hard-pity', nextRollNum >= GACHA_HARD_PITY);
+        }
+
+        // Render clickable 4-character Banner Pool Strip
+        const strip = document.getElementById('gachaPoolStrip');
+        if (strip) {
+          strip.innerHTML = '';
+          GACHA_BANNER_POOL.forEach((entry) => {
+            const sp = STAFF_CATALOG[entry.role];
+            if (!sp) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `gacha-pool-chip${entry.role === previewRole ? ' active' : ''}`;
+            btn.innerHTML = `
+              <img src="${sp.artSrc}" alt="${sp.name}" style="object-position:${sp.thumbPos || '50% 20%'};" />
+              <div class="gacha-pool-chip-meta">
+                <div class="gacha-pool-chip-top">
+                  <span class="staff-roster-rank ${getRatingBadgeClass(sp.rating)}">${sp.rating}</span>
+                  <span class="gacha-pool-chip-rate">${entry.baseRate}%</span>
+                </div>
+                <div class="gacha-pool-chip-name">${sp.name}</div>
+              </div>
+            `;
+            btn.addEventListener('click', () => {
+              if (state.gachaPreviewRole !== entry.role) {
+                AudioSFX.clink();
+                state.gachaPreviewRole = entry.role;
+                this.renderUI();
+              }
+            });
+            strip.appendChild(btn);
+          });
+        }
+
+        // Affordability indicator on Roll x1 and Roll x10 buttons
+        const can1 = state.diamonds >= GACHA_SINGLE_COST;
+        const can10 = state.diamonds >= GACHA_TEN_COST;
+        ['gachaRoll1Btn', 'gachaAgain1Btn'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('unaffordable', !can1);
+        });
+        ['gachaRoll10Btn', 'gachaAgain10Btn'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('unaffordable', !can10);
+        });
+      },
+
+      rollOne() {
+        const nextRollNum = Math.max(0, Math.floor(state.gachaPity || 0)) + 1;
+        const urRate = getGachaUrRate(nextRollNum);
+        let chosenEntry;
+        if (Math.random() < urRate) {
+          chosenEntry = GACHA_BANNER_POOL[0]; // UR Chiffon
+          state.gachaPity = 0;
+        } else {
+          state.gachaPity = nextRollNum;
+          // Distribute remaining non-UR chance across 1 A (14) and 2 B (42.5 + 42.5)
+          const u = Math.random() * 99;
+          if (u < 14) chosenEntry = GACHA_BANNER_POOL[1];         // A: Caramel Claire
+          else if (u < 56.5) chosenEntry = GACHA_BANNER_POOL[2];  // B: Matcha Hana
+          else chosenEntry = GACHA_BANNER_POOL[3];                // B: Mocha Pip
+        }
+        const grant = grantStaffCharacter(chosenEntry.role, true) || { isNew: true, leveledUp: false, level: 1 };
+        let bonusDiamonds = 0;
+        if (!grant.isNew) {
+          bonusDiamonds = chosenEntry.dupDiamonds || 5;
+          state.diamonds += bonusDiamonds;
+          state.displayDiamonds = state.diamonds;
+        }
+        return {
+          role: chosenEntry.role,
+          tier: chosenEntry.tier,
+          rollNumber: nextRollNum,
+          isNew: grant.isNew,
+          leveledUp: grant.leveledUp,
+          level: grant.level,
+          bonusDiamonds
+        };
+      },
+
+      executeRoll(count) {
+        if (state.gachaAnimating) return;
+        const rolls = count === 10 ? 10 : 1;
+        const cost = rolls === 10 ? GACHA_TEN_COST : GACHA_SINGLE_COST;
+        AudioSFX.init();
+
+        if (state.diamonds < cost) {
+          AudioSFX.wrong();
+          showToast(`Need 💎 ${cost} Diamonds for ${rolls}× Roll! (You have 💎 ${state.diamonds})`, false);
+          return;
+        }
+
+        // Hide previous result/rates overlay before starting new coffee cup brew
+        this.closeResultOverlay();
+        this.closeRatesModal();
+
+        // Deduct cost upfront & execute all rolls deterministically
+        state.diamonds -= cost;
+        state.displayDiamonds = state.diamonds;
+
+        const pulls = [];
+        for (let i = 0; i < rolls; i++) {
+          pulls.push(this.rollOne());
+        }
+
+        bumpDiamondPill();
+        updateHUD();
+        this.renderUI();
+        CloudSave.markDirty(true);
+
+        // Determine highest pulled tier for the Café Coffee Cup animation (UR -> RAINBOW CUP!)
+        let bestTier = 'B';
+        if (pulls.some((p) => p.tier === 'UR')) bestTier = 'UR';
+        else if (pulls.some((p) => p.tier === 'A')) bestTier = 'A';
+
+        this.startAnimation(pulls, bestTier);
+      },
+
+      startAnimation(pulls, bestTier) {
+        this.pendingPulls = pulls;
+        this.animTier = bestTier;
+        this.animTime = 0;
+        this.animDuration = bestTier === 'UR' ? 3.15 : 2.35;
+        this.urChimePlayed = false;
+        this.revealChimePlayed = false;
+        this.sparkles = Array.from({ length: 68 }, () => ({
+          angle: Math.random() * Math.PI * 2,
+          dist: 35 + Math.random() * 210,
+          speed: 0.7 + Math.random() * 1.9,
+          size: 2.5 + Math.random() * 5.5,
+          hue: Math.random() * 360,
+          phase: Math.random() * Math.PI * 2
+        }));
+
+        state.gachaAnimating = true;
+        const overlay = document.getElementById('gachaAnimOverlay');
+        const cap = document.getElementById('gachaAnimCaption');
+        if (overlay) {
+          overlay.classList.add('open');
+          overlay.setAttribute('aria-hidden', 'false');
+        }
+        if (cap) {
+          cap.className = 'gacha-anim-caption';
+          cap.textContent = '☕ Brewing your café cup…';
+        }
+        AudioSFX.gachaPour();
+        this.drawCoffeeCupScene();
+      },
+
+      skipAnimation() {
+        if (!state.gachaAnimating) return;
+        const pulls = this.pendingPulls;
+        this.stopAnimation();
+        this.showResults(pulls);
+      },
+
+      stopAnimation() {
+        state.gachaAnimating = false;
+        const overlay = document.getElementById('gachaAnimOverlay');
+        if (overlay) {
+          overlay.classList.remove('open');
+          overlay.setAttribute('aria-hidden', 'true');
+        }
+      },
+
+      tickAnimation(dt) {
+        if (!state.gachaAnimating) return;
+        this.animTime += Math.min(0.05, Math.max(0.001, dt));
+        const cap = document.getElementById('gachaAnimCaption');
+
+        if (this.animTier === 'UR' && this.animTime >= 1.18 && !this.urChimePlayed) {
+          this.urChimePlayed = true;
+          AudioSFX.gachaUR();
+          if (cap) {
+            cap.className = 'gacha-anim-caption rainbow';
+            cap.textContent = '🌈 RAINBOW CUP! UR CHIFFON APPEARS! ✨';
+          }
+        } else if (this.animTier !== 'UR' && this.animTime >= 1.12 && !this.revealChimePlayed) {
+          this.revealChimePlayed = true;
+          AudioSFX.gachaReveal(this.animTier === 'A');
+          if (cap) {
+            cap.textContent = this.animTier === 'A'
+              ? '✨ Golden Sapphire Aroma! A-Rank Recruit!'
+              : '☕ Warm Café Aroma! Fresh Recruit Ready!';
+          }
+        }
+
+        this.drawCoffeeCupScene();
+
+        if (this.animTime >= this.animDuration) {
+          const pulls = this.pendingPulls;
+          this.stopAnimation();
+          this.showResults(pulls);
+        }
+      },
+
+      drawCoffeeCupScene() {
+        const cvs = document.getElementById('gachaCupCanvas');
+        if (!cvs) return;
+        const vw = Math.max(320, window.innerWidth || 640);
+        const vh = Math.max(240, window.innerHeight || 360);
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const cw = Math.round(vw * dpr);
+        const ch = Math.round(vh * dpr);
+        if (cvs.width !== cw || cvs.height !== ch) {
+          cvs.width = cw;
+          cvs.height = ch;
+        }
+
+        const ctx = cvs.getContext('2d');
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const t = this.animTime;
+        const dur = this.animDuration;
+        const isUR = this.animTier === 'UR';
+        const isA = this.animTier === 'A';
+        const isRainbowPhase = isUR && t >= 1.18;
+        const awakenT = Math.max(0, Math.min(1, (t - 1.08) / 0.85));
+        const flashT = Math.max(0, (t - (dur - 0.42)) / 0.42);
+        const cx = vw * 0.5;
+        const cy = vh * 0.52;
+        const sc = Math.min(vw / 720, vh / 460, 1.35);
+
+        // 1) Rich Café Stage Background
+        const bgGrad = ctx.createRadialGradient(cx, cy - 20 * sc, 20 * sc, cx, cy, Math.max(vw, vh) * 0.72);
+        if (isRainbowPhase) {
+          const hue = (t * 140) % 360;
+          bgGrad.addColorStop(0, `hsla(${hue}, 72%, 34%, 1)`);
+          bgGrad.addColorStop(0.45, `hsla(${(hue + 55) % 360}, 62%, 18%, 1)`);
+          bgGrad.addColorStop(1, '#090916');
+        } else if (isA && t >= 1.08) {
+          bgGrad.addColorStop(0, '#234a78');
+          bgGrad.addColorStop(0.5, '#13213d');
+          bgGrad.addColorStop(1, '#080c18');
+        } else {
+          bgGrad.addColorStop(0, '#3a241b');
+          bgGrad.addColorStop(0.55, '#1c1215');
+          bgGrad.addColorStop(1, '#0b0910');
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, vw, vh);
+
+        // 2) Rotating Light Sunburst Rays behind Cup
+        if (awakenT > 0) {
+          ctx.save();
+          ctx.translate(cx, cy - 10 * sc);
+          ctx.rotate(t * (isRainbowPhase ? 0.95 : 0.35));
+          const rayCount = isRainbowPhase ? 16 : 10;
+          for (let i = 0; i < rayCount; i++) {
+            const ang = (i / rayCount) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.arc(0, 0, Math.max(vw, vh) * 0.75, ang, ang + (Math.PI / rayCount) * 0.78);
+            ctx.closePath();
+            if (isRainbowPhase) {
+              const rHue = (i * (360 / rayCount) + t * 220) % 360;
+              ctx.fillStyle = `hsla(${rHue}, 95%, 68%, ${(0.22 * awakenT).toFixed(3)})`;
+            } else if (isA) {
+              ctx.fillStyle = `rgba(122, 206, 255, ${(0.16 * awakenT).toFixed(3)})`;
+            } else {
+              ctx.fillStyle = `rgba(148, 236, 174, ${(0.13 * awakenT).toFixed(3)})`;
+            }
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 3) Wooden Café Bar Table Surface below Cup
+        const tableY = cy + 84 * sc;
+        const tableGrad = ctx.createLinearGradient(0, tableY, 0, vh);
+        tableGrad.addColorStop(0, isRainbowPhase ? '#3a274f' : '#573421');
+        tableGrad.addColorStop(1, '#1a0e0a');
+        ctx.fillStyle = tableGrad;
+        ctx.fillRect(0, tableY, vw, vh - tableY);
+        ctx.fillStyle = isRainbowPhase ? 'rgba(255,232,255,0.45)' : 'rgba(242, 198, 128, 0.35)';
+        ctx.fillRect(0, tableY, vw, 3);
+
+        // 4) Cup Levitation & Shake Motion
+        const shakeAmp = t >= 0.95 && t < 1.35 ? (isUR ? 7 : 3.5) * sc : (isRainbowPhase ? 2.5 * sc : 0);
+        const shakeX = Math.sin(t * 58) * shakeAmp;
+        const liftY = awakenT > 0 ? -Math.sin(awakenT * Math.PI * 0.5) * (isUR ? 24 : 12) * sc + Math.sin(t * 5.2) * 4 * sc : 0;
+        const cupX = cx + shakeX;
+        const cupY = cy + liftY;
+
+        // Soft glowing aura halo directly behind the coffee cup
+        ctx.save();
+        const haloR = (115 + awakenT * (isRainbowPhase ? 120 : 55)) * sc;
+        const halo = ctx.createRadialGradient(cupX, cupY, 10 * sc, cupX, cupY, haloR);
+        if (isRainbowPhase) {
+          const h = (t * 240) % 360;
+          halo.addColorStop(0, '#ffffff');
+          halo.addColorStop(0.28, `hsla(${h}, 100%, 72%, 0.85)`);
+          halo.addColorStop(0.62, `hsla(${(h + 120) % 360}, 95%, 64%, 0.45)`);
+          halo.addColorStop(1, 'rgba(255,255,255,0)');
+        } else if (isA && t >= 1.08) {
+          halo.addColorStop(0, 'rgba(220, 246, 255, 0.85)');
+          halo.addColorStop(0.45, 'rgba(92, 192, 255, 0.45)');
+          halo.addColorStop(1, 'rgba(92, 192, 255, 0)');
+        } else {
+          halo.addColorStop(0, 'rgba(255, 236, 186, 0.55)');
+          halo.addColorStop(0.55, 'rgba(130, 218, 160, 0.25)');
+          halo.addColorStop(1, 'rgba(130, 218, 160, 0)');
+        }
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(cupX, cupY, haloR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 5) Steaming Coffee Pour Stream (0.0s -> 1.05s)
+        if (t < 1.12) {
+          const pourAlpha = t < 0.88 ? 1 : Math.max(0, 1 - (t - 0.88) / 0.24);
+          const streamProgress = Math.min(1, t / 0.24);
+          const topY = -20;
+          const botY = cupY - 22 * sc;
+          const curBotY = topY + (botY - topY) * streamProgress;
+          ctx.save();
+          ctx.globalAlpha = pourAlpha;
+          const streamGrad = ctx.createLinearGradient(cupX - 10 * sc, topY, cupX + 10 * sc, botY);
+          streamGrad.addColorStop(0, '#6b3618');
+          streamGrad.addColorStop(0.55, '#c48148');
+          streamGrad.addColorStop(1, '#ffe6be');
+          ctx.strokeStyle = streamGrad;
+          ctx.lineWidth = 11 * sc;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cupX + Math.sin(t * 14) * 2 * sc, topY);
+          ctx.lineTo(cupX, curBotY);
+          ctx.stroke();
+          // Bright center milk ribbon
+          ctx.strokeStyle = 'rgba(255, 250, 236, 0.65)';
+          ctx.lineWidth = 4 * sc;
+          ctx.beginPath();
+          ctx.moveTo(cupX - 1.5 * sc, topY);
+          ctx.lineTo(cupX - 1.5 * sc, curBotY);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 6) THE CAFÉ COFFEE CUP & SAUCER (Turns RAINBOW on UR!)
+        ctx.save();
+        ctx.translate(cupX, cupY);
+
+        // Shadow on bar counter
+        ctx.fillStyle = 'rgba(10, 5, 6, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(0, 82 * sc - liftY, 96 * sc, 18 * sc, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Helper for Rainbow Iridescent Fill when UR is pulled!
+        const makeRainbowGrad = (x0, y0, x1, y1, sat = 92, light = 66) => {
+          const rg = ctx.createLinearGradient(x0, y0, x1, y1);
+          const shift = (t * 260) % 360;
+          for (let s = 0; s <= 6; s++) {
+            rg.addColorStop(s / 6, `hsl(${(shift + s * 60) % 360}, ${sat}%, ${light}%)`);
+          }
+          return rg;
+        };
+
+        // Porcelain Saucer
+        ctx.fillStyle = isRainbowPhase
+          ? makeRainbowGrad(-105 * sc, 45 * sc, 105 * sc, 80 * sc, 88, 62)
+          : (isA && t >= 1.08 ? '#9ed9ff' : '#e8dac4');
+        ctx.strokeStyle = isRainbowPhase ? '#ffffff' : '#3a2216';
+        ctx.lineWidth = 3.5 * sc;
+        ctx.beginPath();
+        ctx.ellipse(0, 62 * sc, 102 * sc, 24 * sc, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isRainbowPhase
+          ? makeRainbowGrad(-88 * sc, 50 * sc, 88 * sc, 72 * sc, 94, 78)
+          : '#fffaf2';
+        ctx.beginPath();
+        ctx.ellipse(0, 58 * sc, 92 * sc, 19 * sc, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = isRainbowPhase ? '#fff7c4' : '#e0aa4e';
+        ctx.lineWidth = 2.5 * sc;
+        ctx.stroke();
+
+        // Cup Handle (right side)
+        ctx.strokeStyle = isRainbowPhase
+          ? makeRainbowGrad(50 * sc, -20 * sc, 105 * sc, 42 * sc, 95, 68)
+          : (isA && t >= 1.08 ? '#8fd0ff' : '#fff8ec');
+        ctx.lineWidth = 14 * sc;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(58 * sc, -14 * sc);
+        ctx.bezierCurveTo(104 * sc, -18 * sc, 104 * sc, 42 * sc, 50 * sc, 44 * sc);
+        ctx.stroke();
+        ctx.strokeStyle = isRainbowPhase ? '#ffffff' : '#3a2216';
+        ctx.lineWidth = 3 * sc;
+        ctx.stroke();
+
+        // Main Cup Body
+        let cupFill;
+        if (isRainbowPhase) {
+          cupFill = makeRainbowGrad(-78 * sc, -30 * sc, 78 * sc, 64 * sc, 95, 66);
+        } else if (isA && t >= 1.08) {
+          const ag = ctx.createLinearGradient(-74 * sc, -28 * sc, 74 * sc, 62 * sc);
+          ag.addColorStop(0, '#e8f7ff');
+          ag.addColorStop(0.45, '#78c6ff');
+          ag.addColorStop(1, '#2c68b8');
+          cupFill = ag;
+        } else if (!isA && !isUR && t >= 1.08) {
+          const bg = ctx.createLinearGradient(-74 * sc, -28 * sc, 74 * sc, 62 * sc);
+          bg.addColorStop(0, '#f4fff6');
+          bg.addColorStop(0.55, '#a8e6b8');
+          bg.addColorStop(1, '#4c9c64');
+          cupFill = bg;
+        } else {
+          const ng = ctx.createLinearGradient(-74 * sc, -28 * sc, 74 * sc, 62 * sc);
+          ng.addColorStop(0, '#fffdf8');
+          ng.addColorStop(0.65, '#f2e3cd');
+          ng.addColorStop(1, '#cfb697');
+          cupFill = ng;
+        }
+
+        ctx.fillStyle = cupFill;
+        ctx.strokeStyle = isRainbowPhase ? '#ffffff' : '#3a2216';
+        ctx.lineWidth = 4 * sc;
+        ctx.beginPath();
+        ctx.moveTo(-74 * sc, -28 * sc);
+        ctx.lineTo(74 * sc, -28 * sc);
+        ctx.bezierCurveTo(72 * sc, 42 * sc, 44 * sc, 64 * sc, 0, 64 * sc);
+        ctx.bezierCurveTo(-44 * sc, 64 * sc, -72 * sc, 42 * sc, -74 * sc, -28 * sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Iridescent glossy highlight on left side of cup
+        ctx.fillStyle = isRainbowPhase ? 'rgba(255, 255, 255, 0.58)' : 'rgba(255, 255, 255, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(-38 * sc, 12 * sc, 11 * sc, 30 * sc, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cute Rabbit Emblem on front of the Café Coffee Cup!
+        ctx.save();
+        ctx.translate(0, 18 * sc);
+        ctx.fillStyle = isRainbowPhase ? '#ffffff' : (isA && t >= 1.08 ? '#fff5c4' : '#734427');
+        ctx.beginPath();
+        ctx.ellipse(0, 4 * sc, 14 * sc, 11 * sc, 0, 0, Math.PI * 2);
+        ctx.ellipse(-7 * sc, -10 * sc, 4.2 * sc, 10 * sc, -0.2, 0, Math.PI * 2);
+        ctx.ellipse(7 * sc, -10 * sc, 4.2 * sc, 10 * sc, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Cup Rim & Rich Coffee / Rainbow Latte Swirl Top
+        ctx.fillStyle = isRainbowPhase ? '#ffffff' : '#fffaf2';
+        ctx.strokeStyle = isRainbowPhase ? '#ffe994' : '#3a2216';
+        ctx.lineWidth = 3.5 * sc;
+        ctx.beginPath();
+        ctx.ellipse(0, -28 * sc, 74 * sc, 21 * sc, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        const fillLevel = Math.min(1, t / 0.9);
+        ctx.fillStyle = isRainbowPhase
+          ? makeRainbowGrad(-66 * sc, -38 * sc, 66 * sc, -18 * sc, 100, 72)
+          : '#7d4421';
+        ctx.beginPath();
+        ctx.ellipse(0, -27 * sc, 65 * sc * (0.4 + 0.6 * fillLevel), 16 * sc * (0.4 + 0.6 * fillLevel), 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Swirling Latte Foam Art
+        if (fillLevel > 0.35) {
+          ctx.fillStyle = 'rgba(255, 250, 240, 0.9)';
+          ctx.beginPath();
+          ctx.ellipse(0, -27 * sc, 24 * sc * fillLevel, 7 * sc * fillLevel, Math.sin(t * 2.5) * 0.12, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Rising Aromatic Steam Ribbons (Rainbow Steam for UR!)
+        for (let s = -1; s <= 1; s++) {
+          const sx = s * 24 * sc;
+          const phase = t * 3.4 + s * 1.4;
+          ctx.save();
+          ctx.strokeStyle = isRainbowPhase
+            ? `hsla(${(t * 280 + s * 95 + 180) % 360}, 100%, 78%, 0.85)`
+            : 'rgba(255, 248, 232, 0.56)';
+          ctx.lineWidth = (isRainbowPhase ? 7 : 5) * sc;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sx, -42 * sc);
+          ctx.bezierCurveTo(
+            sx + Math.sin(phase) * 16 * sc, -78 * sc,
+            sx - Math.cos(phase) * 18 * sc, -112 * sc,
+            sx + Math.sin(phase + 1.2) * 12 * sc, -148 * sc
+          );
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // 7) Orbiting & Bursting Sparkles / Prismatic Rainbow Stars
+        this.sparkles.forEach((sp) => {
+          const burst = awakenT > 0 ? (1 + awakenT * (isRainbowPhase ? 1.45 : 0.75)) : 0.65;
+          const ang = sp.angle + t * sp.speed * (isRainbowPhase ? 1.35 : 0.75);
+          const dist = sp.dist * sc * burst;
+          const px = cupX + Math.cos(ang) * dist;
+          const py = cupY + Math.sin(ang) * dist * 0.76 - 10 * sc;
+          const alpha = (0.35 + 0.65 * Math.abs(Math.sin(t * 4.2 + sp.phase))) * (0.3 + 0.7 * awakenT);
+          if (alpha < 0.05) return;
+
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.globalAlpha = alpha;
+          if (isRainbowPhase) {
+            ctx.fillStyle = `hsl(${(sp.hue + t * 260) % 360}, 100%, 76%)`;
+          } else if (isA && t >= 1.08) {
+            ctx.fillStyle = sp.hue > 180 ? '#9de2ff' : '#fff2a6';
+          } else {
+            ctx.fillStyle = sp.hue > 180 ? '#b6f7c8' : '#ffe8a8';
+          }
+          const r = sp.size * sc * (isRainbowPhase ? 1.25 : 0.95);
+          // 4-point star sparkle
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 1.9);
+          ctx.lineTo(r * 0.45, -r * 0.45);
+          ctx.lineTo(r * 1.9, 0);
+          ctx.lineTo(r * 0.45, r * 0.45);
+          ctx.lineTo(0, r * 1.9);
+          ctx.lineTo(-r * 0.45, r * 0.45);
+          ctx.lineTo(-r * 1.9, 0);
+          ctx.lineTo(-r * 0.45, -r * 0.45);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 8) Dramatic Rainbow Flash right when UR Cup awakens (t ~ 1.18s)
+        if (isUR && t >= 1.15 && t <= 1.52) {
+          const peak = Math.sin(((t - 1.15) / 0.37) * Math.PI);
+          ctx.fillStyle = `rgba(255, 255, 255, ${(peak * 0.72).toFixed(3)})`;
+          ctx.fillRect(0, 0, vw, vh);
+        }
+
+        // 9) Final Reveal White/Prismatic Transition Flash
+        if (flashT > 0) {
+          ctx.fillStyle = isRainbowPhase
+            ? `rgba(255, 248, 255, ${Math.min(1, flashT * 1.15).toFixed(3)})`
+            : `rgba(255, 250, 240, ${Math.min(1, flashT * 1.15).toFixed(3)})`;
+          ctx.fillRect(0, 0, vw, vh);
+        }
+
+        ctx.restore();
+      },
+
+      showResults(pulls) {
+        const overlay = document.getElementById('gachaResultOverlay');
+        const titleEl = document.getElementById('gachaResultTitle');
+        const subEl = document.getElementById('gachaResultSub');
+        const grid = document.getElementById('gachaResultGrid');
+        if (!overlay || !grid) return;
+
+        const hasUR = pulls.some((p) => p.tier === 'UR');
+        const totalBonusDia = pulls.reduce((acc, p) => acc + (p.bonusDiamonds || 0), 0);
+        if (titleEl) {
+          titleEl.textContent = hasUR
+            ? '🌈 RAINBOW BREW! UR CHIFFON RECRUITED! ✨'
+            : (pulls.length === 1 ? '☕ Freshly Brewed Recruit!' : '☕ 10× Café Recruit Results!');
+        }
+        if (subEl) {
+          const pityText = `UR Pity: ${state.gachaPity} / ${GACHA_HARD_PITY} • Next UR Rate: ${Math.round(getGachaUrRate(state.gachaPity + 1) * 100)}%`;
+          subEl.textContent = totalBonusDia > 0
+            ? `${pityText} • Duplicate Bonus: +💎${totalBonusDia}`
+            : pityText;
+        }
+
+        grid.className = `gacha-result-grid${pulls.length === 1 ? ' single-mode' : ''}`;
+        grid.innerHTML = '';
+
+        pulls.forEach((p, idx) => {
+          const sp = STAFF_CATALOG[p.role];
+          if (!sp) return;
+          const card = document.createElement('div');
+          card.className = `gacha-pull-card tier-${sp.rating.toLowerCase()}`;
+          card.style.animationDelay = `${Math.min(idx * 0.055, 0.5)}s`;
+          const statusTag = p.isNew
+            ? '<span class="gacha-new-tag">NEW!</span>'
+            : `<span class="gacha-dup-tag">${p.leveledUp ? `Lv.${p.level} UP!` : 'MAX Lv'} +💎${p.bonusDiamonds}</span>`;
+
+          card.innerHTML = `
+            <div class="gacha-pull-art-wrap">
+              <img class="gacha-pull-art" src="${sp.artSrc}" alt="${sp.name}" style="object-position:${sp.artPos || 'center 20%'};" />
+              <div class="gacha-pull-tags">
+                <span class="staff-rarity-badge ${getRatingBadgeClass(sp.rating)}">${sp.rating}</span>
+                ${statusTag}
+              </div>
+            </div>
+            <div class="gacha-pull-footer">
+              <div class="gacha-pull-name">${sp.name}</div>
+              <div class="gacha-pull-title">${sp.title}</div>
+              ${pulls.length === 1 && sp.skills ? `
+                <div class="gacha-pull-stats">
+                  <span class="gacha-stat-pill">☕ Brew ${sp.skills.brew}</span>
+                  <span class="gacha-stat-pill">🏃 Serve ${sp.skills.serve}</span>
+                  <span class="gacha-stat-pill">🍳 Cook ${sp.skills.cook}</span>
+                  <span class="gacha-stat-pill">✨ Charm ${sp.skills.charm}</span>
+                </div>
+              ` : ''}
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            AudioSFX.clink();
+            state.selectedStaffRole = p.role;
+            this.closeResultOverlay();
+            openStaffScreen();
+          });
+          grid.appendChild(card);
+        });
+
+        state.gachaResultOpen = true;
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+        this.renderUI();
+        updateHUD();
+      },
+
+      closeResultOverlay() {
+        state.gachaResultOpen = false;
+        const overlay = document.getElementById('gachaResultOverlay');
+        if (overlay) {
+          overlay.classList.remove('open');
+          overlay.setAttribute('aria-hidden', 'true');
+        }
+      },
+
+      openRatesModal() {
+        AudioSFX.clink();
+        state.gachaRatesOpen = true;
+        const overlay = document.getElementById('gachaRatesOverlay');
+        if (overlay) {
+          overlay.classList.add('open');
+          overlay.setAttribute('aria-hidden', 'false');
+        }
+      },
+
+      closeRatesModal() {
+        state.gachaRatesOpen = false;
+        const overlay = document.getElementById('gachaRatesOverlay');
+        if (overlay) {
+          overlay.classList.remove('open');
+          overlay.setAttribute('aria-hidden', 'true');
+        }
+      }
+    };
+
+    function renderGachaScreenUI() {
+      GachaSystem.renderUI();
+    }
+
     function openBuffShop() {
       AudioSFX.init();
       AudioSFX.bell();
       closeMailModal();
       closeQuestModal();
       closeAccountModal();
+      GachaSystem.stopAnimation();
+      GachaSystem.closeResultOverlay();
+      GachaSystem.closeRatesModal();
       clearMovementInputs();
       setStaffArtOnly(false);
       state.activeScreen = 'buffShop';
@@ -8808,6 +10524,9 @@
       closeMailModal();
       closeQuestModal();
       closeAccountModal();
+      GachaSystem.stopAnimation();
+      GachaSystem.closeResultOverlay();
+      GachaSystem.closeRatesModal();
       clearMovementInputs();
       setStaffArtOnly(false);
       state.activeScreen = 'staff';
@@ -8828,6 +10547,9 @@
       closeMailModal();
       closeQuestModal();
       closeAccountModal();
+      GachaSystem.stopAnimation();
+      GachaSystem.closeResultOverlay();
+      GachaSystem.closeRatesModal();
       clearMovementInputs();
       setStaffArtOnly(false);
       state.activeScreen = 'gacha';
@@ -8837,6 +10559,7 @@
       if (buffEl) { buffEl.classList.remove('open'); buffEl.setAttribute('aria-hidden', 'true'); }
       if (staffEl) { staffEl.classList.remove('open'); staffEl.setAttribute('aria-hidden', 'true'); }
       if (gachaEl) { gachaEl.classList.add('open'); gachaEl.setAttribute('aria-hidden', 'false'); }
+      GachaSystem.renderUI();
       updateHUD();
       PixelStudio.renderGachaScreen(0);
     }
@@ -8847,6 +10570,9 @@
         AudioSFX.init();
         AudioSFX.clink();
       }
+      GachaSystem.stopAnimation();
+      GachaSystem.closeResultOverlay();
+      GachaSystem.closeRatesModal();
       setStaffArtOnly(false);
       state.activeScreen = 'cafe';
       const buffEl = document.getElementById('buff-shop-screen');
@@ -9088,26 +10814,36 @@
       if (!list) return;
       list.innerHTML = '';
 
+      const visibleMails = getVisibleMails();
       const unclaimedCount = getUnclaimedMailCount();
       if (claimAllBtn) {
         claimAllBtn.disabled = unclaimedCount === 0;
         claimAllBtn.textContent = unclaimedCount > 0 ? `🎁 Claim All (${unclaimedCount})` : '✓ All Claimed';
       }
 
-      MAIL_CATALOG.forEach((mail) => {
+      visibleMails.forEach((mail) => {
         const isClaimed = !!state.claimedMail[mail.id];
         const spec = mail.staffRole ? STAFF_CATALOG[mail.staffRole] : null;
         const sk = spec && spec.skills ? spec.skills : null;
+        const isDiamondGift = mail.rewardType === 'diamonds' && mail.diamonds > 0;
+
+        let thumbHTML = '';
+        if (spec) {
+          thumbHTML = `<img class="mail-reward-thumb" src="${spec.artSrc}" alt="${spec.name}" style="object-position:${spec.thumbPos || '50% 20%'};" />`;
+        } else if (isDiamondGift) {
+          thumbHTML = `<div class="mail-reward-diamond" aria-label="${mail.diamonds} Diamonds"><span class="dia-ic">💎</span><span class="dia-amt">+${mail.diamonds.toLocaleString()}</span></div>`;
+        }
 
         const row = document.createElement('div');
         row.className = `mail-row${isClaimed ? ' claimed' : ' unclaimed'}`;
         row.innerHTML = `
           <div class="mail-left">
-            ${spec ? `<img class="mail-reward-thumb" src="${spec.artSrc}" alt="${spec.name}" />` : ''}
+            ${thumbHTML}
             <div class="mail-info">
               <div class="mail-title">
                 <span>${mail.title}</span>
                 ${spec ? `<span class="staff-rarity-badge ${getRatingBadgeClass(spec.rating)}">${spec.rating}</span>` : ''}
+                ${isDiamondGift ? `<span class="quest-reward-pill">💎 +${mail.diamonds.toLocaleString()}</span>` : ''}
               </div>
               <div class="mail-sender">From: ${mail.sender}</div>
               <div class="mail-body">${mail.body}</div>
@@ -9118,7 +10854,12 @@
                   <span class="mail-chip">🍳 Cook ${sk.cook}</span>
                   <span class="mail-chip">✨ Charm ${sk.charm}</span>
                 </div>
-              ` : ''}
+              ` : (isDiamondGift ? `
+                <div class="mail-stat-chips">
+                  <span class="mail-chip">💎 ${mail.diamonds.toLocaleString()} Diamonds</span>
+                  <span class="mail-chip">🌸 Ready for UR Chiffon Gacha</span>
+                </div>
+              ` : '')}
             </div>
           </div>
           <button class="mail-claim-btn" type="button" ${isClaimed ? 'disabled' : ''}>
@@ -9182,12 +10923,13 @@
           if (state.claimedMail && state.claimedMail[m.id]) savedMail[m.id] = true;
         });
         return {
-          version: 4,
+          version: 5,
           money: Math.max(0, Math.floor(state.money || 0)),
           diamonds: Math.max(0, Math.floor(state.diamonds || 0)),
           totalEarned: Math.max(0, Math.floor(state.totalEarned || 0)),
           served: Math.max(0, Math.floor(state.served || 0)),
           bestCombo: Math.max(0, Math.floor(state.bestCombo || 0)),
+          gachaPity: Math.max(0, Math.min(GACHA_HARD_PITY - 1, Math.floor(state.gachaPity || 0))),
           staffRoles: Object.keys(staffLevels),
           staffLevels,
           claimedMail: savedMail,
@@ -9235,6 +10977,7 @@
         state.totalEarned = Math.max(state.money, Math.floor(Number(data.totalEarned) || 0));
         state.served = Math.max(0, Math.floor(Number(data.served) || 0));
         state.bestCombo = Math.max(0, Math.floor(Number(data.bestCombo) || 0));
+        state.gachaPity = Math.max(0, Math.min(GACHA_HARD_PITY - 1, Math.floor(Number(data.gachaPity) || 0)));
 
         // Restore today's daily quests (auto-resets if saved date is from a previous day)
         const freshDQ = createFreshDailyQuests();
@@ -9312,6 +11055,7 @@
         if (state.mailModalOpen) renderMailModal();
         if (state.questModalOpen) renderQuestModal();
         if (state.activeScreen === 'staff') renderStaffScreenUI();
+        if (state.activeScreen === 'gacha') GachaSystem.renderUI();
         this.refreshUI();
         if (opts.toast) showToast(opts.toast, true);
         return true;
@@ -9385,10 +11129,14 @@
             if (!u) {
               this.syncState = 'local';
               this.refreshUI();
+              updateHUD();
+              if (state.mailModalOpen) renderMailModal();
               return;
             }
             this.syncState = 'syncing';
             this.refreshUI();
+            updateHUD();
+            if (state.mailModalOpen) renderMailModal();
             try {
               const ref = fsMod.doc(this.db, 'players', u.uid);
               const snap = await fsMod.getDoc(ref);
@@ -9416,6 +11164,12 @@
               showToast('Signed in — cloud read failed, using local save.', false);
             }
             this.refreshUI();
+            updateHUD();
+            if (state.mailModalOpen) renderMailModal();
+            const pendingVipMail = getVisibleMails().find((m) => m.targetEmail && !state.claimedMail[m.id]);
+            if (pendingVipMail && pendingVipMail.diamonds) {
+              showToast(`📬 Special 💎${pendingVipMail.diamonds.toLocaleString()} gift waiting in Café Mail!`, true);
+            }
           });
         } catch (err) {
           this.firebaseReady = false;
@@ -9686,6 +11440,7 @@
         state.totalEarned = 0; state.served = 0;
         state.bestCombo = 0; state.staff = [];
         state.claimedMail = {};
+        state.gachaPity = 0;
         state.selectedStaffRole = null;
         state.dailyQuests = createFreshDailyQuests();
         state.dailyQuestSaveAccum = 0;
@@ -9741,8 +11496,38 @@
       closeSubScreens(false);
       openMailModal();
     });
+    document.getElementById('staffEmptyOpenGachaBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openGachaScreen();
+    });
     document.getElementById('openGachaBtn').addEventListener('click', openGachaScreen);
     document.getElementById('closeGachaBtn').addEventListener('click', () => closeSubScreens(true));
+    document.getElementById('gachaRoll1Btn').addEventListener('click', () => GachaSystem.executeRoll(1));
+    document.getElementById('gachaRoll10Btn').addEventListener('click', () => GachaSystem.executeRoll(10));
+    document.getElementById('gachaAgain1Btn').addEventListener('click', () => GachaSystem.executeRoll(1));
+    document.getElementById('gachaAgain10Btn').addEventListener('click', () => GachaSystem.executeRoll(10));
+    document.getElementById('gachaSkipBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      GachaSystem.skipAnimation();
+    });
+    document.getElementById('gachaAnimOverlay').addEventListener('click', () => {
+      if (state.gachaAnimating && GachaSystem.animTime >= 1.35) {
+        GachaSystem.skipAnimation();
+      }
+    });
+    document.getElementById('gachaResultCloseBtn').addEventListener('click', () => {
+      AudioSFX.clink();
+      GachaSystem.closeResultOverlay();
+    });
+    document.getElementById('gachaResultStaffBtn').addEventListener('click', () => {
+      GachaSystem.closeResultOverlay();
+      openStaffScreen();
+    });
+    document.getElementById('gachaRatesBtn').addEventListener('click', () => GachaSystem.openRatesModal());
+    document.getElementById('gachaRatesCloseBtn').addEventListener('click', () => GachaSystem.closeRatesModal());
+    document.getElementById('gachaRatesOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'gachaRatesOverlay') GachaSystem.closeRatesModal();
+    });
     document.querySelectorAll('.buff-btn').forEach((b) => b.addEventListener('click', () => activateBuff(b.dataset.buff)));
     document.getElementById('moodToggleBtn').addEventListener('click', cycleMood);
     document.getElementById('viewToggleBtn').addEventListener('click', toggleViewMode);
@@ -9916,6 +11701,11 @@
         if (state.accountModalOpen) { closeAccountModal(); return; }
         if (state.questModalOpen) { closeQuestModal(); return; }
         if (state.mailModalOpen) { closeMailModal(); return; }
+        if (state.activeScreen === 'gacha') {
+          if (state.gachaRatesOpen) { GachaSystem.closeRatesModal(); return; }
+          if (state.gachaAnimating) { GachaSystem.skipAnimation(); return; }
+          if (state.gachaResultOpen) { GachaSystem.closeResultOverlay(); return; }
+        }
         if (state.activeScreen === 'staff' && state.staffArtOnly) {
           setStaffArtOnly(false);
           return;
