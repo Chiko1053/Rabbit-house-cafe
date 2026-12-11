@@ -166,11 +166,6 @@
       box-shadow: 0 0 8px rgba(229, 183, 90, 0.35), inset 0 1px 0 rgba(255, 236, 170, 0.25);
     }
 
-    .hud-pill.hearts-shake {
-      animation: btnShake 0.35s ease;
-      border-color: var(--crimson-hi);
-    }
-
     .cafe-btn {
       display: inline-flex;
       align-items: center;
@@ -1957,7 +1952,6 @@
       <div class="hud-pill diamond-pill" id="diamondPill" title="Diamonds">💎<span class="val" id="hudDiamonds">0</span></div>
       <div class="hud-pill" title="Orders Served">☕<span class="val" id="hudServed">0</span></div>
       <div class="hud-pill" id="comboPill" title="Combo Streak">🔥<span class="val" id="hudCombo">x0</span></div>
-      <div class="hud-pill" id="heartsPill" title="Shop Hearts"><span id="hudHearts">❤️❤️❤️❤️❤️</span></div>
     </div>
 
     <div class="hud-row">
@@ -1995,7 +1989,6 @@
       <div class="pause-sub">Take a breather — the espresso machine is kept warm.</div>
       <div style="display:flex; gap:8px;">
         <button class="cafe-btn primary" id="resumeBtn">▶ Resume</button>
-        <button class="cafe-btn" id="pauseRestartBtn">🔄 Restart Shift</button>
       </div>
     </div>
   </div>
@@ -2277,40 +2270,6 @@
 
       <div style="display:flex; justify-content:flex-end; margin-top:10px;">
         <button class="cafe-btn" id="resetSaveBtn" style="background:linear-gradient(180deg,#8f2d34,#5c1b20);">🗑️ Reset Save</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== GAME OVER / SHIFT COMPLETE MODAL ==================== -->
-  <div class="modal-backdrop" id="gameOverModal" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 class="modal-title" id="gameOverTitle">☕ Shift Complete</h2>
-      </div>
-      <p style="font-size: 0.8rem; color: var(--cream-dim); margin: 0; line-height: 1.4;">
-        The rush got intense! Your cash, lifetime orders, and hired Rabbit House staff are safely saved — reopen with fresh hearts to keep grinding!
-      </p>
-      <div class="gameover-stats">
-        <div class="go-stat">
-          <div class="lbl">Wallet Cash</div>
-          <div class="num" id="goMoney">$0</div>
-        </div>
-        <div class="go-stat">
-          <div class="lbl">Orders Served</div>
-          <div class="num" id="goServed">0</div>
-        </div>
-        <div class="go-stat">
-          <div class="lbl">Best Combo</div>
-          <div class="num" id="goBestCombo">x0</div>
-        </div>
-      </div>
-      <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
-        <button class="cafe-btn primary" id="continueGrindBtn" style="padding: 8px 18px; font-size: 0.84rem;">
-          ▶ Continue Grinding (Keep Cash & Staff)
-        </button>
-        <button class="cafe-btn" id="restartBtn" style="padding: 8px 14px; font-size: 0.76rem;">
-          🔄 Fresh New Save
-        </button>
       </div>
     </div>
   </div>
@@ -3333,7 +3292,6 @@
       claimedMail: {},
       selectedStaffRole: null,
       staffArtOnly: false,
-      gameOver: false,
       viewMode: 'perspective',
       mood: 'morning',
       layoutMode: 'pc',
@@ -3346,8 +3304,6 @@
       served: 0,
       combo: 0,
       bestCombo: 0,
-      hearts: 5,
-      maxHearts: 5,
       dailyQuests: createFreshDailyQuests(),
       dailyQuestSaveAccum: 0,
       activeBuffs: createFreshBuffs(),
@@ -5219,7 +5175,7 @@
     const OWNER_BREW_TIME = 1.0;
 
     function serveDrink(drinkId, forcedTarget = null) {
-      if (state.paused || state.gameOver) return;
+      if (state.paused) return;
       AudioSFX.init();
 
       if (state.owner.brewingJob) {
@@ -5387,7 +5343,7 @@
     }
 
     function update(dt, opts = {}) {
-      if (state.paused || state.activeScreen !== 'cafe' || state.mailModalOpen || state.accountModalOpen || state.questModalOpen || state.gameOver) return;
+      if (state.paused || state.activeScreen !== 'cafe' || state.mailModalOpen || state.accountModalOpen || state.questModalOpen) return;
       const isHidden = !!document.hidden;
       state.time += dt;
       if (state.espressoShake > 0) state.espressoShake = Math.max(0, state.espressoShake - dt);
@@ -5619,14 +5575,8 @@
             c.emoteTimer = 1.5;
             c.waypoints = [{ x: AISLE_X, y: c.y }, { x: DOOR_POS.x, y: DOOR_POS.y }];
             state.combo = 0;
-            state.hearts = Math.max(0, state.hearts - 1);
             AudioSFX.sad();
-            if (!isHidden) {
-              const hp = document.getElementById('heartsPill');
-              hp.classList.remove('hearts-shake'); void hp.offsetWidth; hp.classList.add('hearts-shake');
-            }
             updateHUD();
-            if (state.hearts === 0) triggerGameOver();
           }
         } else if (c.state === 'drinking') {
           c.sipTimer -= dt;
@@ -8837,7 +8787,6 @@
     }
 
     function openBuffShop() {
-      if (state.gameOver) return;
       AudioSFX.init();
       AudioSFX.bell();
       closeMailModal();
@@ -8857,7 +8806,6 @@
     }
 
     function openStaffScreen() {
-      if (state.gameOver) return;
       AudioSFX.init();
       AudioSFX.bell();
       closeMailModal();
@@ -8878,7 +8826,6 @@
     }
 
     function openGachaScreen() {
-      if (state.gameOver) return;
       AudioSFX.init();
       AudioSFX.bell();
       closeMailModal();
@@ -8973,7 +8920,7 @@
     }
 
     function activateBuff(buffId) {
-      if (state.paused || state.gameOver) return;
+      if (state.paused) return;
       const spec = BUFF_CATALOG[buffId];
       if (!spec) return;
       AudioSFX.init();
@@ -9022,8 +8969,6 @@
       document.getElementById('hudServed').textContent = state.served;
       document.getElementById('hudCombo').textContent = `x${state.combo}`;
       document.getElementById('comboPill').classList.toggle('combo-hot', state.combo >= 3);
-      document.getElementById('hudHearts').textContent =
-        '❤️'.repeat(state.hearts) + '🤍'.repeat(state.maxHearts - state.hearts);
 
       const badge = document.getElementById('hudQuestBadge');
       if (badge) {
@@ -9695,7 +9640,6 @@
     }
 
     function openMailModal() {
-      if (state.gameOver) return;
       AudioSFX.init();
       AudioSFX.clink();
       closeAccountModal();
@@ -9738,50 +9682,6 @@
       CloudSave.markDirty(false);
     }
 
-    function triggerGameOver() {
-      state.gameOver = true;
-      closeMailModal();
-      closeQuestModal();
-      closeAccountModal();
-      CloudSave.markDirty(true);
-      document.getElementById('goMoney').textContent = `$${state.money}`;
-      document.getElementById('goServed').textContent = state.served;
-      document.getElementById('goBestCombo').textContent = `x${state.bestCombo}`;
-      document.getElementById('gameOverModal').classList.add('open');
-    }
-
-    function continueGrinding() {
-      state.hearts = state.maxHearts;
-      state.combo = 0;
-      state.gameOver = false;
-      state.paused = false;
-      closeMailModal();
-      state.accountModalOpen = false;
-      closeQuestModal();
-      state.customers = [];
-      state.flyingCups = [];
-      state.owner.brewingJob = null;
-      state.owner.brewTimer = 0;
-      state.owner.brewSteamTimer = 0;
-      state.floatingTexts = [];
-      state.particles = [];
-      state.selectedCustomerId = null;
-      state.spawnTimer = 0.8;
-      COUNTER_SPOTS.forEach((s) => s.occupiedBy = null);
-      TABLE_SEATS.forEach((s) => s.occupiedBy = null);
-      state.staff.forEach((s) => {
-        s.state = 'idle';
-        s.targetCustomer = null;
-        s.carryingDrink = null;
-        s.waypoints = [];
-      });
-      document.getElementById('gameOverModal').classList.remove('open');
-      document.getElementById('pause-overlay').classList.remove('show');
-      updateHUD();
-      CloudSave.markDirty(true);
-      showToast('☕ Fresh shift opened! Cash, diamonds & staff kept!', true);
-    }
-
     function restartGame(wipeSave = false) {
       if (wipeSave) {
         state.money = 0; state.displayMoney = 0;
@@ -9796,7 +9696,7 @@
         state.buffUiAccum = 0;
       }
       state.combo = 0;
-      state.hearts = state.maxHearts; state.gameOver = false; state.paused = false;
+      state.paused = false;
       closeMailModal();
       state.accountModalOpen = false;
       closeQuestModal();
@@ -9810,17 +9710,16 @@
         s.state = 'idle'; s.targetCustomer = null; s.carryingDrink = null; s.waypoints = [];
       });
       document.getElementById('accountModal').classList.remove('open');
-      document.getElementById('gameOverModal').classList.remove('open');
       document.getElementById('pause-overlay').classList.remove('show');
       closeSubScreens(false);
       updateHUD();
       if (wipeSave) {
         CloudSave.clearSavedProgress();
         CloudSave.refreshUI();
-        showToast('🗑️ Save wiped — fresh new shift started!', true);
+        showToast('🗑️ Save wiped — fresh café started!', true);
       } else {
         CloudSave.markDirty(false);
-        showToast('🔄 Shift restarted — cash, diamonds & staff preserved!', true);
+        showToast('🔄 Café refreshed — cash, diamonds & staff preserved!', true);
       }
     }
 
@@ -9925,13 +9824,6 @@
       state.paused = false;
       document.getElementById('pause-overlay').classList.remove('show');
       CafeBGM.updateVolume(0.25);
-    });
-    document.getElementById('pauseRestartBtn').addEventListener('click', () => restartGame(false));
-    document.getElementById('continueGrindBtn').addEventListener('click', continueGrinding);
-    document.getElementById('restartBtn').addEventListener('click', () => {
-      if (window.confirm('Start a brand-new save from $0 and 0 staff?')) {
-        restartGame(true);
-      }
     });
     document.getElementById('musicBtn').addEventListener('click', () => CafeBGM.toggle());
     document.getElementById('soundBtn').addEventListener('click', () => {
@@ -10138,7 +10030,7 @@
         return;
       }
 
-      if (state.paused || state.activeScreen !== 'cafe' || state.mailModalOpen || state.accountModalOpen || state.questModalOpen || state.gameOver) {
+      if (state.paused || state.activeScreen !== 'cafe' || state.mailModalOpen || state.accountModalOpen || state.questModalOpen) {
         lastSimNow = now;
         return;
       }
@@ -10158,7 +10050,7 @@
         const step = Math.min(FIXED_BG_STEP, remaining);
         update(step, { deferDOM: true });
         remaining -= step;
-        if (state.gameOver || state.paused || state.activeScreen !== 'cafe') {
+        if (state.paused || state.activeScreen !== 'cafe') {
           remaining = 0;
           break;
         }
