@@ -663,7 +663,7 @@
       transition: transform 0.1s ease, filter 0.12s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
     }
 
-    .buff-btn:hover:not(.active) {
+    .buff-btn:hover:not(.maxed) {
       filter: brightness(1.1);
       border-color: #ffd38f;
       transform: translateY(-2px);
@@ -674,7 +674,7 @@
         0 12px 24px rgba(0, 0, 0, 0.5);
     }
 
-    .buff-btn:active:not(.active) {
+    .buff-btn:active:not(.maxed) {
       transform: translateY(1px);
       box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.55);
     }
@@ -697,6 +697,15 @@
         inset 0 1.5px 0 #9eedff,
         0 0 16px rgba(124, 232, 255, 0.4),
         0 5px 0 var(--walnut-ink);
+      cursor: pointer;
+    }
+
+    .buff-btn.active.maxed {
+      border-color: #ffe28a;
+      box-shadow:
+        inset 0 1.5px 0 #fff1be,
+        0 0 18px rgba(255, 224, 130, 0.42),
+        0 5px 0 var(--walnut-ink);
       cursor: default;
     }
 
@@ -715,6 +724,10 @@
       background: linear-gradient(90deg, #35b2d6 0%, #9eedff 100%);
       pointer-events: none;
       transition: width 0.2s linear;
+    }
+
+    .buff-btn.maxed::after {
+      background: linear-gradient(90deg, #52d68a 0%, #ffe699 55%, #9eedff 100%);
     }
 
     .buff-name-group {
@@ -761,11 +774,18 @@
       padding: 2px 8px;
       border-radius: 5px;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .buff-btn.active .buff-time-tag {
       color: #0b2029;
       background: linear-gradient(180deg, #9eedff 0%, #4ec4e6 100%);
+      border-color: var(--walnut-ink);
+    }
+
+    .buff-btn.active.maxed .buff-time-tag {
+      color: #241604;
+      background: linear-gradient(180deg, #fff0a8 0%, #e5b75a 100%);
       border-color: var(--walnut-ink);
     }
 
@@ -778,14 +798,22 @@
       border-radius: 6px;
       background: linear-gradient(180deg, #1b4152 0%, #102834 100%);
       border: 1.5px solid #4fa8c2;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 900;
       color: #8ce9ff;
       text-shadow: 1px 1px 0 var(--walnut-ink);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .buff-btn.active .buff-cost-tag {
+      background: linear-gradient(180deg, #21576e 0%, #143747 100%);
+      border-color: #9eedff;
+      color: #d6f9ff;
+      font-size: 0.74rem;
+    }
+
+    .buff-btn.active.maxed .buff-cost-tag {
       background: linear-gradient(180deg, #27593a 0%, #173a25 100%);
       border-color: #7ee39b;
       color: #b5ffc8;
@@ -2825,7 +2853,7 @@
             <span class="buff-label">Rush Hour</span>
           </span>
           <span class="buff-meta-col">
-            <span class="buff-time-tag" id="buff-time-rush_hour">10m</span>
+            <span class="buff-time-tag" id="buff-time-rush_hour">+10m (max 1h)</span>
             <span class="buff-cost-tag" id="buff-cost-rush_hour">💎10</span>
           </span>
         </button>
@@ -2836,7 +2864,7 @@
             <span class="buff-label">Working in a Rush</span>
           </span>
           <span class="buff-meta-col">
-            <span class="buff-time-tag" id="buff-time-working_rush">10m</span>
+            <span class="buff-time-tag" id="buff-time-working_rush">+10m (max 1h)</span>
             <span class="buff-cost-tag" id="buff-cost-working_rush">💎10</span>
           </span>
         </button>
@@ -2847,7 +2875,7 @@
             <span class="buff-label">Generous Guests</span>
           </span>
           <span class="buff-meta-col">
-            <span class="buff-time-tag" id="buff-time-generous_guests">5m</span>
+            <span class="buff-time-tag" id="buff-time-generous_guests">+5m (max 1h)</span>
             <span class="buff-cost-tag" id="buff-cost-generous_guests">💎20</span>
           </span>
         </button>
@@ -3750,6 +3778,7 @@
       }
     ];
 
+    const BUFF_MAX_DURATION = 3600; // Up to 1 hour (60m) per buff when stacked
     const BUFF_CATALOG = {
       rush_hour:       { id: 'rush_hour',       name: 'Rush Hour',         icon: '🔥', cost: 10, duration: 600 },
       working_rush:    { id: 'working_rush',    name: 'Working in a Rush', icon: '⚡', cost: 10, duration: 600 },
@@ -10897,6 +10926,17 @@
       comboBannerTimer = setTimeout(() => el.classList.remove('show'), 1350);
     }
 
+    function formatBuffTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      if (s >= 3600) {
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const rem = s % 60;
+        return `${h}:${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+      }
+      return formatQuestTime(s);
+    }
+
     function updateBuffBar() {
       let activeCount = 0;
       BUFF_KEYS.forEach((id) => {
@@ -10905,21 +10945,37 @@
         const timeEl = document.getElementById(`buff-time-${id}`);
         const costEl = document.getElementById(`buff-cost-${id}`);
         if (!btn) return;
-        const rem = Math.max(0, state.activeBuffs ? (state.activeBuffs[id] || 0) : 0);
+        const rem = Math.max(0, Math.min(BUFF_MAX_DURATION, state.activeBuffs ? (state.activeBuffs[id] || 0) : 0));
         const active = rem > 0;
+        const isMaxed = rem >= BUFF_MAX_DURATION - 0.5;
         if (active) activeCount++;
         const affordable = state.diamonds >= spec.cost;
 
         btn.classList.toggle('active', active);
-        btn.classList.toggle('unaffordable', !active && !affordable);
-        const pct = active ? Math.min(100, Math.max(0, (rem / spec.duration) * 100)) : 0;
+        btn.classList.toggle('maxed', isMaxed);
+        btn.classList.toggle('unaffordable', !isMaxed && !affordable);
+        const pct = active ? Math.min(100, Math.max(0, (rem / BUFF_MAX_DURATION) * 100)) : 0;
         btn.style.setProperty('--buff-pct', `${pct.toFixed(1)}%`);
 
         if (timeEl) {
-          timeEl.textContent = active ? formatQuestTime(Math.ceil(rem)) : `${Math.round(spec.duration / 60)}m`;
+          if (isMaxed) {
+            timeEl.textContent = '1:00:00 MAX';
+          } else if (active) {
+            timeEl.textContent = `${formatBuffTime(Math.ceil(rem))} / 1h`;
+          } else {
+            timeEl.textContent = `+${Math.round(spec.duration / 60)}m (max 1h)`;
+          }
         }
         if (costEl) {
-          costEl.textContent = active ? 'ACTIVE' : `💎${spec.cost}`;
+          if (isMaxed) {
+            costEl.textContent = 'MAX 1H';
+          } else if (active) {
+            const addSec = Math.min(spec.duration, Math.max(0, BUFF_MAX_DURATION - rem));
+            const addMin = Math.max(1, Math.round(addSec / 60));
+            costEl.textContent = `+${addMin}m • 💎${spec.cost}`;
+          } else {
+            costEl.textContent = `💎${spec.cost}`;
+          }
         }
       });
 
@@ -10936,15 +10992,17 @@
       if (!spec) return;
       AudioSFX.init();
       const btn = document.getElementById(`buff-${buffId}`);
+      const curRem = Math.max(0, state.activeBuffs ? (state.activeBuffs[buffId] || 0) : 0);
+      const wasActive = curRem > 0;
 
-      if (isBuffActive(buffId)) {
-        showToast(`${spec.icon} ${spec.name} is already active!`, true);
+      if (curRem >= BUFF_MAX_DURATION - 0.5) {
+        showToast(`${spec.icon} ${spec.name} is already at MAX (1h)!`, true);
         return;
       }
 
       if (state.diamonds < spec.cost) {
         AudioSFX.wrong();
-        showToast(`Need 💎${spec.cost} for ${spec.name}!`, false);
+        showToast(wasActive ? `Need 💎${spec.cost} to extend ${spec.name}!` : `Need 💎${spec.cost} for ${spec.name}!`, false);
         if (btn) {
           btn.classList.remove('shake');
           void btn.offsetWidth;
@@ -10956,14 +11014,21 @@
 
       state.diamonds -= spec.cost;
       state.displayDiamonds = state.diamonds;
-      state.activeBuffs[buffId] = spec.duration;
+      const nextRem = Math.min(BUFF_MAX_DURATION, curRem + spec.duration);
+      state.activeBuffs[buffId] = nextRem;
       state.buffUiAccum = 0;
 
       AudioSFX.buff();
       bumpDiamondPill();
       PixelStudio.triggerShopHappy();
       spawnBurstParticles(state.owner.x, state.owner.y - 24, 12, ['#7ce8ff', '#ffecaa', '#ffffff']);
-      showToast(`${spec.icon} ${spec.name} activated!`, true);
+      if (!wasActive) {
+        showToast(`${spec.icon} ${spec.name} activated (${formatBuffTime(Math.ceil(nextRem))})!`, true);
+      } else if (nextRem >= BUFF_MAX_DURATION - 0.5) {
+        showToast(`${spec.icon} ${spec.name} stacked to 1:00:00 (MAX 1H)!`, true);
+      } else {
+        showToast(`${spec.icon} ${spec.name} extended → ${formatBuffTime(Math.ceil(nextRem))} / 1h!`, true);
+      }
       updateHUD();
       CloudSave.markDirty(true);
     }
@@ -11438,12 +11503,11 @@
         state.dailyQuests = freshDQ;
         state.dailyQuestSaveAccum = 0;
 
-        // Restore remaining active buff durations
+        // Restore remaining active buff durations (stackable up to BUFF_MAX_DURATION = 1h)
         const freshBuffs = createFreshBuffs();
         if (data.activeBuffs && typeof data.activeBuffs === 'object') {
           BUFF_KEYS.forEach((k) => {
-            const maxDur = BUFF_CATALOG[k].duration;
-            freshBuffs[k] = Math.max(0, Math.min(maxDur, Number(data.activeBuffs[k]) || 0));
+            freshBuffs[k] = Math.max(0, Math.min(BUFF_MAX_DURATION, Number(data.activeBuffs[k]) || 0));
           });
         }
         state.activeBuffs = freshBuffs;
