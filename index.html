@@ -407,16 +407,16 @@
       color: var(--brass-hi);
     }
 
-    /* ==================== FLOATING BOTTOM NAVIGATION DOCK (BUFF | STAFF | GACHA) ==================== */
+    /* ==================== FLOATING BOTTOM NAVIGATION DOCK (BUFF | STAFF | GACHA | OUTSIDE) ==================== */
     #bottom-dock {
       position: fixed;
       bottom: 8px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(560px, calc(100vw - 16px));
+      width: min(680px, calc(100vw - 16px));
       z-index: 20;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
       padding: 6px;
       background: linear-gradient(180deg, rgba(44, 26, 17, 0.94) 0%, rgba(24, 14, 9, 0.96) 100%);
@@ -441,13 +441,13 @@
       align-items: center;
       justify-content: center;
       gap: 9px;
-      padding: 8px 14px;
+      padding: 8px 12px;
       min-height: 46px;
       border: 2px solid var(--walnut-ink);
       border-radius: 8px;
       color: var(--cream);
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 900;
       letter-spacing: 0.04em;
       text-shadow: 1px 1px 0 var(--walnut-ink);
@@ -469,6 +469,87 @@
     .dock-btn.dock-gacha {
       background: linear-gradient(180deg, #5e4473 0%, #342147 100%);
       box-shadow: inset 0 1px 0 #d4a6e8, 0 3px 0 var(--walnut-ink);
+    }
+
+    .dock-btn.dock-outside {
+      background: linear-gradient(180deg, #3d704c 0%, #21452d 100%);
+      box-shadow: inset 0 1px 0 #95e0a8, 0 3px 0 var(--walnut-ink);
+    }
+
+    /* ==================== OUTSIDE STREET & GAS STATION SCREEN ==================== */
+    #outside-screen {
+      background: linear-gradient(180deg, #1b2838 0%, #203223 100%);
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #outsideCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: calc(100vh * 16 / 9);
+      max-height: calc(100vw * 9 / 16);
+      aspect-ratio: 16 / 9;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+      box-shadow: 0 0 42px rgba(0, 0, 0, 0.65);
+    }
+
+    .outside-topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      pointer-events: none;
+    }
+
+    .outside-topbar > * {
+      pointer-events: auto;
+    }
+
+    .outside-title-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(34, 20, 14, 0.88);
+      border: 2px solid var(--brass);
+      color: var(--cream);
+      font-size: 0.84rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-shadow: 1px 1px 0 var(--walnut-ink);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+    }
+
+    .outside-hint-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(24, 14, 9, 0.84);
+      border: 1.5px solid var(--walnut-light);
+      color: var(--cream-dim);
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      max-width: calc(100vw - 24px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
     }
 
     .dock-btn:hover {
@@ -2807,10 +2888,10 @@
 
   <!-- ==================== PC CONTROLS HINT ==================== -->
   <div class="hint-strip">
-    Click customer order to brew &amp; serve • Pet the rabbit! • <kbd>L</kbd> Lighting • <kbd>V</kbd> View • <kbd>M</kbd> Music • <kbd>WASD</kbd>+<kbd>Shift</kbd>
+    Click customer order to serve • Walk out door or click Outside • <kbd>L</kbd> Lighting • <kbd>V</kbd> View • <kbd>M</kbd> Music • <kbd>WASD</kbd>+<kbd>Shift</kbd>
   </div>
 
-  <!-- ==================== FLOATING BOTTOM DOCK (BUFF | STAFF | GACHA) ==================== -->
+  <!-- ==================== FLOATING BOTTOM DOCK (BUFF | STAFF | GACHA | OUTSIDE) ==================== -->
   <section id="bottom-dock" aria-label="Café Features">
     <button class="dock-btn dock-buff" id="openBuffShopBtn" type="button" title="Open Charm Shop">
       <canvas class="dock-icon" id="dockCharmIcon" width="24" height="24" aria-hidden="true"></canvas>
@@ -2826,6 +2907,11 @@
     <button class="dock-btn dock-gacha" id="openGachaBtn" type="button" title="Open Gacha">
       <canvas class="dock-icon" id="dockSakuraIcon" width="24" height="24" aria-hidden="true"></canvas>
       <span>Gacha</span>
+    </button>
+
+    <button class="dock-btn dock-outside" id="openOutsideBtn" type="button" title="Go Outside to Café Street">
+      <canvas class="dock-icon" id="dockOutsideIcon" width="24" height="24" aria-hidden="true"></canvas>
+      <span>Outside</span>
     </button>
   </section>
 
@@ -3075,6 +3161,21 @@
           • Roll <strong>50</strong>: <strong>100% GUARANTEED UR Chiffon!</strong> (Pity resets to 0 whenever UR Chiffon is pulled.)
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ==================== OUTSIDE STREET & GAS STATION SCREEN ==================== -->
+  <section class="sub-screen" id="outside-screen" aria-label="Outside Street & Gas Station" aria-hidden="true">
+    <canvas id="outsideCanvas" width="1280" height="720" aria-label="Outside Street Leading to Gas Station"></canvas>
+
+    <div class="outside-topbar">
+      <button class="screen-back-btn" id="closeOutsideBtn" type="button">← Back to Café</button>
+      <div class="outside-title-pill">🛣️ Café Street • Road to Gas Station</div>
+      <button class="cafe-btn" id="outsideMoodBtn" type="button" title="Toggle Lighting (L)">☀️ <span id="outsideMoodLabel">Morning</span></button>
+    </div>
+
+    <div class="outside-hint-bar">
+      Walk with WASD / Arrows or Click the road • Click Rabbit House door to return • <kbd>L</kbd> Lighting • <kbd>ESC</kbd> Back
     </div>
   </section>
 
@@ -4543,6 +4644,8 @@
       rabbitHopTimer: 0,
       rabbitPetCooldown: 0,
       rabbitScreenRect: { x: 0, y: 0, w: 0, h: 0 },
+      exitMatScreenRect: { x: 0, y: 0, w: 0, h: 0 },
+      ownerDoorCooldown: 0,
 
       owner: {
         x: 346, y: 196,
@@ -6788,6 +6891,7 @@
 
       // 1. Owner Movement
       const o = state.owner;
+      if (state.ownerDoorCooldown > 0) state.ownerDoorCooldown = Math.max(0, state.ownerDoorCooldown - dt);
       let mx = (state.input.right ? 1 : 0) - (state.input.left ? 1 : 0);
       let my = (state.input.down ? 1 : 0) - (state.input.up ? 1 : 0);
       const len = Math.hypot(mx, my);
@@ -6811,6 +6915,11 @@
               });
             }
           }
+        }
+        // Step outside smoothly when walking through the front café doorway
+        if (!isHidden && state.ownerDoorCooldown <= 0 && my > 0.35 && o.y >= 330 && Math.abs(o.x - DOOR_POS.x) <= 30) {
+          openOutsideScreen();
+          return;
         }
       } else {
         o.walkCycle = 0;
@@ -7076,6 +7185,34 @@
       }
     }
 
+    function drawCafeExitMat() {
+      const pL = project(DOOR_POS.x - 28, 342);
+      const pR = project(DOOR_POS.x + 28, 342);
+      const mx = Math.round(pL.x);
+      const mw = Math.max(44, Math.round(pR.x - pL.x));
+      const mh = 13;
+      const my = Math.min(LH - mh - 2, Math.round(pL.y) - 6);
+      const nearOwner = Math.abs(state.owner.x - DOOR_POS.x) <= 44 && state.owner.y >= 304;
+
+      ctx.fillStyle = OUTLINE;
+      ctx.fillRect(mx - 1, my - 1, mw + 2, mh + 2);
+      ctx.fillStyle = nearOwner ? '#8f472e' : '#6e3422';
+      ctx.fillRect(mx, my, mw, mh);
+      ctx.fillStyle = nearOwner ? '#c98842' : '#9c6334';
+      ctx.fillRect(mx + 2, my + 2, mw - 4, mh - 4);
+      ctx.fillStyle = nearOwner ? '#542617' : '#4a2215';
+      ctx.fillRect(mx + 4, my + 3, mw - 8, mh - 6);
+
+      ctx.fillStyle = nearOwner ? '#fff3c4' : '#f0d8a8';
+      ctx.font = 'bold 6.5px Courier New, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('OUTSIDE ▼', mx + mw / 2, my + mh / 2 + 0.5);
+      ctx.textBaseline = 'alphabetic';
+
+      state.exitMatScreenRect = { x: mx - 4, y: my - 6, w: mw + 8, h: mh + 12 };
+    }
+
     function renderScene() {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, W, H);
@@ -7085,6 +7222,7 @@
       ctx.setTransform(HD, 0, 0, HD, 0, 0);
 
       drawAnimatedWallDetails();
+      drawCafeExitMat();
       drawBarCounterAndProps();
 
       // Painter's Algorithm Depth-Sorted Draw List
@@ -9936,10 +10074,841 @@
         });
       }
 
+      function paintOutsideDockIcon(cvs) {
+        if (!cvs) return;
+        const g = cvs.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        g.clearRect(0, 0, cvs.width, cvs.height);
+        // Sunny sky & distant hill
+        px(g, 2, 2, 20, 10, '#6db7f2');
+        px(g, 2, 9, 20, 4, '#b8e0fa');
+        px(g, 16, 4, 4, 4, '#ffe478');
+        px(g, 17, 5, 2, 2, '#fff9d6');
+        // Green grass & paved road leading into perspective
+        px(g, 2, 12, 20, 10, '#4d8c52');
+        px(g, 2, 12, 20, 2, '#6eb56c');
+        px(g, 5, 13, 14, 9, '#464a57');
+        px(g, 4, 16, 16, 6, '#3b3e4a');
+        // Yellow road center dashes
+        px(g, 11, 14, 2, 2, '#ffd85e');
+        px(g, 11, 18, 2, 3, '#ffd85e');
+        // Cute little red-roofed signpost on left edge
+        px(g, 3, 8, 5, 3, '#c9414a');
+        px(g, 4, 11, 3, 4, '#f5e4c8');
+        // Crisp walnut border
+        px(g, 1, 1, 22, 1, '#26130b');
+        px(g, 1, 22, 22, 1, '#26130b');
+        px(g, 1, 1, 1, 22, '#26130b');
+        px(g, 22, 1, 1, 22, '#26130b');
+      }
+
+      // -----------------------------------------------------------------------
+      // OUTSIDE STREET & GAS STATION (WALKABLE 64-BIT HD PIXEL SCENE)
+      // -----------------------------------------------------------------------
+      const OUTSIDE_W = LW; // 640 logical
+      const OUTSIDE_H = LH; // 360 logical
+      const OUTSIDE_ROPE_X = 408;
+      const OUTSIDE_MAX_PLAYER_X = 388;
+
+      const outsideState = {
+        time: 0,
+        bgCache: {},
+        x: 118,
+        y: 254,
+        facing: 'right',
+        walkCycle: 0,
+        stepDustTimer: 0,
+        targetX: null,
+        targetY: null,
+        goingToCafeDoor: false,
+        goingToRope: false,
+        ropeBounce: 0,
+        ropeToastCooldown: 0,
+        signBubbleTimer: 0,
+        doorGrace: 0,
+        clouds: Array.from({ length: 5 }, (_, i) => ({
+          x: 40 + i * 135,
+          y: 24 + (i % 3) * 18,
+          w: 44 + (i % 2) * 18,
+          spd: 5 + (i % 3) * 2.5
+        })),
+        petals: Array.from({ length: 18 }, (_, i) => ({
+          x: Math.random() * OUTSIDE_W,
+          y: 60 + Math.random() * 240,
+          vx: 8 + Math.random() * 10,
+          vy: 10 + Math.random() * 9,
+          phase: i * 0.7,
+          col: i % 3 === 0 ? '#ffc7df' : (i % 3 === 1 ? '#ff9ec4' : '#ffe8f2')
+        })),
+        smoke: [],
+        smokeTimer: 0,
+        dust: []
+      };
+
+      function resetOutsidePlayer() {
+        outsideState.x = 118;
+        outsideState.y = 254;
+        outsideState.facing = 'right';
+        outsideState.walkCycle = 0;
+        outsideState.targetX = null;
+        outsideState.targetY = null;
+        outsideState.goingToCafeDoor = false;
+        outsideState.goingToRope = false;
+        outsideState.ropeBounce = 0;
+        outsideState.signBubbleTimer = 0;
+        outsideState.doorGrace = 0.45;
+        outsideState.dust = [];
+      }
+
+      function triggerOutsideRopeBump() {
+        outsideState.ropeBounce = 1.0;
+        outsideState.signBubbleTimer = 2.8;
+        if (outsideState.ropeToastCooldown <= 0) {
+          outsideState.ropeToastCooldown = 1.6;
+          AudioSFX.clink();
+          showToast('🚧 Gas Station — Still in Development!', true);
+        }
+      }
+
+      function handleOutsidePointer(clientX, clientY) {
+        const cvs = document.getElementById('outsideCanvas');
+        if (!cvs) return;
+        const rect = cvs.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const lx = ((clientX - rect.left) / rect.width) * OUTSIDE_W;
+        const ly = ((clientY - rect.top) / rect.height) * OUTSIDE_H;
+        AudioSFX.init();
+
+        // Clicking Rabbit House Café front door -> walk in / return to café
+        if (lx >= 84 && lx <= 148 && ly >= 146 && ly <= 232) {
+          if (Math.hypot(outsideState.x - 116, outsideState.y - 228) <= 36) {
+            closeSubScreens(true);
+            return;
+          }
+          outsideState.targetX = 116;
+          outsideState.targetY = 226;
+          outsideState.goingToCafeDoor = true;
+          outsideState.goingToRope = false;
+          return;
+        }
+
+        // Clicking Barrier Rope, Signboard or Gas Station -> walk up & inspect / bump rope
+        if (lx >= OUTSIDE_ROPE_X - 10) {
+          if (outsideState.x >= OUTSIDE_MAX_PLAYER_X - 18) {
+            outsideState.facing = 'right';
+            triggerOutsideRopeBump();
+            return;
+          }
+          outsideState.targetX = OUTSIDE_MAX_PLAYER_X;
+          outsideState.targetY = Math.max(232, Math.min(308, ly));
+          outsideState.goingToCafeDoor = false;
+          outsideState.goingToRope = true;
+          return;
+        }
+
+        // Click anywhere else on sidewalk/road -> walk smoothly to point
+        outsideState.targetX = Math.max(42, Math.min(OUTSIDE_MAX_PLAYER_X, lx));
+        outsideState.targetY = Math.max(224, Math.min(314, ly));
+        outsideState.goingToCafeDoor = false;
+        outsideState.goingToRope = false;
+      }
+
+      function getOutsideBackdrop(moodKey) {
+        if (outsideState.bgCache[moodKey]) return outsideState.bgCache[moodKey];
+        const m = MOODS[moodKey] || MOODS.morning;
+        const isEve = !!m.stars;
+        const isGold = moodKey === 'golden';
+        const c = makeCanvas(OUTSIDE_W * HD, OUTSIDE_H * HD);
+        const g = c.ctx;
+        g.imageSmoothingEnabled = false;
+        g.save();
+        g.scale(HD, HD);
+        const r = (x, y, w, h, col) => px(g, x, y, w, h, col);
+
+        // 1. Sky gradient (mood-reactive)
+        const skyBands = isEve
+          ? ['#0f142e', '#171f45', '#222d5c', '#2f3a6e', '#3e477d']
+          : (isGold
+            ? ['#5e4575', '#9c586d', '#d4795d', '#f0a865', '#fae09b']
+            : ['#4c9be3', '#6db5f0', '#96cef7', '#c4e6fc', '#edf3db']);
+        const bandH = Math.ceil(176 / skyBands.length);
+        skyBands.forEach((col, i) => r(0, i * bandH, OUTSIDE_W, bandH + 1, col));
+
+        // Sun / Crescent Moon
+        if (isEve) {
+          r(310, 32, 16, 16, '#fff3bf');
+          r(312, 30, 12, 20, '#fff3bf');
+          r(308, 34, 20, 12, '#fff3bf');
+          r(316, 30, 14, 14, skyBands[1]);
+          r(318, 28, 12, 14, skyBands[1]);
+        } else {
+          const sunX = isGold ? 320 : 304;
+          const sunY = isGold ? 114 : 46;
+          g.save();
+          g.fillStyle = isGold ? 'rgba(255, 198, 108, 0.22)' : 'rgba(255, 248, 200, 0.22)';
+          g.beginPath(); g.arc(sunX, sunY, 34, 0, Math.PI * 2); g.fill();
+          g.fillStyle = isGold ? 'rgba(255, 224, 140, 0.35)' : 'rgba(255, 250, 212, 0.36)';
+          g.beginPath(); g.arc(sunX, sunY, 21, 0, Math.PI * 2); g.fill();
+          g.fillStyle = isGold ? '#ffe394' : '#fff7c4';
+          g.beginPath(); g.arc(sunX, sunY, 12, 0, Math.PI * 2); g.fill();
+          g.restore();
+        }
+
+        // 2. Distant rolling hills & cozy European village silhouette
+        const hillFar = isEve ? '#1b2645' : (isGold ? '#7a595c' : '#6aa37b');
+        const hillNear = isEve ? '#1f3338' : (isGold ? '#5a6345' : '#53945d');
+        for (let x = 0; x < OUTSIDE_W; x += 4) {
+          const h1 = 152 - Math.round(Math.sin(x * 0.014) * 14 + Math.cos(x * 0.026) * 8);
+          r(x, h1, 4, 182 - h1, hillFar);
+        }
+        // Distant village cottages along middle horizon (between café and gas station)
+        const townCol = isEve ? '#222b47' : (isGold ? '#8c6154' : '#a89989');
+        const roofCol = isEve ? '#2b2038' : (isGold ? '#803d3c' : '#9c4e43');
+        [[224, 134, 24, 24], [252, 140, 22, 18], [292, 130, 26, 28], [326, 138, 24, 20], [362, 134, 28, 24], [396, 140, 24, 18]].forEach(([tx, ty, tw, th]) => {
+          r(tx, ty, tw, th, townCol);
+          r(tx - 2, ty - 6, tw + 4, 7, roofCol);
+          r(tx + 2, ty - 10, tw - 4, 4, roofCol);
+          // Warm tiny windows
+          r(tx + 5, ty + 5, 4, 5, isEve ? '#ffd978' : '#e8dcc8');
+          r(tx + tw - 9, ty + 5, 4, 5, isEve ? '#ffd978' : '#e8dcc8');
+        });
+        for (let x = 0; x < OUTSIDE_W; x += 4) {
+          const h2 = 166 - Math.round(Math.sin(x * 0.022 + 1.4) * 9 + Math.cos(x * 0.011) * 5);
+          r(x, h2, 4, 184 - h2, hillNear);
+        }
+
+        // 3. Lush Grass Verge (y = 176..218)
+        const grassTop = isEve ? '#234232' : (isGold ? '#6b8544' : '#58a354');
+        const grassMid = isEve ? '#1c3629' : (isGold ? '#567038' : '#478c47');
+        const grassDark = isEve ? '#152920' : (isGold ? '#43592c' : '#37733a');
+        r(0, 176, OUTSIDE_W, 42, grassMid);
+        r(0, 176, OUTSIDE_W, 8, grassTop);
+        r(0, 206, OUTSIDE_W, 12, grassDark);
+        for (let gx = 8; gx < OUTSIDE_W; gx += 18) {
+          r(gx, 184 + (gx % 7), 4, 2, grassTop);
+          if (gx > 214 && gx < 436) {
+            r(gx + 5, 202 + (gx % 5), 2, 2, gx % 36 === 0 ? '#ffe87a' : '#ff9ec4');
+          }
+        }
+
+        // Wooden roadside fence between Café and Gas Station
+        const fenceCol = isEve ? '#4a3225' : '#855739';
+        const fenceHi = isEve ? '#634332' : '#ab754f';
+        r(212, 198, 224, 3, OUTLINE);
+        r(212, 199, 224, 2, fenceCol);
+        r(212, 207, 224, 3, OUTLINE);
+        r(212, 208, 224, 2, fenceCol);
+        for (let fx = 216; fx <= 432; fx += 24) {
+          r(fx - 1, 192, 6, 24, OUTLINE);
+          r(fx, 193, 4, 22, fenceCol);
+          r(fx, 193, 2, 22, fenceHi);
+        }
+
+        // Blooming Sakura Trees (organic layered pixel blossom canopies!)
+        const drawPixelDisc = (cx, cy, rad, col) => {
+          const r2 = rad * rad;
+          for (let dy = -rad; dy <= rad; dy++) {
+            const half = Math.floor(Math.sqrt(Math.max(0, r2 - dy * dy)));
+            if (half > 0) r(cx - half, cy + dy, half * 2 + 1, 1, col);
+          }
+        };
+        const drawSakuraTree = (tx, ty, trunkH) => {
+          // Tapered trunk with flared roots & natural boughs
+          r(tx - 7, ty + trunkH - 5, 14, 5, OUTLINE);
+          r(tx - 6, ty + trunkH - 4, 12, 4, '#543323');
+          r(tx - 5, ty - 2, 10, trunkH - 1, OUTLINE);
+          r(tx - 4, ty - 1, 8, trunkH - 1, '#5c3725');
+          r(tx - 3, ty - 1, 3, trunkH - 2, '#7d4d34');
+          // Forked branches into canopy
+          r(tx - 11, ty - 8, 9, 4, '#5c3725');
+          r(tx + 3, ty - 10, 10, 4, '#5c3725');
+
+          const puffs = [
+            [-19, -8, 12], [19, -8, 12], [-14, -20, 14], [14, -20, 14],
+            [0, -26, 15], [0, -13, 15], [-24, -14, 9], [24, -14, 9]
+          ];
+          const palOut = isEve ? '#3a1a30' : '#732e4f';
+          const palDeep = isEve ? '#6e3859' : '#d66d98';
+          const palMid = isEve ? '#8f4d74' : '#f59bc2';
+          const palHi = isEve ? '#ad6b91' : '#ffc7e1';
+          const palTop = isEve ? '#c98cad' : '#ffe8f4';
+
+          // Pass 1: Unified organic outer pixel silhouette (no harsh internal seams!)
+          puffs.forEach(([ox, oy, rad]) => drawPixelDisc(tx + ox, ty + oy, rad + 1, palOut));
+          // Pass 2: Deep rose underside shadow
+          puffs.forEach(([ox, oy, rad]) => drawPixelDisc(tx + ox, ty + oy, rad, palDeep));
+          // Pass 3: Main sakura pink volume shifted upward
+          puffs.forEach(([ox, oy, rad]) => drawPixelDisc(tx + ox, ty + oy - 2, Math.max(4, rad - 2), palMid));
+          // Pass 4: Sunlit pastel-pink upper clusters
+          [[-14, -23, 10], [11, -23, 10], [0, -29, 11], [-20, -14, 7], [18, -14, 7]].forEach(([ox, oy, rad]) => {
+            drawPixelDisc(tx + ox, ty + oy, rad, palHi);
+          });
+          // Pass 5: Bright petal-cream highlights & dainty blossom speckles
+          [[-11, -26, 5], [7, -27, 5], [-2, -33, 6], [16, -18, 4]].forEach(([ox, oy, rad]) => {
+            drawPixelDisc(tx + ox, ty + oy, rad, palTop);
+          });
+          [[-22, -4], [-10, -10], [6, -9], [20, -5], [-6, -21], [12, -19]].forEach(([ox, oy]) => {
+            r(tx + ox, ty + oy, 2, 2, palTop);
+          });
+        };
+        drawSakuraTree(16, 154, 62);
+        drawSakuraTree(274, 158, 56);
+
+        // 4. Sidewalk, Asphalt Road Leading to Gas Station & Foreground Curb
+        // North stone sidewalk
+        r(0, 216, 444, 18, '#b8aa95');
+        r(0, 216, 444, 2, '#dfd3be');
+        r(0, 232, 444, 2, '#6e6357');
+        for (let sx = 0; sx < 444; sx += 24) {
+          r(sx, 217, 1, 16, '#877a6a');
+        }
+
+        // Gas Station Concrete Forecourt Apron (x = 442..640)
+        const apronBase = isEve ? '#5e616e' : '#a9abb5';
+        const apronHi = isEve ? '#737787' : '#c6c9d4';
+        const apronLine = isEve ? '#434652' : '#7b7e8a';
+        r(442, 216, 198, 106, apronBase);
+        r(442, 216, 198, 3, apronHi);
+        r(442, 216, 3, 106, apronLine);
+        for (let cx = 468; cx < 640; cx += 34) r(cx, 218, 1, 104, apronLine);
+        for (let cy = 248; cy < 322; cy += 36) r(444, cy, 196, 1, apronLine);
+
+        // Asphalt Road (x = 0..444, y = 234..322)
+        const roadBase = isEve ? '#2b2e3a' : '#404452';
+        const roadDark = isEve ? '#222530' : '#353845';
+        const roadSpec = isEve ? '#393d4d' : '#535869';
+        r(0, 234, 444, 88, roadBase);
+        r(0, 234, 444, 4, roadDark);
+        r(0, 318, 444, 4, roadDark);
+        for (let rx = 6; rx < 440; rx += 17) {
+          r(rx, 246 + ((rx * 7) % 62), 3, 1, roadSpec);
+          r(rx + 6, 242 + ((rx * 13) % 68), 2, 1, roadDark);
+        }
+        // Crisp white road edges
+        r(0, 240, 442, 2, isEve ? '#a7b0c4' : '#ebeef5');
+        r(0, 314, 442, 2, isEve ? '#a7b0c4' : '#ebeef5');
+        // Bold golden-yellow dashed centerline leading right to the Gas Station!
+        for (let dx = 12; dx < 424; dx += 36) {
+          r(dx, 276, 22, 4, isEve ? '#c99f3c' : '#ffd859');
+        }
+
+        // Foreground Stone Curb & Grass Border (y = 322..360)
+        r(0, 322, OUTSIDE_W, 7, '#a89c88');
+        r(0, 322, OUTSIDE_W, 2, '#d4c8b2');
+        r(0, 328, OUTSIDE_W, 2, '#574e43');
+        r(0, 330, OUTSIDE_W, 30, grassDark);
+        r(0, 330, OUTSIDE_W, 8, grassMid);
+        for (let fx = 14; fx < OUTSIDE_W; fx += 28) {
+          r(fx, 338 + (fx % 9), 10, 6, grassTop);
+          if (fx % 56 === 14) r(fx + 3, 336, 3, 3, '#ffe478');
+        }
+
+        // 5. RABBIT HOUSE CAFÉ EXTERIOR (Left: x = 24..206)
+        const cw = 180, cx0 = 26;
+        // Main cream plaster half-timbered body
+        r(cx0 - 1, 128, cw + 2, 95, OUTLINE);
+        r(cx0, 129, cw, 93, isEve ? '#a69884' : '#f2e4cc');
+        // Stone plinth foundation
+        r(cx0, 212, cw, 10, isEve ? '#4e4844' : '#85786c');
+        for (let bx = cx0; bx < cx0 + cw; bx += 16) r(bx, 212, 1, 10, '#4a413a');
+        // Dark walnut half-timber framing beams
+        [cx0, cx0 + 58, cx0 + 118, cx0 + cw - 6].forEach((tx) => r(tx, 129, 6, 93, '#3d2214'));
+        r(cx0, 152, cw, 5, '#3d2214');
+        r(cx0, 208, cw, 4, '#3d2214');
+
+        // Pitched European Shingled Roof + Attic Gable
+        for (let ry = 0; ry < 60; ry += 2) {
+          const inset = Math.max(0, Math.round((58 - ry) * 0.45));
+          r(cx0 - 10 + inset, 70 + ry, cw + 20 - inset * 2, 3, '#2b150e');
+          r(cx0 - 8 + inset, 71 + ry, cw + 16 - inset * 2, 2, ry % 6 === 0 ? '#733728' : '#8f4734');
+        }
+        // Brick Chimney (right roof slope)
+        r(166, 48, 20, 36, OUTLINE);
+        r(168, 50, 16, 34, '#8f3f32');
+        r(164, 46, 24, 5, OUTLINE);
+        r(165, 47, 22, 3, '#6e2e24');
+        // Upper dormer window
+        r(101, 82, 30, 28, OUTLINE);
+        r(103, 84, 26, 24, '#3d2214');
+        r(106, 87, 20, 18, isEve ? '#ffd878' : '#bce0f7');
+        r(115, 87, 2, 18, '#3d2214');
+        r(106, 95, 20, 2, '#3d2214');
+
+        // Burgundy & Cream Striped Scalloped Café Awning
+        r(cx0 - 4, 136, cw + 8, 16, OUTLINE);
+        for (let ax = 0; ax < cw + 6; ax += 12) {
+          const stripe = (ax / 12) % 2 === 0;
+          r(cx0 - 3 + ax, 137, 12, 14, stripe ? '#8f2934' : '#f7ead4');
+          r(cx0 - 3 + ax, 149, 12, 3, stripe ? '#5e1820' : '#d6c1a3');
+        }
+
+        // Left & Right Glowing Café Windows with Flower Boxes
+        const drawCafeWin = (wx) => {
+          r(wx - 1, 162, 42, 34, OUTLINE);
+          r(wx, 163, 40, 32, '#422618');
+          r(wx + 3, 166, 34, 26, isEve ? '#ffdc82' : (isGold ? '#ffe3a8' : '#c9e8fa'));
+          if (isEve || isGold) r(wx + 5, 168, 30, 10, '#fff2bd');
+          // Cream lace curtains + mullions
+          r(wx + 3, 182, 34, 10, 'rgba(255, 248, 234, 0.72)');
+          r(wx + 19, 166, 2, 26, '#422618');
+          r(wx + 3, 178, 34, 2, '#422618');
+          // Flower box under window
+          r(wx - 2, 195, 44, 9, OUTLINE);
+          r(wx - 1, 196, 42, 7, '#6e3b24');
+          for (let fx = wx + 2; fx < wx + 38; fx += 6) {
+            r(fx, 192, 4, 4, '#3e7a46');
+            r(fx + 1, 190, 3, 3, fx % 12 === 0 ? '#ff8fb8' : '#ffe378');
+          }
+        };
+        drawCafeWin(36);
+        drawCafeWin(154);
+
+        // Center Mahogany Rabbit House Entrance Door (x = 96..136, y = 160..222)
+        r(95, 159, 42, 63, OUTLINE);
+        r(97, 161, 38, 61, '#3d2214');
+        r(100, 164, 32, 58, '#5c3420');
+        r(104, 168, 24, 22, OUTLINE);
+        r(105, 169, 22, 20, isEve ? '#ffe18f' : '#f2ebd6');
+        r(115, 169, 2, 20, '#472818');
+        r(105, 178, 22, 2, '#472818');
+        r(104, 195, 24, 21, '#452616');
+        r(126, 192, 4, 3, '#f0c45d'); // brass handle
+        // Warm welcome doormat outside door
+        r(99, 221, 34, 6, OUTLINE);
+        r(100, 222, 32, 4, '#9c5b34');
+
+        // Iconic "RABBIT HOUSE" Sign Plaque above awning
+        r(70, 114, 92, 20, OUTLINE);
+        r(71, 115, 90, 18, '#4a2918');
+        r(73, 117, 86, 14, '#f5e6c8');
+        // Tiny white bunny ears badge on left of sign
+        r(77, 122, 6, 5, '#5c3420');
+        r(77, 119, 2, 3, '#5c3420');
+        r(81, 119, 2, 3, '#5c3420');
+
+        // 6. VINTAGE ROADSIDE STREETLAMPS (x = 222 & x = 342)
+        [222, 342].forEach((lx) => {
+          r(lx - 3, 210, 7, 8, '#1e2029');
+          r(lx - 1, 134, 3, 78, '#282b36');
+          r(lx - 5, 124, 11, 12, OUTLINE);
+          r(lx - 4, 125, 9, 10, isEve ? '#ffe68c' : (isGold ? '#ffebad' : '#dcecf5'));
+          r(lx - 6, 122, 13, 3, '#1e2029');
+          r(lx - 2, 119, 5, 3, '#1e2029');
+        });
+
+        // 7. RETRO GAS STATION (Right: x = 446..636)
+        // 7a. Tall Roadside Price Pylon Sign (x = 446, y = 76..216)
+        r(444, 122, 5, 94, OUTLINE);
+        r(445, 123, 3, 92, '#7d8394');
+        r(432, 74, 30, 50, OUTLINE);
+        r(434, 76, 26, 46, '#c9383e');
+        r(436, 78, 22, 14, '#fff7e6');
+        // Mini pixel fuel pump icon in pylon header
+        r(443, 81, 6, 8, '#c9383e');
+        r(444, 82, 4, 3, '#8ce9ff');
+        r(449, 83, 2, 5, '#2b2e3a');
+        // Price display strips
+        r(436, 95, 22, 10, '#1e222e');
+        r(438, 98, 18, 4, isEve ? '#7ef7a8' : '#ffd86b');
+        r(436, 108, 22, 10, '#1e222e');
+        r(438, 111, 16, 4, isEve ? '#7ef7a8' : '#ffd86b');
+
+        // 7b. Convenience Mart Storefront behind pumps (x = 492..632, y = 140..218)
+        r(491, 139, 142, 80, OUTLINE);
+        r(492, 140, 140, 78, isEve ? '#8d8784' : '#ebe1d3');
+        r(492, 140, 140, 10, '#c9383e');
+        r(492, 147, 140, 3, '#f7ead4');
+        // Brick base
+        r(492, 200, 140, 18, isEve ? '#593330' : '#9c4c40');
+        // Storefront glass windows with lit shelves inside
+        r(518, 158, 52, 40, OUTLINE);
+        r(519, 159, 50, 38, isEve ? '#ffd980' : '#bde4fa');
+        // Mini shelves visible through shop window
+        r(522, 172, 44, 2, '#694433');
+        r(522, 184, 44, 2, '#694433');
+        ['#d94a52', '#4da364', '#f0b848', '#4d88d9', '#e87fa8'].forEach((sc, i) => {
+          r(524 + i * 8, 167, 5, 5, sc);
+          r(524 + i * 8, 179, 5, 5, sc);
+        });
+        // Glass double shop doors
+        r(576, 158, 34, 60, OUTLINE);
+        r(578, 160, 30, 56, '#435266');
+        r(580, 162, 12, 40, isEve ? '#ffe79e' : '#cfeafa');
+        r(594, 162, 12, 40, isEve ? '#ffe79e' : '#cfeafa');
+        // Pixel drink vending machine on left corner of store
+        r(496, 176, 18, 40, OUTLINE);
+        r(497, 177, 16, 38, '#d43f48');
+        r(499, 180, 12, 18, isEve ? '#e8f9ff' : '#d6f0ff');
+        r(501, 183, 3, 5, '#47a86b'); r(506, 183, 3, 5, '#f0b53e');
+        r(501, 190, 3, 5, '#4c8be0'); r(506, 190, 3, 5, '#e8668b');
+        r(499, 202, 12, 7, '#222633');
+
+        // 7c. Overhead Gas Station Canopy & Support Columns (x = 460..630, y = 102..132)
+        // Columns down to concrete apron
+        [474, 604].forEach((colX) => {
+          r(colX - 1, 130, 12, 118, OUTLINE);
+          r(colX, 131, 10, 116, '#dde0ea');
+          r(colX + 6, 131, 4, 116, '#9da2b3');
+          r(colX, 218, 10, 29, '#c9383e');
+        });
+        // Flat retro canopy roof fascia
+        r(458, 101, 174, 32, OUTLINE);
+        r(460, 103, 170, 12, '#c9383e');
+        r(460, 115, 170, 7, '#fff6e3');
+        r(460, 122, 170, 6, '#c9383e');
+        r(460, 128, 170, 4, '#5a5f70'); // canopy underside soffit
+        // Lit recessed canopy lights
+        [488, 524, 560, 596].forEach((clx) => {
+          r(clx, 129, 14, 3, isEve ? '#fff9cc' : '#f2f5fa');
+        });
+        // Rooftop "GAS" sign emblem box
+        r(502, 78, 86, 25, OUTLINE);
+        r(504, 80, 82, 21, '#fff6e3');
+        r(506, 82, 78, 17, '#c9383e');
+
+        // 7d. Pump Island & Two Detailed Retro Fuel Pumps (x = 488..592, y = 204..250)
+        r(486, 240, 106, 12, OUTLINE);
+        r(487, 241, 104, 10, '#cfd2dc');
+        for (let sx = 489; sx < 588; sx += 12) {
+          r(sx, 247, 6, 4, '#e6b835');
+          r(sx + 6, 247, 6, 4, '#252730');
+        }
+        const drawGasPump = (px0) => {
+          r(px0 - 1, 204, 24, 39, OUTLINE);
+          r(px0, 205, 22, 37, '#c9383e');
+          r(px0 + 2, 207, 18, 12, '#fff5e0');
+          // Illuminated price/gallons readout
+          r(px0 + 4, 209, 14, 8, '#1e2430');
+          r(px0 + 6, 211, 10, 2, '#7ef7a8');
+          r(px0 + 6, 214, 7, 2, '#ffe478');
+          // White mid-panel accent
+          r(px0 + 3, 222, 16, 12, '#f5ebd6');
+          r(px0 + 7, 225, 8, 6, '#c9383e');
+          // Black fuel hose & silver nozzle on side
+          r(px0 + 22, 211, 4, 20, '#1e2029');
+          r(px0 + 24, 228, 3, 6, '#1e2029');
+          r(px0 + 22, 210, 3, 5, '#cfd6e3');
+        };
+        drawGasPump(502);
+        drawGasPump(554);
+
+        g.restore();
+
+        // Crisp Native-HD Pixel Lettering on Café Plaque & Gas Station Roof Sign!
+        drawPixelText(g, 'RABBIT HOUSE', 120 * HD, 120 * HD, 2, '#4a2315', '#fff8e6', 1);
+        drawPixelText(g, 'GAS', 545 * HD, 84 * HD, 4, '#fff8e6', '#5e141a', 2);
+
+        outsideState.bgCache[moodKey] = c.canvas;
+        return c.canvas;
+      }
+
+      function renderOutsideScreen(dt) {
+        const cvs = document.getElementById('outsideCanvas');
+        if (!cvs) return;
+        const g = cvs.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        outsideState.time += dt;
+
+        if (outsideState.doorGrace > 0) outsideState.doorGrace = Math.max(0, outsideState.doorGrace - dt);
+        if (outsideState.ropeBounce > 0) outsideState.ropeBounce = Math.max(0, outsideState.ropeBounce - dt * 1.9);
+        if (outsideState.ropeToastCooldown > 0) outsideState.ropeToastCooldown = Math.max(0, outsideState.ropeToastCooldown - dt);
+        if (outsideState.signBubbleTimer > 0) outsideState.signBubbleTimer = Math.max(0, outsideState.signBubbleTimer - dt);
+
+        // --- 1. Update Owner Movement Outside (WASD / Arrows / Click-to-Walk) ---
+        let mx = (state.input.right ? 1 : 0) - (state.input.left ? 1 : 0);
+        let my = (state.input.down ? 1 : 0) - (state.input.up ? 1 : 0);
+        const keyLen = Math.hypot(mx, my);
+        if (keyLen > 0) {
+          // Manual keyboard/D-pad overrides click target
+          outsideState.targetX = null;
+          outsideState.targetY = null;
+          outsideState.goingToCafeDoor = false;
+          outsideState.goingToRope = false;
+          mx /= keyLen; my /= keyLen;
+        } else if (outsideState.targetX !== null && outsideState.targetY !== null) {
+          const dx = outsideState.targetX - outsideState.x;
+          const dy = outsideState.targetY - outsideState.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist <= 4) {
+            outsideState.x = outsideState.targetX;
+            outsideState.y = outsideState.targetY;
+            outsideState.targetX = null;
+            outsideState.targetY = null;
+            if (outsideState.goingToCafeDoor) {
+              outsideState.goingToCafeDoor = false;
+              closeSubScreens(true);
+              return;
+            }
+            if (outsideState.goingToRope) {
+              outsideState.goingToRope = false;
+              outsideState.facing = 'right';
+              triggerOutsideRopeBump();
+            }
+          } else {
+            mx = dx / dist;
+            my = dy / dist;
+          }
+        }
+
+        const moving = Math.hypot(mx, my) > 0.01;
+        if (moving) {
+          const spd = state.input.shift ? 185 : 118;
+          let nx = outsideState.x + mx * spd * dt;
+          let ny = outsideState.y + my * spd * dt;
+          if (nx > OUTSIDE_MAX_PLAYER_X) {
+            nx = OUTSIDE_MAX_PLAYER_X;
+            if (mx > 0.2) triggerOutsideRopeBump();
+          }
+          outsideState.x = Math.max(40, Math.min(OUTSIDE_MAX_PLAYER_X, nx));
+          outsideState.y = Math.max(224, Math.min(314, ny));
+          outsideState.walkCycle += dt * (state.input.shift ? 15 : 10);
+          outsideState.facing = Math.abs(mx) > Math.abs(my) ? (mx > 0 ? 'right' : 'left') : (my > 0 ? 'down' : 'up');
+
+          if (state.input.shift) {
+            outsideState.stepDustTimer += dt;
+            if (outsideState.stepDustTimer > 0.14) {
+              outsideState.stepDustTimer = 0;
+              outsideState.dust.push({ x: outsideState.x, y: outsideState.y, vx: -mx * 14, vy: -8, life: 0.35 });
+            }
+          }
+
+          // Walk straight back into Rabbit House front door when pressing Up at doorway
+          if (outsideState.doorGrace <= 0 && state.input.up && outsideState.y <= 228 && outsideState.x >= 96 && outsideState.x <= 138) {
+            closeSubScreens(true);
+            return;
+          }
+        } else {
+          outsideState.walkCycle = 0;
+        }
+
+        // --- 2. Draw Cached HD Backdrop ---
+        const moodKey = MOODS[state.mood] ? state.mood : 'morning';
+        const isEve = !!MOODS[moodKey].stars;
+        const isGold = moodKey === 'golden';
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.drawImage(getOutsideBackdrop(moodKey), 0, 0);
+
+        // --- 3. Animated Sky Elements (Clouds / Stars / Chimney Smoke) in Logical Space ---
+        g.setTransform(HD, 0, 0, HD, 0, 0);
+        if (isEve) {
+          // Twinkling evening stars
+          for (let si = 0; si < 26; si++) {
+            const sx = (si * 97 + 23) % OUTSIDE_W;
+            const sy = 10 + ((si * 41) % 92);
+            const tw = 0.45 + 0.55 * Math.sin(outsideState.time * 2.8 + si * 1.3);
+            g.fillStyle = `rgba(255, 248, 208, ${tw.toFixed(2)})`;
+            g.fillRect(sx, sy, si % 4 === 0 ? 2 : 1, si % 4 === 0 ? 2 : 1);
+          }
+        } else {
+          const cloudCol = isGold ? '#ffdfc2' : '#ffffff';
+          const cloudShade = isGold ? '#f0b695' : '#d6eaf8';
+          outsideState.clouds.forEach((cl) => {
+            cl.x += cl.spd * dt;
+            if (cl.x > OUTSIDE_W + 40) cl.x = -cl.w - 20;
+            const cx = Math.round(cl.x), cy = Math.round(cl.y);
+            px(g, cx, cy + 5, cl.w, 8, cloudShade);
+            px(g, cx + 2, cy + 3, cl.w - 4, 7, cloudCol);
+            px(g, cx + 8, cy - 2, cl.w - 18, 6, cloudCol);
+          });
+        }
+
+        // Cozy Rabbit House chimney smoke wisps
+        outsideState.smokeTimer += dt;
+        if (outsideState.smokeTimer >= 0.45) {
+          outsideState.smokeTimer = 0;
+          outsideState.smoke.push({ x: 176 + (Math.random() - 0.5) * 4, y: 45, vy: -10 - Math.random() * 5, vx: 4 + Math.random() * 4, life: 1.8 });
+        }
+        outsideState.smoke = outsideState.smoke.filter((sm) => {
+          sm.x += sm.vx * dt; sm.y += sm.vy * dt; sm.life -= dt;
+          if (sm.life <= 0) return false;
+          g.fillStyle = `rgba(255, 250, 240, ${(sm.life / 1.8 * 0.48).toFixed(2)})`;
+          const sz = Math.round(4 + (1.8 - sm.life) * 2.5);
+          g.fillRect(Math.round(sm.x), Math.round(sm.y), sz, sz);
+          return true;
+        });
+
+        // Evening / Golden Hour warm light pools (streetlamps + gas station canopy)
+        if (isEve || isGold) {
+          g.save();
+          const a = isEve ? 0.22 : 0.11;
+          [222, 342].forEach((lx) => {
+            const rad = g.createRadialGradient(lx, 132, 3, lx, 152, 54);
+            rad.addColorStop(0, `rgba(255, 224, 130, ${a * 1.4})`);
+            rad.addColorStop(1, 'rgba(255, 210, 110, 0)');
+            g.fillStyle = rad;
+            g.beginPath(); g.arc(lx, 152, 54, 0, Math.PI * 2); g.fill();
+          });
+          // Gas station canopy glow
+          const gasGlow = g.createRadialGradient(544, 150, 14, 544, 188, 96);
+          gasGlow.addColorStop(0, `rgba(255, 245, 196, ${isEve ? 0.24 : 0.1})`);
+          gasGlow.addColorStop(1, 'rgba(255, 235, 175, 0)');
+          g.fillStyle = gasGlow;
+          g.beginPath(); g.arc(544, 188, 96, 0, Math.PI * 2); g.fill();
+          g.restore();
+        }
+
+        // --- 4. BARRIER STANCHION POSTS, BRAIDED ROPE & "Still in Development" SIGNBOARD ---
+        const ropeX = OUTSIDE_ROPE_X;
+        const bounceOffset = Math.sin(outsideState.time * 24) * outsideState.ropeBounce * 5.5
+          + Math.sin(outsideState.time * 2.2) * 0.8;
+
+        // Top stanchion post (y = 212..232)
+        const drawPost = (postX, baseY) => {
+          px(g, postX - 6, baseY - 3, 12, 4, OUTLINE);
+          px(g, postX - 5, baseY - 2, 10, 2, '#3a3d4a');
+          px(g, postX - 3, baseY - 24, 6, 22, OUTLINE);
+          px(g, postX - 2, baseY - 23, 4, 20, '#593320');
+          px(g, postX - 1, baseY - 23, 2, 20, '#8f5938');
+          // Brass finial sphere
+          px(g, postX - 4, baseY - 29, 8, 6, OUTLINE);
+          px(g, postX - 3, baseY - 28, 6, 4, '#f0c45d');
+          px(g, postX - 2, baseY - 28, 2, 2, '#fff5bd');
+        };
+
+        // Top post drawn behind rope & player
+        drawPost(ropeX, 234);
+
+        // Thick braided barrier rope stretching cleanly across the entire road (y = 212 -> 306)
+        const ropeTopY = 214;
+        const ropeBotY = 304;
+        const ropeSteps = 22;
+        for (let i = 0; i <= ropeSteps; i++) {
+          const t = i / ropeSteps;
+          const sag = Math.sin(t * Math.PI) * (5 + bounceOffset);
+          const rx = Math.round(ropeX + sag);
+          const ry = Math.round(ropeTopY + t * (ropeBotY - ropeTopY));
+          px(g, rx - 3, ry - 1, 6, 5, OUTLINE);
+          px(g, rx - 2, ry, 4, 3, i % 2 === 0 ? '#cf3842' : '#f2be54');
+          px(g, rx - 1, ry, 2, 1, i % 2 === 0 ? '#ff7c84' : '#fff0b3');
+        }
+        // Two cute fluttering caution ribbon tags tied along the rope
+        [0.28, 0.72].forEach((rt, idx) => {
+          const sag = Math.sin(rt * Math.PI) * (5 + bounceOffset);
+          const tagX = Math.round(ropeX + sag + 2);
+          const tagY = Math.round(ropeTopY + rt * (ropeBotY - ropeTopY));
+          const flutter = Math.round(Math.sin(outsideState.time * 4.5 + idx * 2) * 2.2);
+          px(g, tagX, tagY, 9, 4, OUTLINE);
+          px(g, tagX + 1, tagY + 1, 7, 2, idx === 0 ? '#ffd859' : '#ff6b74');
+          px(g, tagX + 7, tagY + 1 + (flutter > 0 ? 1 : 0), 4, 2, idx === 0 ? '#ffe994' : '#ff9ca3');
+        });
+
+        // Wooden "Still in Development" Notice Signboard right behind the barrier rope (x = 424..544, y = 256..302)
+        const signX = 424;
+        const signY = 256;
+        const signW = 118;
+        const signH = 44;
+        // Ground shadow
+        g.fillStyle = 'rgba(18, 12, 10, 0.34)';
+        g.fillRect(signX + 6, signY + signH + 10, signW - 12, 5);
+        // Sturdy wooden legs
+        px(g, signX + 16, signY + signH - 2, 6, 15, OUTLINE);
+        px(g, signX + 17, signY + signH - 1, 4, 13, '#5c3420');
+        px(g, signX + signW - 22, signY + signH - 2, 6, 15, OUTLINE);
+        px(g, signX + signW - 21, signY + signH - 1, 4, 13, '#5c3420');
+        // Board outer walnut frame
+        px(g, signX - 1, signY - 1, signW + 2, signH + 2, OUTLINE);
+        px(g, signX, signY, signW, signH, '#4f2b19');
+        px(g, signX + 2, signY + 2, signW - 4, signH - 4, '#7a472b');
+        // Yellow-black caution accent strip at top of signboard
+        for (let hx = signX + 4; hx < signX + signW - 6; hx += 10) {
+          px(g, hx, signY + 3, 5, 4, '#f2c144');
+          px(g, hx + 5, signY + 3, 5, 4, '#29211d');
+        }
+        // Cream painted notice face
+        px(g, signX + 4, signY + 8, signW - 8, signH - 12, '#f7ebd2');
+        px(g, signX + 4, signY + 8, signW - 8, 2, '#fff9eb');
+        // Corner brass pins
+        px(g, signX + 6, signY + 10, 2, 2, '#b88232');
+        px(g, signX + signW - 8, signY + 10, 2, 2, '#b88232');
+        px(g, signX + 6, signY + signH - 7, 2, 2, '#b88232');
+        px(g, signX + signW - 8, signY + signH - 7, 2, 2, '#b88232');
+
+        // --- 5. Sprint Dust + Owner Character (same 64-bit HD sprite as inside Café!) ---
+        outsideState.dust = outsideState.dust.filter((dp) => {
+          dp.x += dp.vx * dt; dp.y += dp.vy * dt; dp.life -= dt;
+          if (dp.life <= 0) return false;
+          g.fillStyle = `rgba(235, 224, 200, ${(dp.life / 0.35 * 0.7).toFixed(2)})`;
+          g.fillRect(Math.round(dp.x), Math.round(dp.y), 3, 3);
+          return true;
+        });
+
+        // Click target ripple ring on road if walking to clicked point
+        if (outsideState.targetX !== null && outsideState.targetY !== null) {
+          const pulse = 5 + Math.sin(outsideState.time * 8) * 1.5;
+          g.strokeStyle = 'rgba(255, 236, 160, 0.85)';
+          g.lineWidth = 1.5;
+          g.beginPath();
+          g.ellipse(outsideState.targetX, outsideState.targetY, pulse + 3, pulse * 0.55, 0, 0, Math.PI * 2);
+          g.stroke();
+        }
+
+        const ownerScale = 0.88 + ((outsideState.y - 224) / 90) * 0.22;
+        drawHighDetailCharacter(g, outsideState.x, outsideState.y, ownerScale, CHARACTER_PRESETS.owner,
+          outsideState.facing, outsideState.walkCycle, { seed: 1 });
+
+        // Bottom foreground stanchion post (y = 326) drawn in front of player feet
+        drawPost(ropeX, 326);
+
+        // --- 6. Drifting Sakura Petals across the street ---
+        outsideState.petals.forEach((p) => {
+          p.x += (p.vx + Math.sin(outsideState.time * 1.7 + p.phase) * 6) * dt;
+          p.y += p.vy * dt;
+          if (p.y > OUTSIDE_H + 6) { p.y = 40 + Math.random() * 60; p.x = Math.random() * (OUTSIDE_W * 0.7); }
+          if (p.x > OUTSIDE_W + 6) { p.x = -6; }
+          px(g, Math.round(p.x), Math.round(p.y), 2, 2, p.col);
+        });
+
+        // --- 7. Razor-Sharp Native-HD Signboard Text ("Still in Development") & Prompts ---
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        const signCenterHD = (signX + signW / 2) * HD;
+        drawPixelText(g, 'Still in', signCenterHD, (signY + 13) * HD, 3, '#4f211a', '#fffbf0', 1);
+        drawPixelText(g, 'Development', signCenterHD, (signY + 26) * HD, 3, '#8c282f', '#fffbf0', 1);
+
+        // Helpful floating prompt above Rabbit House door when player is near
+        if (outsideState.x >= 78 && outsideState.x <= 156 && outsideState.y <= 252) {
+          const pxDoor = 116 * HD;
+          const pyDoor = (144 + Math.sin(outsideState.time * 4) * 3) * HD;
+          g.fillStyle = 'rgba(28, 16, 10, 0.9)';
+          g.strokeStyle = '#e5b75a';
+          g.lineWidth = 3;
+          g.beginPath();
+          g.roundRect(pxDoor - 102, pyDoor - 22, 204, 34, 10);
+          g.fill(); g.stroke();
+          g.fillStyle = '#fff5db';
+          g.font = 'bold 17px Courier New, monospace';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.fillText('☕ Enter Café', pxDoor, pyDoor - 5);
+          g.textBaseline = 'alphabetic';
+        }
+
+        // Cute floating notice bubble when player bumps or clicks the rope/sign
+        if (outsideState.signBubbleTimer > 0) {
+          const alpha = Math.min(1, outsideState.signBubbleTimer * 1.4);
+          const bx = signCenterHD;
+          const by = (signY - 14 + Math.sin(outsideState.time * 5) * 2) * HD;
+          g.save();
+          g.globalAlpha = alpha;
+          g.fillStyle = 'rgba(34, 18, 14, 0.92)';
+          g.strokeStyle = '#f2c144';
+          g.lineWidth = 3;
+          g.beginPath();
+          g.roundRect(bx - 134, by - 22, 268, 36, 10);
+          g.fill(); g.stroke();
+          g.fillStyle = '#ffefba';
+          g.font = 'bold 16px Courier New, monospace';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.fillText('🚧 Still in Development!', bx, by - 4);
+          g.restore();
+        }
+      }
+
       function paintAllPixelUIIcons() {
         paintLuckyCharmIcon(document.getElementById('dockCharmIcon'), 'dock');
         paintStaffDockIcon(document.getElementById('dockStaffIcon'));
         paintSakuraDockIcon(document.getElementById('dockSakuraIcon'));
+        paintOutsideDockIcon(document.getElementById('dockOutsideIcon'));
         paintCharmShopBunnySign(document.getElementById('charmShopSignCanvas'));
         paintMailBunnyIcon(document.getElementById('hudMailIcon'));
         paintMailBunnyIcon(document.getElementById('modalMailIcon'));
@@ -9952,6 +10921,7 @@
         shopState.cacheW = 0;
         gachaState.cacheW = 0;
         staffState.cacheW = 0;
+        outsideState.bgCache = {};
       }
 
       return {
@@ -9959,6 +10929,9 @@
         renderCharmShop,
         renderGachaScreen,
         renderStaffScreen,
+        renderOutsideScreen,
+        handleOutsidePointer,
+        resetOutsidePlayer,
         triggerShopHappy,
         invalidateCaches
       };
@@ -10813,6 +11786,12 @@
       GachaSystem.renderUI();
     }
 
+    function syncOutsideMoodButton() {
+      const m = MOODS[state.mood] || MOODS.morning;
+      const btn = document.getElementById('outsideMoodBtn');
+      if (btn) btn.innerHTML = `${m.icon} <span id="outsideMoodLabel">${m.label}</span>`;
+    }
+
     function openBuffShop() {
       AudioSFX.init();
       AudioSFX.bell();
@@ -10828,8 +11807,10 @@
       const buffEl = document.getElementById('buff-shop-screen');
       const staffEl = document.getElementById('staff-screen');
       const gachaEl = document.getElementById('gacha-screen');
+      const outEl = document.getElementById('outside-screen');
       if (staffEl) { staffEl.classList.remove('open'); staffEl.setAttribute('aria-hidden', 'true'); }
       if (gachaEl) { gachaEl.classList.remove('open'); gachaEl.setAttribute('aria-hidden', 'true'); }
+      if (outEl) { outEl.classList.remove('open'); outEl.setAttribute('aria-hidden', 'true'); }
       if (buffEl) { buffEl.classList.add('open'); buffEl.setAttribute('aria-hidden', 'false'); }
       updateHUD();
       PixelStudio.renderCharmShop(0);
@@ -10850,8 +11831,10 @@
       const buffEl = document.getElementById('buff-shop-screen');
       const staffEl = document.getElementById('staff-screen');
       const gachaEl = document.getElementById('gacha-screen');
+      const outEl = document.getElementById('outside-screen');
       if (buffEl) { buffEl.classList.remove('open'); buffEl.setAttribute('aria-hidden', 'true'); }
       if (gachaEl) { gachaEl.classList.remove('open'); gachaEl.setAttribute('aria-hidden', 'true'); }
+      if (outEl) { outEl.classList.remove('open'); outEl.setAttribute('aria-hidden', 'true'); }
       if (staffEl) { staffEl.classList.add('open'); staffEl.setAttribute('aria-hidden', 'false'); }
       renderStaffScreenUI();
       updateHUD();
@@ -10873,31 +11856,70 @@
       const buffEl = document.getElementById('buff-shop-screen');
       const staffEl = document.getElementById('staff-screen');
       const gachaEl = document.getElementById('gacha-screen');
+      const outEl = document.getElementById('outside-screen');
       if (buffEl) { buffEl.classList.remove('open'); buffEl.setAttribute('aria-hidden', 'true'); }
       if (staffEl) { staffEl.classList.remove('open'); staffEl.setAttribute('aria-hidden', 'true'); }
+      if (outEl) { outEl.classList.remove('open'); outEl.setAttribute('aria-hidden', 'true'); }
       if (gachaEl) { gachaEl.classList.add('open'); gachaEl.setAttribute('aria-hidden', 'false'); }
       GachaSystem.renderUI();
       updateHUD();
       PixelStudio.renderGachaScreen(0);
     }
 
+    function openOutsideScreen() {
+      AudioSFX.init();
+      AudioSFX.door();
+      closeMailModal();
+      closeQuestModal();
+      closeAccountModal();
+      GachaSystem.stopAnimation();
+      GachaSystem.closeResultOverlay();
+      GachaSystem.closeRatesModal();
+      clearMovementInputs();
+      setStaffArtOnly(false);
+      state.activeScreen = 'outside';
+      PixelStudio.resetOutsidePlayer();
+      const buffEl = document.getElementById('buff-shop-screen');
+      const staffEl = document.getElementById('staff-screen');
+      const gachaEl = document.getElementById('gacha-screen');
+      const outEl = document.getElementById('outside-screen');
+      if (buffEl) { buffEl.classList.remove('open'); buffEl.setAttribute('aria-hidden', 'true'); }
+      if (staffEl) { staffEl.classList.remove('open'); staffEl.setAttribute('aria-hidden', 'true'); }
+      if (gachaEl) { gachaEl.classList.remove('open'); gachaEl.setAttribute('aria-hidden', 'true'); }
+      if (outEl) { outEl.classList.add('open'); outEl.setAttribute('aria-hidden', 'false'); }
+      syncOutsideMoodButton();
+      updateHUD();
+      PixelStudio.renderOutsideScreen(0);
+    }
+
     function closeSubScreens(playSound = false) {
       if (state.activeScreen === 'cafe') return;
+      const prevScreen = state.activeScreen;
       if (playSound) {
         AudioSFX.init();
-        AudioSFX.clink();
+        if (prevScreen === 'outside') AudioSFX.door();
+        else AudioSFX.clink();
       }
+      clearMovementInputs();
       GachaSystem.stopAnimation();
       GachaSystem.closeResultOverlay();
       GachaSystem.closeRatesModal();
       setStaffArtOnly(false);
       state.activeScreen = 'cafe';
+      if (prevScreen === 'outside') {
+        state.owner.x = DOOR_POS.x;
+        state.owner.y = 312;
+        state.owner.facing = 'up';
+        state.ownerDoorCooldown = 0.65;
+      }
       const buffEl = document.getElementById('buff-shop-screen');
       const staffEl = document.getElementById('staff-screen');
       const gachaEl = document.getElementById('gacha-screen');
+      const outEl = document.getElementById('outside-screen');
       if (buffEl) { buffEl.classList.remove('open'); buffEl.setAttribute('aria-hidden', 'true'); }
       if (staffEl) { staffEl.classList.remove('open'); staffEl.setAttribute('aria-hidden', 'true'); }
       if (gachaEl) { gachaEl.classList.remove('open'); gachaEl.setAttribute('aria-hidden', 'true'); }
+      if (outEl) { outEl.classList.remove('open'); outEl.setAttribute('aria-hidden', 'true'); }
       lastSimNow = performance.now();
       ensureCanvasSize();
       updateHUD();
@@ -11568,6 +12590,7 @@
           state.mood = data.mood;
           const m = MOODS[state.mood];
           document.getElementById('moodToggleBtn').innerHTML = `${m.icon} <span id="moodLabel">${m.label}</span>`;
+          syncOutsideMoodButton();
           CafeBGM.setMood(state.mood);
         }
         if (data.viewMode === '2d' || data.viewMode === 'perspective') {
@@ -12015,6 +13038,7 @@
       state.mood = MOOD_ORDER[idx];
       const m = MOODS[state.mood];
       document.getElementById('moodToggleBtn').innerHTML = `${m.icon} <span id="moodLabel">${m.label}</span>`;
+      syncOutsideMoodButton();
       CafeBGM.setMood(state.mood);
       showToast(`${m.icon} Café Lighting: ${m.label}`, true);
       CloudSave.markDirty(false);
@@ -12067,6 +13091,13 @@
     document.getElementById('closeBuffShopBtn').addEventListener('click', () => closeSubScreens(true));
     document.getElementById('openStaffScreenBtn').addEventListener('click', openStaffScreen);
     document.getElementById('closeStaffScreenBtn').addEventListener('click', () => closeSubScreens(true));
+    document.getElementById('openOutsideBtn').addEventListener('click', openOutsideScreen);
+    document.getElementById('closeOutsideBtn').addEventListener('click', () => closeSubScreens(true));
+    document.getElementById('outsideMoodBtn').addEventListener('click', cycleMood);
+    document.getElementById('outsideCanvas').addEventListener('pointerdown', (e) => {
+      if (state.activeScreen !== 'outside') return;
+      PixelStudio.handleOutsidePointer(e.clientX, e.clientY);
+    });
     document.getElementById('staffArtOnlyBtn').addEventListener('click', (e) => {
       e.stopPropagation();
       AudioSFX.init();
@@ -12265,6 +13296,14 @@
           return;
         }
 
+        // Check if clicking the front café exit mat to step outside!
+        const ex = state.exitMatScreenRect;
+        if (sx >= ex.x && sx <= ex.x + ex.w && sy >= ex.y && sy <= ex.y + ex.h) {
+          openOutsideScreen();
+          dragActive = false;
+          return;
+        }
+
         // Clicking a waiting customer's order bubble (or customer) brews & serves directly!
         const { bubbleHit, bodyHit } = hitTestCustomer(sx, sy);
         const target = bubbleHit || bodyHit;
@@ -12310,6 +13349,16 @@
         }
       }
       if (state.accountModalOpen || state.questModalOpen || state.mailModalOpen) return;
+      if (state.activeScreen === 'outside') {
+        if (k === 'w' || k === 'arrowup')    state.input.up = true;
+        if (k === 's' || k === 'arrowdown')  state.input.down = true;
+        if (k === 'a' || k === 'arrowleft')  state.input.left = true;
+        if (k === 'd' || k === 'arrowright') state.input.right = true;
+        if (k === 'shift')                   state.input.shift = true;
+        if (k === 'l') cycleMood();
+        if (k === 'm') CafeBGM.toggle();
+        return;
+      }
       if (state.activeScreen !== 'cafe') {
         if (k === 'm') CafeBGM.toggle();
         return;
@@ -12484,6 +13533,8 @@
             PixelStudio.renderStaffScreen(visDt);
           } else if (state.activeScreen === 'gacha') {
             PixelStudio.renderGachaScreen(visDt);
+          } else if (state.activeScreen === 'outside') {
+            PixelStudio.renderOutsideScreen(visDt);
           } else {
             renderToScreen();
           }
