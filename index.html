@@ -1872,11 +1872,121 @@
       gap: 8px;
     }
 
+    .mail-event-card {
+      margin-bottom: 12px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(96, 26, 40, 0.92) 0%, rgba(44, 15, 24, 0.96) 100%);
+      border: 2px solid #ecc26c;
+      box-shadow: inset 0 1px 0 rgba(255, 232, 176, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .mail-event-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-bottom: 9px;
+    }
+
+    .mail-event-title {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #ffebb8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mail-event-meta {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #f5cfa0;
+    }
+
+    .mail-event-days {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .mail-day-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 7px 4px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(240, 198, 112, 0.32);
+      background: rgba(24, 10, 15, 0.66);
+      color: #cfb7ab;
+      font-family: inherit;
+      text-align: center;
+      cursor: default;
+      transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease;
+    }
+
+    .mail-day-pill.ready {
+      border-color: #ffd875;
+      background: linear-gradient(180deg, rgba(168, 88, 30, 0.72) 0%, rgba(92, 34, 24, 0.9) 100%);
+      color: #fff6dc;
+      box-shadow: 0 0 10px rgba(255, 214, 106, 0.35);
+      cursor: pointer;
+    }
+
+    .mail-day-pill.ready:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    .mail-day-pill.claimed {
+      border-color: rgba(114, 214, 152, 0.65);
+      background: linear-gradient(180deg, rgba(30, 74, 48, 0.72) 0%, rgba(19, 44, 30, 0.88) 100%);
+      color: #ccf7dc;
+    }
+
+    .mail-day-pill.locked {
+      opacity: 0.68;
+    }
+
+    .mail-day-num {
+      font-size: 0.66rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .mail-day-reward {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: #ffe3a3;
+    }
+
+    .mail-day-pill.locked .mail-day-reward { color: #b89e93; }
+    .mail-day-pill.claimed .mail-day-reward { color: #9df0be; }
+
+    .mail-day-status {
+      font-size: 0.6rem;
+      font-weight: 900;
+      margin-top: 1px;
+    }
+
+    .mail-day-badge {
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.62rem;
+      font-weight: 900;
+      background: rgba(255, 214, 107, 0.18);
+      border: 1px solid rgba(255, 214, 107, 0.55);
+      color: #ffe7a8;
+    }
+
     .mail-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 58vh;
+      max-height: 48vh;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -2020,6 +2130,7 @@
       .staff-roster-card { width: 152px; flex-shrink: 0; }
       .staff-stat-board { padding: 10px 14px 12px; }
       .staff-stats-grid { gap: 8px 14px; }
+      .mail-event-days { grid-template-columns: repeat(5, minmax(54px, 1fr)); gap: 5px; overflow-x: auto; }
       .mail-row { flex-direction: column; align-items: stretch; }
       .mail-claim-btn { width: 100%; }
     }
@@ -2939,7 +3050,8 @@
           <button class="cafe-btn" id="closeMailBtn" type="button">✕ Close</button>
         </div>
       </div>
-      <div class="staff-subtitle">Claim welcome gifts, diamond deliveries &amp; special rewards • Recruit more staff in Gacha!</div>
+      <div class="staff-subtitle">Free SSS Gamble Rabbit for every new account + 4 daily copies to reach Lv. 5 in 5 days!</div>
+      <div class="mail-event-card" id="mailGambleEvent"></div>
       <div class="mail-list" id="mailList"></div>
     </div>
   </div>
@@ -3474,9 +3586,70 @@
         id: 'welcome_high_roller_rabbit',
         title: 'Welcome Gift: SSS Gamble Rabbit',
         sender: 'Rabbit House Management',
-        body: 'Welcome to Rabbit House Café! Please accept this complimentary SSS café employee to join your staff right away.',
+        body: 'Welcome to Rabbit House Café! Every new account gets SSS Gamble Rabbit free (Lv. 1) — plus 1 free copy daily for the next 4 days to reach Lv. 5 MAX!',
         rewardType: 'staff',
-        staffRole: 'high_roller_rabbit'
+        staffRole: 'high_roller_rabbit',
+        allowLevelUp: true,
+        eventGroup: 'gamble_5day',
+        unlockDay: 1,
+        shortLabel: 'Unlock',
+        targetLevel: 1
+      },
+      {
+        id: 'gamble_rabbit_daily_copy_1',
+        title: 'Daily Copy 1/4: SSS Gamble Rabbit',
+        sender: 'Rabbit House Management',
+        body: 'Day 2 gift! Claim your 1st daily Gamble Rabbit copy to upgrade her (+1 Lv → Lv. 2) with faster speed, quicker brewing & higher tips.',
+        rewardType: 'staff',
+        staffRole: 'high_roller_rabbit',
+        allowLevelUp: true,
+        isCopy: true,
+        eventGroup: 'gamble_5day',
+        unlockDay: 2,
+        shortLabel: 'Copy 1',
+        targetLevel: 2
+      },
+      {
+        id: 'gamble_rabbit_daily_copy_2',
+        title: 'Daily Copy 2/4: SSS Gamble Rabbit',
+        sender: 'Rabbit House Management',
+        body: 'Day 3 gift! Claim your 2nd daily Gamble Rabbit copy to upgrade her (+1 Lv → Lv. 3) and keep every café table smiling.',
+        rewardType: 'staff',
+        staffRole: 'high_roller_rabbit',
+        allowLevelUp: true,
+        isCopy: true,
+        eventGroup: 'gamble_5day',
+        unlockDay: 3,
+        shortLabel: 'Copy 2',
+        targetLevel: 3
+      },
+      {
+        id: 'gamble_rabbit_daily_copy_3',
+        title: 'Daily Copy 3/4: SSS Gamble Rabbit',
+        sender: 'Rabbit House Management',
+        body: 'Day 4 gift! Claim your 3rd daily Gamble Rabbit copy to upgrade her (+1 Lv → Lv. 4) — just one more day until Lv. 5 MAX!',
+        rewardType: 'staff',
+        staffRole: 'high_roller_rabbit',
+        allowLevelUp: true,
+        isCopy: true,
+        eventGroup: 'gamble_5day',
+        unlockDay: 4,
+        shortLabel: 'Copy 3',
+        targetLevel: 4
+      },
+      {
+        id: 'gamble_rabbit_daily_copy_4',
+        title: 'Final Daily Copy 4/4: SSS Gamble Rabbit',
+        sender: 'Rabbit House Management',
+        body: 'Day 5 finale! Claim your 4th daily Gamble Rabbit copy to reach Lv. 5 MAX with peak speed, brewing pace & golden tips!',
+        rewardType: 'staff',
+        staffRole: 'high_roller_rabbit',
+        allowLevelUp: true,
+        isCopy: true,
+        eventGroup: 'gamble_5day',
+        unlockDay: 5,
+        shortLabel: 'Copy 4',
+        targetLevel: 5
       },
       {
         id: 'vip_diamonds_lehoanggiabao1053',
@@ -3488,6 +3661,7 @@
         targetEmail: 'lehoanggiabao1053@gmail.com'
       }
     ];
+    const GAMBLE_5DAY_MAILS = MAIL_CATALOG.filter((m) => m.eventGroup === 'gamble_5day');
 
     function getStatGrade(val) {
       if (val >= 95) return 'LR';
@@ -3580,6 +3754,40 @@
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    function parseLocalDateKey(dateKey) {
+      if (typeof dateKey !== 'string') return null;
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey.trim());
+      if (!m) return null;
+      const y = Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3]);
+      const dt = new Date(y, mo, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== d) return null;
+      return dt;
+    }
+
+    function addDaysToLocalDateKey(dateKey, deltaDays) {
+      const dt = parseLocalDateKey(dateKey) || new Date();
+      dt.setDate(dt.getDate() + deltaDays);
+      return getLocalDateKey(dt);
+    }
+
+    function diffLocalDateKeys(laterKey, earlierKey) {
+      const a = parseLocalDateKey(laterKey);
+      const b = parseLocalDateKey(earlierKey);
+      if (!a || !b) return 0;
+      const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+      const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+      return Math.floor((utcA - utcB) / 86400000);
+    }
+
+    function getGambleEventDay(todayKey = getLocalDateKey()) {
+      if (!state || !parseLocalDateKey(state.gambleEventStartDate)) {
+        if (state) state.gambleEventStartDate = todayKey;
+        return 1;
+      }
+      const diff = diffLocalDateKeys(todayKey, state.gambleEventStartDate);
+      return Math.max(1, diff + 1);
     }
 
     function createFreshDailyQuests(dateKey = getLocalDateKey()) {
@@ -4235,6 +4443,7 @@
       accountModalOpen: false,
       questModalOpen: false,
       claimedMail: {},
+      gambleEventStartDate: getLocalDateKey(),
       gachaPity: 0,
       gachaPreviewRole: 'chiffon',
       gachaAnimating: false,
@@ -6244,9 +6453,15 @@
       const userEmail = (typeof CloudSave !== 'undefined' && CloudSave && CloudSave.user && CloudSave.user.email)
         ? String(CloudSave.user.email).trim().toLowerCase()
         : '';
+      const eventDay = getGambleEventDay();
       return MAIL_CATALOG.filter((m) => {
-        if (!m.targetEmail) return true;
-        return userEmail !== '' && userEmail === String(m.targetEmail).trim().toLowerCase();
+        if (m.targetEmail && (userEmail === '' || userEmail !== String(m.targetEmail).trim().toLowerCase())) {
+          return false;
+        }
+        if (typeof m.unlockDay === 'number' && eventDay < m.unlockDay && !state.claimedMail[m.id]) {
+          return false;
+        }
+        return true;
       });
     }
 
@@ -6260,10 +6475,11 @@
 
     function claimMailGift(mailId, silent = false) {
       const mail = getVisibleMails().find((m) => m.id === mailId);
-      if (!mail || state.claimedMail[mail.id]) return false;
+      if (!mail || state.claimedMail[mail.id]) return null;
       state.claimedMail[mail.id] = true;
+      let staffGrant = null;
       if (mail.rewardType === 'staff' && mail.staffRole) {
-        grantStaffCharacter(mail.staffRole, false);
+        staffGrant = grantStaffCharacter(mail.staffRole, mail.allowLevelUp !== false);
       } else if (mail.rewardType === 'diamonds' && mail.diamonds > 0) {
         state.diamonds += Math.floor(mail.diamonds);
         state.displayDiamonds = state.diamonds;
@@ -6274,28 +6490,45 @@
           AudioSFX.diamond();
           bumpDiamondPill();
           showToast(`🎁 Claimed 💎 +${mail.diamonds.toLocaleString()} Diamonds!`, true);
+        } else if (spec && staffGrant) {
+          AudioSFX.hire();
+          if (staffGrant.isNew) {
+            showToast(`🎁 Claimed [${spec.rating}] ${spec.name} (Lv. ${staffGrant.level})! Check Staff!`, true);
+          } else if (staffGrant.leveledUp) {
+            const maxTag = staffGrant.level >= MAX_STAFF_LEVEL ? ' MAX!' : `/${MAX_STAFF_LEVEL}!`;
+            showToast(`⬆️ [${spec.rating}] ${spec.name} leveled up to Lv. ${staffGrant.level}${maxTag}`, true);
+          } else {
+            showToast(`✨ [${spec.rating}] ${spec.name} is already Lv. ${staffGrant.level} MAX!`, true);
+          }
         } else {
           AudioSFX.hire();
-          showToast(spec ? `🎁 Claimed [${spec.rating}] ${spec.name}! Check Staff!` : `🎁 Claimed ${mail.title}!`, true);
+          showToast(`🎁 Claimed ${mail.title}!`, true);
         }
         updateHUD();
         renderMailModal();
         if (state.activeScreen === 'staff') renderStaffScreenUI();
-        if (state.activeScreen === 'gacha' && typeof renderGachaScreenUI === 'function') renderGachaScreenUI();
+        if (state.activeScreen === 'gacha' && typeof GachaSystem !== 'undefined') GachaSystem.renderUI();
         CloudSave.markDirty(true);
       }
-      return true;
+      return { mail, staffGrant };
     }
 
     function claimAllMailGifts() {
       let claimedCount = 0;
       let totalDiamonds = 0;
       let lastSpec = null;
+      let lastGrant = null;
       getVisibleMails().forEach((m) => {
-        if (!state.claimedMail[m.id] && claimMailGift(m.id, true)) {
-          claimedCount++;
-          if (m.rewardType === 'diamonds' && m.diamonds > 0) totalDiamonds += Math.floor(m.diamonds);
-          if (m.staffRole && STAFF_CATALOG[m.staffRole]) lastSpec = STAFF_CATALOG[m.staffRole];
+        if (!state.claimedMail[m.id]) {
+          const res = claimMailGift(m.id, true);
+          if (res) {
+            claimedCount++;
+            if (m.rewardType === 'diamonds' && m.diamonds > 0) totalDiamonds += Math.floor(m.diamonds);
+            if (m.staffRole && STAFF_CATALOG[m.staffRole]) {
+              lastSpec = STAFF_CATALOG[m.staffRole];
+              lastGrant = res.staffGrant;
+            }
+          }
         }
       });
       if (claimedCount === 0) {
@@ -6310,8 +6543,16 @@
       }
       if (claimedCount === 1 && totalDiamonds > 0) {
         showToast(`🎁 Claimed 💎 +${totalDiamonds.toLocaleString()} Diamonds!`, true);
-      } else if (claimedCount === 1 && lastSpec) {
-        showToast(`🎁 Claimed [${lastSpec.rating}] ${lastSpec.name}! Check Staff!`, true);
+      } else if (lastSpec && lastGrant && totalDiamonds === 0) {
+        if (claimedCount === 1 && lastGrant.isNew) {
+          showToast(`🎁 Claimed [${lastSpec.rating}] ${lastSpec.name} (Lv. ${lastGrant.level})! Check Staff!`, true);
+        } else if (lastGrant.level >= MAX_STAFF_LEVEL) {
+          showToast(`🌟 Claimed ${claimedCount} gift${claimedCount > 1 ? 's' : ''}! [${lastSpec.rating}] ${lastSpec.name} reached Lv. ${MAX_STAFF_LEVEL} MAX!`, true);
+        } else {
+          showToast(`⬆️ Claimed ${claimedCount} gift${claimedCount > 1 ? 's' : ''}! [${lastSpec.rating}] ${lastSpec.name} is now Lv. ${lastGrant.level}/${MAX_STAFF_LEVEL}!`, true);
+        }
+      } else if (totalDiamonds > 0 && lastSpec && lastGrant) {
+        showToast(`🎁 Claimed ${claimedCount} gifts (+💎${totalDiamonds.toLocaleString()} & ${lastSpec.name} Lv.${lastGrant.level})!`, true);
       } else if (totalDiamonds > 0) {
         showToast(`🎁 Claimed ${claimedCount} gifts (+💎${totalDiamonds.toLocaleString()})!`, true);
       } else {
@@ -6320,7 +6561,7 @@
       updateHUD();
       renderMailModal();
       if (state.activeScreen === 'staff') renderStaffScreenUI();
-      if (state.activeScreen === 'gacha' && typeof renderGachaScreenUI === 'function') renderGachaScreenUI();
+      if (state.activeScreen === 'gacha' && typeof GachaSystem !== 'undefined') GachaSystem.renderUI();
       CloudSave.markDirty(true);
     }
 
@@ -6359,6 +6600,14 @@
       state.dailyQuestSaveAccum += dt;
       if (didDateReset) {
         updateHUD();
+        if (state.mailModalOpen) renderMailModal();
+        if (!isHidden) {
+          const eventDay = getGambleEventDay();
+          const todaysCopy = GAMBLE_5DAY_MAILS.find((m) => m.unlockDay === eventDay && !state.claimedMail[m.id]);
+          if (todaysCopy) {
+            showToast(`📬 Day ${eventDay}/5 Free SSS Gamble Rabbit copy arrived in Café Mail!`, true);
+          }
+        }
         CloudSave.markDirty(false);
       } else {
         let completedToastQuest = null;
@@ -9711,7 +9960,7 @@
             <div class="staff-roster-meta">
               <div style="display:flex;align-items:center;gap:4px;">
                 <span class="staff-roster-rank ${getRatingBadgeClass(sp.rating)}">${sp.rating}</span>
-                ${lv > 1 ? `<span style="font-size:0.58rem;font-weight:900;color:#ffe699;">Lv.${lv}</span>` : ''}
+                <span style="font-size:0.58rem;font-weight:900;color:${lv >= MAX_STAFF_LEVEL ? '#ffecaa' : '#ffe699'};">${lv >= MAX_STAFF_LEVEL ? `Lv.${lv} MAX` : `Lv.${lv}`}</span>
               </div>
               <div class="staff-roster-name">${sp.name}</div>
             </div>
@@ -9754,7 +10003,11 @@
       }
       if (nameEl) nameEl.textContent = spec.name;
       if (titleEl) titleEl.textContent = spec.title;
-      if (statusEl) statusEl.textContent = activeLv > 1 ? `☕ Working in Café • Lv.${activeLv}` : '☕ Working in Café';
+      if (statusEl) {
+        statusEl.textContent = activeLv >= MAX_STAFF_LEVEL
+          ? `☕ Working in Café • Lv.${activeLv} MAX`
+          : `☕ Working in Café • Lv.${activeLv}/${MAX_STAFF_LEVEL}`;
+      }
 
       const sk = spec.skills || { brew: 75, serve: 75, cook: 75, charm: 75 };
       [
@@ -10801,12 +11054,69 @@
     }
 
     function renderMailModal() {
+      const eventBox = document.getElementById('mailGambleEvent');
       const list = document.getElementById('mailList');
       const claimAllBtn = document.getElementById('claimAllMailBtn');
       if (!list) return;
       list.innerHTML = '';
 
-      const visibleMails = getVisibleMails();
+      const eventDay = getGambleEventDay();
+      const gambleStaff = getStaffByRole('high_roller_rabbit');
+      const gambleLv = gambleStaff ? Math.max(1, Math.min(MAX_STAFF_LEVEL, Math.floor(gambleStaff.level || 1))) : 0;
+      const all5Claimed = GAMBLE_5DAY_MAILS.every((m) => !!state.claimedMail[m.id]);
+
+      if (eventBox) {
+        const nextCopyText = all5Claimed
+          ? '🌟 Complete — Lv. 5 MAX!'
+          : (eventDay >= 5
+            ? '✨ All 5 Copies Delivered!'
+            : `Next copy in <strong id="mailNextCopyCountdown">${getMidnightCountdownText()}</strong>`);
+        const lvStatus = gambleLv >= MAX_STAFF_LEVEL
+          ? 'Lv. 5 MAX'
+          : (gambleLv > 0 ? `Lv. ${gambleLv}/${MAX_STAFF_LEVEL}` : 'Free in Mail!');
+        eventBox.innerHTML = `
+          <div class="mail-event-head">
+            <div class="mail-event-title">
+              <span>🎰 Free SSS Gamble Rabbit — 5-Day Mail Event</span>
+              <span class="mail-day-badge">${lvStatus}</span>
+            </div>
+            <div class="mail-event-meta">Day ${Math.min(5, eventDay)}/5 • ${nextCopyText}</div>
+          </div>
+          <div class="mail-event-days" id="mailEventDaysGrid"></div>
+        `;
+        const grid = eventBox.querySelector('#mailEventDaysGrid');
+        if (grid) {
+          GAMBLE_5DAY_MAILS.forEach((m) => {
+            const isClaimed = !!state.claimedMail[m.id];
+            const isUnlocked = eventDay >= m.unlockDay;
+            const statusClass = isClaimed ? 'claimed' : (isUnlocked ? 'ready' : 'locked');
+            const daysLeft = m.unlockDay - eventDay;
+            const statusText = isClaimed
+              ? '✓ Claimed'
+              : (isUnlocked ? '🎁 Claim!' : (daysLeft === 1 ? '🔒 Tomorrow' : `🔒 In ${daysLeft}d`));
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = `mail-day-pill ${statusClass}`;
+            pill.disabled = !isUnlocked || isClaimed;
+            pill.innerHTML = `
+              <span class="mail-day-num">Day ${m.unlockDay}</span>
+              <span class="mail-day-reward">${m.shortLabel} (Lv.${m.targetLevel})</span>
+              <span class="mail-day-status">${statusText}</span>
+            `;
+            if (isUnlocked && !isClaimed) {
+              pill.addEventListener('click', () => claimMailGift(m.id));
+            }
+            grid.appendChild(pill);
+          });
+        }
+      }
+
+      const visibleMails = getVisibleMails().slice().sort((a, b) => {
+        const ca = state.claimedMail[a.id] ? 1 : 0;
+        const cb = state.claimedMail[b.id] ? 1 : 0;
+        if (ca !== cb) return ca - cb;
+        return 0;
+      });
       const unclaimedCount = getUnclaimedMailCount();
       if (claimAllBtn) {
         claimAllBtn.disabled = unclaimedCount === 0;
@@ -10818,6 +11128,9 @@
         const spec = mail.staffRole ? STAFF_CATALOG[mail.staffRole] : null;
         const sk = spec && spec.skills ? spec.skills : null;
         const isDiamondGift = mail.rewardType === 'diamonds' && mail.diamonds > 0;
+        const dayTag = typeof mail.unlockDay === 'number'
+          ? `<span class="mail-day-badge">Day ${mail.unlockDay}/5 • ${mail.isCopy ? '+1 Copy' : 'Free Unlock'}</span>`
+          : '';
 
         let thumbHTML = '';
         if (spec) {
@@ -10835,6 +11148,7 @@
               <div class="mail-title">
                 <span>${mail.title}</span>
                 ${spec ? `<span class="staff-rarity-badge ${getRatingBadgeClass(spec.rating)}">${spec.rating}</span>` : ''}
+                ${dayTag}
                 ${isDiamondGift ? `<span class="quest-reward-pill">💎 +${mail.diamonds.toLocaleString()}</span>` : ''}
               </div>
               <div class="mail-sender">From: ${mail.sender}</div>
@@ -10877,6 +11191,7 @@
       db: null,
       fb: null,
       user: null,
+      ownerUid: null,
       dirty: false,
       syncTimer: null,
       syncState: 'local', // 'local' | 'syncing' | 'synced' | 'error'
@@ -10914,8 +11229,12 @@
         MAIL_CATALOG.forEach((m) => {
           if (state.claimedMail && state.claimedMail[m.id]) savedMail[m.id] = true;
         });
+        const startDate = parseLocalDateKey(state.gambleEventStartDate)
+          ? state.gambleEventStartDate
+          : getLocalDateKey();
         return {
-          version: 5,
+          version: 6,
+          ownerUid: this.user ? this.user.uid : (this.ownerUid || null),
           money: Math.max(0, Math.floor(state.money || 0)),
           diamonds: Math.max(0, Math.floor(state.diamonds || 0)),
           totalEarned: Math.max(0, Math.floor(state.totalEarned || 0)),
@@ -10925,6 +11244,7 @@
           staffRoles: Object.keys(staffLevels),
           staffLevels,
           claimedMail: savedMail,
+          gambleEventStartDate: startDate,
           dailyQuests: {
             date: state.dailyQuests.date,
             coffeesSold: Math.max(0, Math.floor(state.dailyQuests.coffeesSold || 0)),
@@ -10969,8 +11289,42 @@
           + upgradeLevels * 1500;
       },
 
+      resetForNewAccount(uid = null) {
+        this.ownerUid = uid || null;
+        state.money = 0; state.displayMoney = 0;
+        state.diamonds = 0; state.displayDiamonds = 0;
+        state.totalEarned = 0; state.served = 0;
+        state.combo = 0; state.bestCombo = 0;
+        state.staff = [];
+        state.claimedMail = {};
+        state.gambleEventStartDate = getLocalDateKey();
+        state.gachaPity = 0;
+        state.selectedStaffRole = null;
+        state.dailyQuests = createFreshDailyQuests();
+        state.dailyQuestSaveAccum = 0;
+        state.activeBuffs = createFreshBuffs();
+        state.buffUiAccum = 0;
+        state.customers = []; state.flyingCups = [];
+        state.owner.brewingJob = null; state.owner.brewTimer = 0; state.owner.brewSteamTimer = 0;
+        state.floatingTexts = []; state.particles = [];
+        state.selectedCustomerId = null; state.spawnTimer = 0.8;
+        COUNTER_SPOTS.forEach((s) => s.occupiedBy = null);
+        TABLE_SEATS.forEach((s) => s.occupiedBy = null);
+        updateHUD();
+        if (state.mailModalOpen) renderMailModal();
+        if (state.questModalOpen) renderQuestModal();
+        if (state.activeScreen === 'staff') renderStaffScreenUI();
+        if (state.activeScreen === 'gacha') GachaSystem.renderUI();
+        this.refreshUI();
+      },
+
       applyPayload(data, opts = {}) {
         if (!data || typeof data !== 'object') return false;
+        if (this.user && this.user.uid) {
+          this.ownerUid = this.user.uid;
+        } else if (typeof data.ownerUid === 'string' && data.ownerUid.trim()) {
+          this.ownerUid = data.ownerUid.trim();
+        }
         state.money = Math.max(0, Math.floor(Number(data.money) || 0));
         state.displayMoney = state.money;
         state.diamonds = Math.max(0, Math.floor(Number(data.diamonds) || 0));
@@ -11033,6 +11387,15 @@
           const level = savedLv !== null ? savedLv : Math.min(MAX_STAFF_LEVEL, roleCounts[role]);
           spawnStaffMember(role, level);
         });
+
+        // Restore 5-Day Free SSS Gamble Rabbit start date (migrate existing saves that already got Day 1 -> Day 2 today)
+        if (parseLocalDateKey(data.gambleEventStartDate)) {
+          state.gambleEventStartDate = data.gambleEventStartDate;
+        } else if (state.claimedMail.welcome_high_roller_rabbit || !!getStaffByRole('high_roller_rabbit')) {
+          state.gambleEventStartDate = addDaysToLocalDateKey(getLocalDateKey(), -1);
+        } else {
+          state.gambleEventStartDate = getLocalDateKey();
+        }
 
         if (data.mood && MOODS[data.mood]) {
           state.mood = data.mood;
@@ -11140,31 +11503,50 @@
               if (state.mailModalOpen) renderMailModal();
               return;
             }
+            const isSwitchingAccount = !!(this.ownerUid && this.ownerUid !== u.uid);
             this.syncState = 'syncing';
             this.refreshUI();
             updateHUD();
             if (state.mailModalOpen) renderMailModal();
+            let showedNewAccountMailToast = false;
             try {
               const ref = fsMod.doc(this.db, 'players', u.uid);
               const snap = await fsMod.getDoc(ref);
               const localPayload = this.getPayload();
               if (snap.exists()) {
                 const cloudData = snap.data();
-                if (this.scoreOf(cloudData) > this.scoreOf(localPayload)) {
+                if (isSwitchingAccount || this.scoreOf(cloudData) > this.scoreOf(localPayload)) {
+                  this.ownerUid = u.uid;
                   this.applyPayload(cloudData, {
                     toast: `☁️ Loaded cloud save for ${u.displayName || 'Barista'}!`
                   });
                   this.saveLocal();
-                  this.syncState = 'synced';
-                  this.lastSyncedAt = Date.now();
-                  this.dirty = false;
+                  if (!parseLocalDateKey(cloudData.gambleEventStartDate)) {
+                    await this.syncToCloud(false);
+                  } else {
+                    this.syncState = 'synced';
+                    this.lastSyncedAt = Date.now();
+                    this.dirty = false;
+                  }
                 } else {
+                  this.ownerUid = u.uid;
                   await this.syncToCloud(false);
                   showToast(`☁️ Signed in as ${u.displayName || 'Barista'} — synced!`, true);
                 }
               } else {
+                // Brand-new cloud account: ensure clean isolation when switching accounts & deliver free SSS Gamble Rabbit to Mail!
+                if (isSwitchingAccount) {
+                  this.resetForNewAccount(u.uid);
+                } else {
+                  this.ownerUid = u.uid;
+                }
                 await this.syncToCloud(false);
-                showToast(`☁️ Cloud account ready for ${u.displayName || 'Barista'}!`, true);
+                if (!state.claimedMail.welcome_high_roller_rabbit) {
+                  showToast(`🎉 Welcome ${u.displayName || 'Barista'}! Free SSS Gamble Rabbit waiting in Café Mail!`, true);
+                  showedNewAccountMailToast = true;
+                } else {
+                  showToast(`☁️ Cloud account ready for ${u.displayName || 'Barista'}!`, true);
+                }
               }
             } catch (err) {
               this.syncState = 'error';
@@ -11176,6 +11558,11 @@
             const pendingVipMail = getVisibleMails().find((m) => m.targetEmail && !state.claimedMail[m.id]);
             if (pendingVipMail && pendingVipMail.diamonds) {
               showToast(`📬 Special 💎${pendingVipMail.diamonds.toLocaleString()} gift waiting in Café Mail!`, true);
+            } else if (!showedNewAccountMailToast) {
+              const pendingGambleMail = getVisibleMails().find((m) => m.eventGroup === 'gamble_5day' && !state.claimedMail[m.id]);
+              if (pendingGambleMail) {
+                showToast(`📬 Free SSS Gamble Rabbit (Day ${pendingGambleMail.unlockDay}/5) waiting in Café Mail!`, true);
+              }
             }
           });
         } catch (err) {
@@ -11397,18 +11784,41 @@
       document.getElementById('accountModal').classList.remove('open');
     }
 
+    let mailModalTicker = null;
+
     function openMailModal() {
       AudioSFX.init();
       AudioSFX.clink();
       closeAccountModal();
       closeQuestModal();
       state.mailModalOpen = true;
+      ensureDailyQuestDate();
       renderMailModal();
       document.getElementById('mailModal').classList.add('open');
+      clearInterval(mailModalTicker);
+      let lastRenderedDay = getGambleEventDay();
+      mailModalTicker = setInterval(() => {
+        if (!state.mailModalOpen) {
+          clearInterval(mailModalTicker);
+          mailModalTicker = null;
+          return;
+        }
+        const curDay = getGambleEventDay();
+        const cdEl = document.getElementById('mailNextCopyCountdown');
+        if (cdEl) cdEl.textContent = getMidnightCountdownText();
+        if (curDay !== lastRenderedDay) {
+          lastRenderedDay = curDay;
+          ensureDailyQuestDate();
+          renderMailModal();
+          updateHUD();
+        }
+      }, 1000);
     }
 
     function closeMailModal() {
       state.mailModalOpen = false;
+      clearInterval(mailModalTicker);
+      mailModalTicker = null;
       const el = document.getElementById('mailModal');
       if (el) el.classList.remove('open');
     }
@@ -11447,6 +11857,7 @@
         state.totalEarned = 0; state.served = 0;
         state.bestCombo = 0; state.staff = [];
         state.claimedMail = {};
+        state.gambleEventStartDate = getLocalDateKey();
         state.gachaPity = 0;
         state.selectedStaffRole = null;
         state.dailyQuests = createFreshDailyQuests();
@@ -11915,9 +12326,17 @@
       const isMobileDevice = window.innerWidth <= 768 || /Android|iPhone|iPad/i.test(navigator.userAgent);
       setLayoutMode(isMobileDevice ? 'mobile' : 'pc');
       PixelStudio.paintAllPixelUIIcons();
-      CloudSave.loadLocal();
+      const loadedLocal = CloudSave.loadLocal();
       CloudSave.initFirebase();
       updateHUD();
+      if (!loadedLocal) {
+        showToast('📬 Welcome! Free SSS Gamble Rabbit waiting in Café Mail!', true);
+      } else {
+        const pendingGamble = getVisibleMails().find((m) => m.eventGroup === 'gamble_5day' && !state.claimedMail[m.id]);
+        if (pendingGamble && CloudSave.scoreOf(loadedLocal) === 0) {
+          showToast(`📬 Free SSS Gamble Rabbit (Day ${pendingGamble.unlockDay}/5) waiting in Café Mail!`, true);
+        }
+      }
       ensureCanvasSize();
       lastSimNow = performance.now();
       lastVisualNow = lastSimNow;
