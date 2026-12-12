@@ -1947,6 +1947,19 @@
       color: #ccf7dc;
     }
 
+    .mail-day-pill.quest {
+      border-color: rgba(246, 178, 120, 0.72);
+      background: linear-gradient(180deg, rgba(94, 42, 34, 0.78) 0%, rgba(52, 22, 24, 0.92) 100%);
+      color: #ffe8cc;
+      cursor: pointer;
+    }
+
+    .mail-day-pill.quest:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+      border-color: #ffd875;
+    }
+
     .mail-day-pill.locked {
       opacity: 0.68;
     }
@@ -3050,7 +3063,7 @@
           <button class="cafe-btn" id="closeMailBtn" type="button">✕ Close</button>
         </div>
       </div>
-      <div class="staff-subtitle">Free SSS Gamble Rabbit for every new account + 4 daily copies to reach Lv. 5 in 5 days!</div>
+      <div class="staff-subtitle">Free SSS Gamble Rabbit for every new account • Complete Daily Quests (1/day) for 4 copies to reach Lv. 5!</div>
       <div class="mail-event-card" id="mailGambleEvent"></div>
       <div class="mail-list" id="mailList"></div>
     </div>
@@ -3586,68 +3599,72 @@
         id: 'welcome_high_roller_rabbit',
         title: 'Welcome Gift: SSS Gamble Rabbit',
         sender: 'Rabbit House Management',
-        body: 'Welcome to Rabbit House Café! Every new account gets SSS Gamble Rabbit free (Lv. 1) — plus 1 free copy daily for the next 4 days to reach Lv. 5 MAX!',
+        body: 'Welcome to Rabbit House Café! Every new account gets SSS Gamble Rabbit free (Lv. 1) — finish all Daily Quests each day (1/day) to earn 4 copies and reach Lv. 5 MAX!',
         rewardType: 'staff',
         staffRole: 'high_roller_rabbit',
         allowLevelUp: true,
         eventGroup: 'gamble_5day',
-        unlockDay: 1,
+        stepLabel: 'Welcome',
         shortLabel: 'Unlock',
         targetLevel: 1
       },
       {
         id: 'gamble_rabbit_daily_copy_1',
-        title: 'Daily Copy 1/4: SSS Gamble Rabbit',
+        title: 'Daily Quest Copy 1/4: SSS Gamble Rabbit',
         sender: 'Rabbit House Management',
-        body: 'Day 2 gift! Claim your 1st daily Gamble Rabbit copy to upgrade her (+1 Lv → Lv. 2) with faster speed, quicker brewing & higher tips.',
+        body: 'Daily Quests complete! Claim your 1st daily Gamble Rabbit copy to upgrade her (+1 Lv → Lv. 2) with faster speed, quicker brewing & higher tips.',
         rewardType: 'staff',
         staffRole: 'high_roller_rabbit',
         allowLevelUp: true,
         isCopy: true,
+        copyIndex: 1,
         eventGroup: 'gamble_5day',
-        unlockDay: 2,
+        stepLabel: 'Daily #1',
         shortLabel: 'Copy 1',
         targetLevel: 2
       },
       {
         id: 'gamble_rabbit_daily_copy_2',
-        title: 'Daily Copy 2/4: SSS Gamble Rabbit',
+        title: 'Daily Quest Copy 2/4: SSS Gamble Rabbit',
         sender: 'Rabbit House Management',
-        body: 'Day 3 gift! Claim your 2nd daily Gamble Rabbit copy to upgrade her (+1 Lv → Lv. 3) and keep every café table smiling.',
+        body: 'Daily Quests complete! Claim your 2nd daily Gamble Rabbit copy to upgrade her (+1 Lv → Lv. 3) and keep every café table smiling.',
         rewardType: 'staff',
         staffRole: 'high_roller_rabbit',
         allowLevelUp: true,
         isCopy: true,
+        copyIndex: 2,
         eventGroup: 'gamble_5day',
-        unlockDay: 3,
+        stepLabel: 'Daily #2',
         shortLabel: 'Copy 2',
         targetLevel: 3
       },
       {
         id: 'gamble_rabbit_daily_copy_3',
-        title: 'Daily Copy 3/4: SSS Gamble Rabbit',
+        title: 'Daily Quest Copy 3/4: SSS Gamble Rabbit',
         sender: 'Rabbit House Management',
-        body: 'Day 4 gift! Claim your 3rd daily Gamble Rabbit copy to upgrade her (+1 Lv → Lv. 4) — just one more day until Lv. 5 MAX!',
+        body: 'Daily Quests complete! Claim your 3rd daily Gamble Rabbit copy to upgrade her (+1 Lv → Lv. 4) — just one more day of Daily Quests until Lv. 5 MAX!',
         rewardType: 'staff',
         staffRole: 'high_roller_rabbit',
         allowLevelUp: true,
         isCopy: true,
+        copyIndex: 3,
         eventGroup: 'gamble_5day',
-        unlockDay: 4,
+        stepLabel: 'Daily #3',
         shortLabel: 'Copy 3',
         targetLevel: 4
       },
       {
         id: 'gamble_rabbit_daily_copy_4',
-        title: 'Final Daily Copy 4/4: SSS Gamble Rabbit',
+        title: 'Final Daily Quest Copy 4/4: SSS Gamble Rabbit',
         sender: 'Rabbit House Management',
-        body: 'Day 5 finale! Claim your 4th daily Gamble Rabbit copy to reach Lv. 5 MAX with peak speed, brewing pace & golden tips!',
+        body: 'Daily Quests complete! Claim your final 4th Gamble Rabbit copy to reach Lv. 5 MAX with peak speed, brewing pace & golden tips!',
         rewardType: 'staff',
         staffRole: 'high_roller_rabbit',
         allowLevelUp: true,
         isCopy: true,
+        copyIndex: 4,
         eventGroup: 'gamble_5day',
-        unlockDay: 5,
+        stepLabel: 'Daily #4',
         shortLabel: 'Copy 4',
         targetLevel: 5
       },
@@ -3662,6 +3679,7 @@
       }
     ];
     const GAMBLE_5DAY_MAILS = MAIL_CATALOG.filter((m) => m.eventGroup === 'gamble_5day');
+    const GAMBLE_DAILY_COPY_MAILS = GAMBLE_5DAY_MAILS.filter((m) => typeof m.copyIndex === 'number');
 
     function getStatGrade(val) {
       if (val >= 95) return 'LR';
@@ -3772,22 +3790,40 @@
       return getLocalDateKey(dt);
     }
 
-    function diffLocalDateKeys(laterKey, earlierKey) {
-      const a = parseLocalDateKey(laterKey);
-      const b = parseLocalDateKey(earlierKey);
-      if (!a || !b) return 0;
-      const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
-      const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
-      return Math.floor((utcA - utcB) / 86400000);
+    function getGambleEarnedCopyCount() {
+      if (!state || !Array.isArray(state.gambleCopyEarnedDates)) return 0;
+      return Math.min(GAMBLE_DAILY_COPY_MAILS.length, state.gambleCopyEarnedDates.length);
     }
 
-    function getGambleEventDay(todayKey = getLocalDateKey()) {
-      if (!state || !parseLocalDateKey(state.gambleEventStartDate)) {
-        if (state) state.gambleEventStartDate = todayKey;
-        return 1;
+    function hasEarnedGambleCopyToday(todayKey = getLocalDateKey()) {
+      return !!(state && Array.isArray(state.gambleCopyEarnedDates) && state.gambleCopyEarnedDates.includes(todayKey));
+    }
+
+    function isAllDailyQuestsDoneToday() {
+      ensureDailyQuestDate();
+      const meta = DAILY_QUESTS.find((q) => q.type === 'meta');
+      return !!(meta && getDailyQuestProgress(meta) >= meta.target);
+    }
+
+    function tryUnlockDailyGambleCopy(notify = true) {
+      ensureDailyQuestDate();
+      if (!Array.isArray(state.gambleCopyEarnedDates)) state.gambleCopyEarnedDates = [];
+      if (state.gambleCopyEarnedDates.length >= GAMBLE_DAILY_COPY_MAILS.length) return 0;
+      const today = getLocalDateKey();
+      if (state.gambleCopyEarnedDates.includes(today)) return 0;
+      if (!isAllDailyQuestsDoneToday()) return 0;
+      state.gambleCopyEarnedDates.push(today);
+      const copyIndex = state.gambleCopyEarnedDates.length;
+      if (notify) {
+        updateHUD();
+        if (state.mailModalOpen) renderMailModal();
+        if (state.questModalOpen) renderQuestModal();
+        CloudSave.markDirty(false);
+        if (!document.hidden) {
+          showToast(`📬 Daily Quests Complete! SSS Gamble Rabbit Copy ${copyIndex}/4 sent to Café Mail!`, true);
+        }
       }
-      const diff = diffLocalDateKeys(todayKey, state.gambleEventStartDate);
-      return Math.max(1, diff + 1);
+      return copyIndex;
     }
 
     function createFreshDailyQuests(dateKey = getLocalDateKey()) {
@@ -4443,7 +4479,7 @@
       accountModalOpen: false,
       questModalOpen: false,
       claimedMail: {},
-      gambleEventStartDate: getLocalDateKey(),
+      gambleCopyEarnedDates: [],
       gachaPity: 0,
       gachaPreviewRole: 'chiffon',
       gachaAnimating: false,
@@ -6289,6 +6325,7 @@
       if (metaQuest && prevMeta < metaQuest.target && getDailyQuestProgress(metaQuest) >= metaQuest.target && !state.dailyQuests.claimed[metaQuest.id]) {
         newlyCompletedQuests.push(metaQuest);
       }
+      const unlockedGambleCopy = tryUnlockDailyGambleCopy(false);
 
       c.carryingDrink = c.order;
       c.state = 'drinking';
@@ -6321,7 +6358,9 @@
           showComboBanner(state.combo);
         }
 
-        if (newlyCompletedQuests.length > 0) {
+        if (unlockedGambleCopy > 0) {
+          showToast(`📬 All Daily Quests Done! Gamble Rabbit Copy ${unlockedGambleCopy}/4 sent to Mail!`, true);
+        } else if (newlyCompletedQuests.length > 0) {
           const topQ = newlyCompletedQuests[newlyCompletedQuests.length - 1];
           showToast(`📋 Daily Quest Complete: ${topQ.title} (+${topQ.reward}💎)!`, true);
         }
@@ -6453,12 +6492,12 @@
       const userEmail = (typeof CloudSave !== 'undefined' && CloudSave && CloudSave.user && CloudSave.user.email)
         ? String(CloudSave.user.email).trim().toLowerCase()
         : '';
-      const eventDay = getGambleEventDay();
+      const earnedCopies = getGambleEarnedCopyCount();
       return MAIL_CATALOG.filter((m) => {
         if (m.targetEmail && (userEmail === '' || userEmail !== String(m.targetEmail).trim().toLowerCase())) {
           return false;
         }
-        if (typeof m.unlockDay === 'number' && eventDay < m.unlockDay && !state.claimedMail[m.id]) {
+        if (typeof m.copyIndex === 'number' && earnedCopies < m.copyIndex && !state.claimedMail[m.id]) {
           return false;
         }
         return true;
@@ -6602,10 +6641,9 @@
         updateHUD();
         if (state.mailModalOpen) renderMailModal();
         if (!isHidden) {
-          const eventDay = getGambleEventDay();
-          const todaysCopy = GAMBLE_5DAY_MAILS.find((m) => m.unlockDay === eventDay && !state.claimedMail[m.id]);
-          if (todaysCopy) {
-            showToast(`📬 Day ${eventDay}/5 Free SSS Gamble Rabbit copy arrived in Café Mail!`, true);
+          const earned = getGambleEarnedCopyCount();
+          if (earned < GAMBLE_DAILY_COPY_MAILS.length) {
+            showToast(`📋 Daily Quests reset! Finish today's quests for Gamble Rabbit Copy ${earned + 1}/4!`, true);
           }
         }
         CloudSave.markDirty(false);
@@ -6620,11 +6658,16 @@
         if (metaQuest && prevMetaDone < metaQuest.target && getDailyQuestProgress(metaQuest) >= metaQuest.target && !state.dailyQuests.claimed[metaQuest.id]) {
           completedToastQuest = metaQuest;
         }
-        if (completedToastQuest) {
+        const unlockedGambleCopy = tryUnlockDailyGambleCopy(false);
+        if (unlockedGambleCopy > 0 || completedToastQuest) {
           updateHUD();
           CloudSave.markDirty(false);
           if (!isHidden) {
-            showToast(`📋 Daily Quest Complete: ${completedToastQuest.title} (+${completedToastQuest.reward}💎)!`, true);
+            if (unlockedGambleCopy > 0) {
+              showToast(`📬 All Daily Quests Done! Gamble Rabbit Copy ${unlockedGambleCopy}/4 sent to Mail!`, true);
+            } else {
+              showToast(`📋 Daily Quest Complete: ${completedToastQuest.title} (+${completedToastQuest.reward}💎)!`, true);
+            }
           }
         }
         if (state.dailyQuestSaveAccum >= 15) {
@@ -10981,11 +11024,18 @@
       state.diamonds += quest.reward;
       state.displayDiamonds = state.diamonds;
 
+      const unlockedCopy = quest.type === 'meta' ? tryUnlockDailyGambleCopy(false) : 0;
+
       AudioSFX.diamond();
       bumpDiamondPill();
-      showToast(`💎 Claimed +${quest.reward} Diamonds!`, true);
+      if (unlockedCopy > 0) {
+        showToast(`💎 Claimed +${quest.reward} Diamonds & Gamble Rabbit Copy ${unlockedCopy}/4 sent to Mail!`, true);
+      } else {
+        showToast(`💎 Claimed +${quest.reward} Diamonds!`, true);
+      }
       updateHUD();
       renderQuestModal();
+      if (state.mailModalOpen) renderMailModal();
       CloudSave.markDirty(true);
     }
 
@@ -10997,6 +11047,9 @@
       const list = document.getElementById('questList');
       if (!list) return;
       list.innerHTML = '';
+
+      const earnedCopies = getGambleEarnedCopyCount();
+      const earnedCopyToday = hasEarnedGambleCopyToday();
 
       DAILY_QUESTS.forEach((q) => {
         const current = getDailyQuestProgress(q);
@@ -11019,6 +11072,16 @@
           btnHTML = `<button class="quest-claim-btn ready">Claim 💎 +${q.reward}</button>`;
         }
 
+        const isMetaGambleBonus = q.type === 'meta' && (earnedCopies < GAMBLE_DAILY_COPY_MAILS.length || earnedCopyToday);
+        const bonusPillHTML = isMetaGambleBonus
+          ? (earnedCopyToday
+            ? `<span class="mail-day-badge">📬 Gamble Rabbit Copy ${earnedCopies}/4 Sent!</span>`
+            : `<span class="mail-day-badge">🎰 +1 Gamble Rabbit Copy (${earnedCopies + 1}/4 to Mail)</span>`)
+          : '';
+        const questDesc = (q.type === 'meta' && earnedCopies < GAMBLE_DAILY_COPY_MAILS.length)
+          ? 'Finish all 4 daily quests above today to also send 1 free SSS Gamble Rabbit copy to Café Mail (1/day)!'
+          : q.desc;
+
         const row = document.createElement('div');
         row.className = `quest-row${isReady ? ' ready' : ''}${isClaimed ? ' claimed' : ''}`;
         row.innerHTML = `
@@ -11026,8 +11089,9 @@
             <div class="quest-title-line">
               <span>${q.title}</span>
               <span class="quest-reward-pill">💎 +${q.reward}</span>
+              ${bonusPillHTML}
             </div>
-            <div class="quest-desc">${q.desc}</div>
+            <div class="quest-desc">${questDesc}</div>
             <div class="quest-progress-wrap">
               <div class="quest-progress-bar">
                 <div class="quest-progress-fill${isDone ? ' done' : ''}" style="width: ${pct}%"></div>
@@ -11054,33 +11118,43 @@
     }
 
     function renderMailModal() {
+      ensureDailyQuestDate();
+      tryUnlockDailyGambleCopy(false);
       const eventBox = document.getElementById('mailGambleEvent');
       const list = document.getElementById('mailList');
       const claimAllBtn = document.getElementById('claimAllMailBtn');
       if (!list) return;
       list.innerHTML = '';
 
-      const eventDay = getGambleEventDay();
+      const earnedCopies = getGambleEarnedCopyCount();
+      const earnedCopyToday = hasEarnedGambleCopyToday();
+      const metaQuest = DAILY_QUESTS.find((q) => q.type === 'meta');
+      const doneQuestsToday = metaQuest ? Math.min(metaQuest.target, getDailyQuestProgress(metaQuest)) : 0;
       const gambleStaff = getStaffByRole('high_roller_rabbit');
       const gambleLv = gambleStaff ? Math.max(1, Math.min(MAX_STAFF_LEVEL, Math.floor(gambleStaff.level || 1))) : 0;
       const all5Claimed = GAMBLE_5DAY_MAILS.every((m) => !!state.claimedMail[m.id]);
 
       if (eventBox) {
-        const nextCopyText = all5Claimed
-          ? '🌟 Complete — Lv. 5 MAX!'
-          : (eventDay >= 5
-            ? '✨ All 5 Copies Delivered!'
-            : `Next copy in <strong id="mailNextCopyCountdown">${getMidnightCountdownText()}</strong>`);
+        let metaText = '';
+        if (all5Claimed) {
+          metaText = '🌟 Complete — Lv. 5 MAX!';
+        } else if (earnedCopies >= GAMBLE_DAILY_COPY_MAILS.length) {
+          metaText = '✨ All 4 Daily Quest Copies Unlocked!';
+        } else if (earnedCopyToday) {
+          metaText = `✓ Today's Copy Sent (${earnedCopies}/4) • Resets in <strong id="mailNextCopyCountdown">${getMidnightCountdownText()}</strong>`;
+        } else {
+          metaText = `📋 Finish Daily Quests (${doneQuestsToday}/4) to unlock Copy ${earnedCopies + 1}/4`;
+        }
         const lvStatus = gambleLv >= MAX_STAFF_LEVEL
           ? 'Lv. 5 MAX'
           : (gambleLv > 0 ? `Lv. ${gambleLv}/${MAX_STAFF_LEVEL}` : 'Free in Mail!');
         eventBox.innerHTML = `
           <div class="mail-event-head">
             <div class="mail-event-title">
-              <span>🎰 Free SSS Gamble Rabbit — 5-Day Mail Event</span>
+              <span>🎰 Free SSS Gamble Rabbit — Daily Quest Mail Event</span>
               <span class="mail-day-badge">${lvStatus}</span>
             </div>
-            <div class="mail-event-meta">Day ${Math.min(5, eventDay)}/5 • ${nextCopyText}</div>
+            <div class="mail-event-meta">${metaText}</div>
           </div>
           <div class="mail-event-days" id="mailEventDaysGrid"></div>
         `;
@@ -11088,23 +11162,39 @@
         if (grid) {
           GAMBLE_5DAY_MAILS.forEach((m) => {
             const isClaimed = !!state.claimedMail[m.id];
-            const isUnlocked = eventDay >= m.unlockDay;
-            const statusClass = isClaimed ? 'claimed' : (isUnlocked ? 'ready' : 'locked');
-            const daysLeft = m.unlockDay - eventDay;
-            const statusText = isClaimed
-              ? '✓ Claimed'
-              : (isUnlocked ? '🎁 Claim!' : (daysLeft === 1 ? '🔒 Tomorrow' : `🔒 In ${daysLeft}d`));
+            const isCopy = typeof m.copyIndex === 'number';
+            const isUnlocked = !isCopy || earnedCopies >= m.copyIndex;
+            const isNextQuestCopy = isCopy && !isUnlocked && m.copyIndex === earnedCopies + 1 && !earnedCopyToday;
+            const isTomorrowCopy = isCopy && !isUnlocked && m.copyIndex === earnedCopies + 1 && earnedCopyToday;
+            let statusClass = 'locked';
+            let statusText = `🔒 Quest #${m.copyIndex}`;
+            if (isClaimed) {
+              statusClass = 'claimed';
+              statusText = '✓ Claimed';
+            } else if (isUnlocked) {
+              statusClass = 'ready';
+              statusText = '🎁 Claim!';
+            } else if (isNextQuestCopy) {
+              statusClass = 'quest';
+              statusText = `📋 Quests ${doneQuestsToday}/4`;
+            } else if (isTomorrowCopy) {
+              statusClass = 'locked';
+              statusText = '🔒 Tomorrow';
+            }
             const pill = document.createElement('button');
             pill.type = 'button';
             pill.className = `mail-day-pill ${statusClass}`;
-            pill.disabled = !isUnlocked || isClaimed;
+            pill.disabled = !(isUnlocked && !isClaimed) && !isNextQuestCopy;
             pill.innerHTML = `
-              <span class="mail-day-num">Day ${m.unlockDay}</span>
+              <span class="mail-day-num">${m.stepLabel}</span>
               <span class="mail-day-reward">${m.shortLabel} (Lv.${m.targetLevel})</span>
               <span class="mail-day-status">${statusText}</span>
             `;
             if (isUnlocked && !isClaimed) {
               pill.addEventListener('click', () => claimMailGift(m.id));
+            } else if (isNextQuestCopy) {
+              pill.title = 'Open Daily Quests to unlock this Gamble Rabbit copy';
+              pill.addEventListener('click', () => openQuestModal());
             }
             grid.appendChild(pill);
           });
@@ -11128,8 +11218,10 @@
         const spec = mail.staffRole ? STAFF_CATALOG[mail.staffRole] : null;
         const sk = spec && spec.skills ? spec.skills : null;
         const isDiamondGift = mail.rewardType === 'diamonds' && mail.diamonds > 0;
-        const dayTag = typeof mail.unlockDay === 'number'
-          ? `<span class="mail-day-badge">Day ${mail.unlockDay}/5 • ${mail.isCopy ? '+1 Copy' : 'Free Unlock'}</span>`
+        const dayTag = mail.eventGroup === 'gamble_5day'
+          ? (typeof mail.copyIndex === 'number'
+            ? `<span class="mail-day-badge">Daily Quest Copy ${mail.copyIndex}/4 • +1 Lv</span>`
+            : '<span class="mail-day-badge">Welcome • Free Unlock</span>')
           : '';
 
         let thumbHTML = '';
@@ -11229,11 +11321,11 @@
         MAIL_CATALOG.forEach((m) => {
           if (state.claimedMail && state.claimedMail[m.id]) savedMail[m.id] = true;
         });
-        const startDate = parseLocalDateKey(state.gambleEventStartDate)
-          ? state.gambleEventStartDate
-          : getLocalDateKey();
+        const earnedDates = Array.isArray(state.gambleCopyEarnedDates)
+          ? [...new Set(state.gambleCopyEarnedDates.filter((d) => !!parseLocalDateKey(d)))].slice(0, GAMBLE_DAILY_COPY_MAILS.length)
+          : [];
         return {
-          version: 6,
+          version: 7,
           ownerUid: this.user ? this.user.uid : (this.ownerUid || null),
           money: Math.max(0, Math.floor(state.money || 0)),
           diamonds: Math.max(0, Math.floor(state.diamonds || 0)),
@@ -11244,7 +11336,7 @@
           staffRoles: Object.keys(staffLevels),
           staffLevels,
           claimedMail: savedMail,
-          gambleEventStartDate: startDate,
+          gambleCopyEarnedDates: earnedDates,
           dailyQuests: {
             date: state.dailyQuests.date,
             coffeesSold: Math.max(0, Math.floor(state.dailyQuests.coffeesSold || 0)),
@@ -11297,7 +11389,7 @@
         state.combo = 0; state.bestCombo = 0;
         state.staff = [];
         state.claimedMail = {};
-        state.gambleEventStartDate = getLocalDateKey();
+        state.gambleCopyEarnedDates = [];
         state.gachaPity = 0;
         state.selectedStaffRole = null;
         state.dailyQuests = createFreshDailyQuests();
@@ -11388,14 +11480,25 @@
           spawnStaffMember(role, level);
         });
 
-        // Restore 5-Day Free SSS Gamble Rabbit start date (migrate existing saves that already got Day 1 -> Day 2 today)
-        if (parseLocalDateKey(data.gambleEventStartDate)) {
-          state.gambleEventStartDate = data.gambleEventStartDate;
-        } else if (state.claimedMail.welcome_high_roller_rabbit || !!getStaffByRole('high_roller_rabbit')) {
-          state.gambleEventStartDate = addDaysToLocalDateKey(getLocalDateKey(), -1);
-        } else {
-          state.gambleEventStartDate = getLocalDateKey();
+        // Restore Daily-Quest-unlocked Gamble Rabbit copy dates (max 4, 1 per day)
+        const restoredDates = Array.isArray(data.gambleCopyEarnedDates)
+          ? [...new Set(data.gambleCopyEarnedDates.filter((d) => !!parseLocalDateKey(d)))].slice(0, GAMBLE_DAILY_COPY_MAILS.length)
+          : [];
+        let highestClaimedCopy = 0;
+        GAMBLE_DAILY_COPY_MAILS.forEach((m) => {
+          if (state.claimedMail[m.id] && m.copyIndex > highestClaimedCopy) {
+            highestClaimedCopy = m.copyIndex;
+          }
+        });
+        let padOffset = 1;
+        while (restoredDates.length < highestClaimedCopy) {
+          const candidate = addDaysToLocalDateKey(getLocalDateKey(), -padOffset);
+          padOffset++;
+          if (!restoredDates.includes(candidate)) restoredDates.unshift(candidate);
         }
+        state.gambleCopyEarnedDates = restoredDates;
+        // If today's Daily Quests are already complete in this save, deliver today's copy to Mail
+        tryUnlockDailyGambleCopy(false);
 
         if (data.mood && MOODS[data.mood]) {
           state.mood = data.mood;
@@ -11521,7 +11624,7 @@
                     toast: `☁️ Loaded cloud save for ${u.displayName || 'Barista'}!`
                   });
                   this.saveLocal();
-                  if (!parseLocalDateKey(cloudData.gambleEventStartDate)) {
+                  if (!Array.isArray(cloudData.gambleCopyEarnedDates)) {
                     await this.syncToCloud(false);
                   } else {
                     this.syncState = 'synced';
@@ -11561,7 +11664,10 @@
             } else if (!showedNewAccountMailToast) {
               const pendingGambleMail = getVisibleMails().find((m) => m.eventGroup === 'gamble_5day' && !state.claimedMail[m.id]);
               if (pendingGambleMail) {
-                showToast(`📬 Free SSS Gamble Rabbit (Day ${pendingGambleMail.unlockDay}/5) waiting in Café Mail!`, true);
+                const label = typeof pendingGambleMail.copyIndex === 'number'
+                  ? `Copy ${pendingGambleMail.copyIndex}/4`
+                  : 'Welcome Gift';
+                showToast(`📬 Free SSS Gamble Rabbit (${label}) waiting in Café Mail!`, true);
               }
             }
           });
@@ -11796,18 +11902,18 @@
       renderMailModal();
       document.getElementById('mailModal').classList.add('open');
       clearInterval(mailModalTicker);
-      let lastRenderedDay = getGambleEventDay();
+      let lastDateKey = getLocalDateKey();
       mailModalTicker = setInterval(() => {
         if (!state.mailModalOpen) {
           clearInterval(mailModalTicker);
           mailModalTicker = null;
           return;
         }
-        const curDay = getGambleEventDay();
+        const curDateKey = getLocalDateKey();
         const cdEl = document.getElementById('mailNextCopyCountdown');
         if (cdEl) cdEl.textContent = getMidnightCountdownText();
-        if (curDay !== lastRenderedDay) {
-          lastRenderedDay = curDay;
+        if (curDateKey !== lastDateKey) {
+          lastDateKey = curDateKey;
           ensureDailyQuestDate();
           renderMailModal();
           updateHUD();
@@ -11857,7 +11963,7 @@
         state.totalEarned = 0; state.served = 0;
         state.bestCombo = 0; state.staff = [];
         state.claimedMail = {};
-        state.gambleEventStartDate = getLocalDateKey();
+        state.gambleCopyEarnedDates = [];
         state.gachaPity = 0;
         state.selectedStaffRole = null;
         state.dailyQuests = createFreshDailyQuests();
@@ -12334,7 +12440,10 @@
       } else {
         const pendingGamble = getVisibleMails().find((m) => m.eventGroup === 'gamble_5day' && !state.claimedMail[m.id]);
         if (pendingGamble && CloudSave.scoreOf(loadedLocal) === 0) {
-          showToast(`📬 Free SSS Gamble Rabbit (Day ${pendingGamble.unlockDay}/5) waiting in Café Mail!`, true);
+          const label = typeof pendingGamble.copyIndex === 'number'
+            ? `Copy ${pendingGamble.copyIndex}/4`
+            : 'Welcome Gift';
+          showToast(`📬 Free SSS Gamble Rabbit (${label}) waiting in Café Mail!`, true);
         }
       }
       ensureCanvasSize();
