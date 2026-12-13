@@ -1610,6 +1610,21 @@
       background: radial-gradient(circle at 50% 35%, #3d101c 0%, #19070d 70%, #0d0407 100%);
     }
 
+    #staff-screen.is-chiffon:not(.art-only) .staff-art-stage {
+      cursor: pointer;
+    }
+
+    .staff-art-motion {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+      transform-origin: center 42%;
+    }
+
     .staff-art-img {
       width: 100%;
       height: 100%;
@@ -1618,12 +1633,91 @@
       image-rendering: auto;
       user-select: none;
       -webkit-user-drag: none;
-      transition: transform 0.35s ease, object-position 0.35s ease;
+      transition: transform 0.35s ease, object-position 0.35s ease, filter 0.3s ease;
+      transform-origin: center 40%;
+      will-change: transform, filter;
     }
 
     #staff-screen.art-only .staff-art-img {
       object-fit: contain;
       object-position: center center;
+    }
+
+    /* Chiffon UR Interactive Reaction Animations */
+    .chiffon-art-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      mix-blend-mode: screen;
+      transition: opacity 0.25s ease;
+    }
+
+    .staff-art-img.chiffon-anim-headpat {
+      animation: chiffonHeadpatMotion 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .staff-art-img.chiffon-anim-pour {
+      animation: chiffonPourMotion 1.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .staff-art-img.chiffon-anim-bunny {
+      animation: chiffonBunnyMotion 1.02s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .staff-art-img.chiffon-anim-starlight {
+      animation: chiffonStarlightMotion 1.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chiffon-art-glow.glow-headpat {
+      background: radial-gradient(circle at 53% 24%, rgba(255, 176, 214, 0.44) 0%, rgba(182, 222, 255, 0.18) 36%, rgba(0, 0, 0, 0) 68%);
+      animation: chiffonGlowPulse 1.05s ease-out;
+    }
+    .chiffon-art-glow.glow-pour {
+      background: radial-gradient(circle at 42% 60%, rgba(255, 224, 138, 0.54) 0%, rgba(255, 245, 200, 0.24) 34%, rgba(120, 190, 255, 0.1) 58%, rgba(0, 0, 0, 0) 76%);
+      animation: chiffonGlowPulse 1.38s ease-out;
+    }
+    .chiffon-art-glow.glow-bunny {
+      background: radial-gradient(circle at 24% 66%, rgba(162, 222, 255, 0.48) 0%, rgba(255, 242, 214, 0.22) 34%, rgba(0, 0, 0, 0) 66%);
+      animation: chiffonGlowPulse 1.02s ease-out;
+    }
+    .chiffon-art-glow.glow-starlight {
+      background: radial-gradient(circle at 78% 26%, rgba(154, 212, 255, 0.46) 0%, rgba(255, 232, 166, 0.22) 38%, rgba(0, 0, 0, 0) 74%);
+      animation: chiffonGlowPulse 1.42s ease-out;
+    }
+
+    @keyframes chiffonHeadpatMotion {
+      0%   { transform: scale(1) rotate(0deg) translateY(0px); filter: brightness(1); }
+      20%  { transform: scale(1.032, 0.986) rotate(-1.35deg) translateY(5px); filter: brightness(1.08) saturate(1.08); }
+      48%  { transform: scale(1.018, 1.024) rotate(1.05deg) translateY(-4px); filter: brightness(1.1) saturate(1.1); }
+      74%  { transform: scale(1.012, 0.996) rotate(-0.45deg) translateY(1px); filter: brightness(1.04); }
+      100% { transform: scale(1) rotate(0deg) translateY(0px); filter: brightness(1); }
+    }
+
+    @keyframes chiffonPourMotion {
+      0%   { transform: scale(1) translate(0px, 0px) rotate(0deg); filter: brightness(1); }
+      24%  { transform: scale(1.058) translate(14px, -6px) rotate(-0.85deg); filter: brightness(1.12) saturate(1.12); }
+      58%  { transform: scale(1.046) translate(10px, -4px) rotate(0.45deg); filter: brightness(1.08) saturate(1.08); }
+      100% { transform: scale(1) translate(0px, 0px) rotate(0deg); filter: brightness(1); }
+    }
+
+    @keyframes chiffonBunnyMotion {
+      0%   { transform: scale(1) translate(0px, 0px); filter: brightness(1); }
+      18%  { transform: scale(1.042) translate(16px, -13px) rotate(0.7deg); filter: brightness(1.09); }
+      38%  { transform: scale(1.028) translate(12px, -3px) rotate(-0.5deg); filter: brightness(1.06); }
+      58%  { transform: scale(1.048) translate(18px, -15px) rotate(0.6deg); filter: brightness(1.1); }
+      100% { transform: scale(1) translate(0px, 0px); filter: brightness(1); }
+    }
+
+    @keyframes chiffonStarlightMotion {
+      0%   { transform: scale(1) translate(0px, 0px); filter: brightness(1); }
+      32%  { transform: scale(1.046) translate(-10px, 4px) rotate(0.5deg); filter: brightness(1.13) contrast(1.04) saturate(1.12); }
+      68%  { transform: scale(1.028) translate(-5px, 2px) rotate(-0.25deg); filter: brightness(1.07); }
+      100% { transform: scale(1) translate(0px, 0px); filter: brightness(1); }
+    }
+
+    @keyframes chiffonGlowPulse {
+      0%   { opacity: 0; }
+      22%  { opacity: 1; }
+      68%  { opacity: 0.72; }
+      100% { opacity: 0; }
     }
 
     .staff-art-vignette {
@@ -1641,7 +1735,7 @@
     }
 
     #staffCanvas {
-      z-index: 2;
+      z-index: 3;
       pointer-events: none;
     }
 
@@ -1997,12 +2091,151 @@
     .staff-empty-title { font-size: 1.15rem; font-weight: 900; color: #ffe599; }
     .staff-empty-desc { font-size: 0.8rem; color: #e2ccbc; line-height: 1.45; }
 
+    /* Chiffon UR Interactive Dialogue Bubble & Action Pill Bar */
+    .chiffon-speech-bubble {
+      position: fixed;
+      top: 72px;
+      right: clamp(14px, 3vw, 28px);
+      z-index: 6;
+      max-width: min(315px, calc(100vw - 210px));
+      padding: 11px 14px 12px;
+      border-radius: 14px;
+      background: linear-gradient(155deg, rgba(16, 30, 66, 0.92) 0%, rgba(11, 18, 42, 0.95) 100%);
+      border: 2px solid rgba(154, 212, 255, 0.82);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 245, 200, 0.35),
+        0 0 22px rgba(110, 182, 255, 0.28),
+        0 10px 28px rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      transition: opacity 0.26s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chiffon-speech-bubble.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .chiffon-speech-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .chiffon-speech-star {
+      color: #ffe588;
+      font-size: 0.78rem;
+      text-shadow: 0 0 8px rgba(255, 224, 120, 0.75);
+    }
+
+    .chiffon-speech-name {
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: #d9f1ff;
+      letter-spacing: 0.03em;
+    }
+
+    .chiffon-speech-tag {
+      margin-left: auto;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 225, 130, 0.16);
+      border: 1px solid rgba(255, 224, 130, 0.45);
+      color: #ffea9f;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .chiffon-speech-text {
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: #f6f9ff;
+      font-weight: 600;
+      text-shadow: 0 1px 2px rgba(6, 10, 24, 0.85);
+    }
+
+    .chiffon-interact-bar {
+      position: fixed;
+      right: clamp(14px, 3vw, 28px);
+      bottom: calc(clamp(188px, 33.33vh, 260px) + 12px);
+      z-index: 6;
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 7px;
+      max-width: calc(100vw - 200px);
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(14, 24, 54, 0.82);
+      border: 1.5px solid rgba(154, 212, 255, 0.62);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 244, 200, 0.25),
+        0 6px 20px rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    #staff-screen.is-chiffon .chiffon-interact-bar {
+      display: inline-flex;
+    }
+
+    .chiffon-act-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(35, 62, 118, 0.92) 0%, rgba(20, 36, 74, 0.96) 100%);
+      border: 1.5px solid rgba(176, 222, 255, 0.65);
+      color: #f2f8ff;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      text-shadow: 0 1px 2px rgba(6, 12, 28, 0.85);
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .chiffon-act-btn:hover {
+      background: linear-gradient(180deg, rgba(54, 92, 166, 0.96) 0%, rgba(28, 52, 102, 0.98) 100%);
+      border-color: #ffe588;
+      color: #fffbe6;
+      transform: translateY(-1px);
+      box-shadow: 0 0 12px rgba(154, 212, 255, 0.45), 0 3px 10px rgba(0, 0, 0, 0.42);
+    }
+
+    .chiffon-act-btn:active {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    .chiffon-act-btn.is-active {
+      background: linear-gradient(180deg, rgba(78, 122, 206, 0.98) 0%, rgba(42, 70, 134, 0.98) 100%);
+      border-color: #ffe588;
+      color: #fff8d6;
+      box-shadow: 0 0 16px rgba(255, 224, 128, 0.55), inset 0 1px 0 rgba(255, 250, 220, 0.55);
+    }
+
     /* Hide all overlays cleanly in Art-Only mode */
     #staff-screen.art-only .staff-topbar,
     #staff-screen.art-only .staff-roster-rail,
-    #staff-screen.art-only .staff-stat-board {
+    #staff-screen.art-only .staff-stat-board,
+    #staff-screen.art-only .chiffon-interact-bar,
+    #staff-screen.art-only .chiffon-speech-bubble {
       opacity: 0;
       pointer-events: none;
+    }
+
+    #staff-screen.art-only .chiffon-interact-bar {
+      transform: translateY(14px);
     }
 
     #staff-screen.art-only .staff-stat-board {
@@ -3015,7 +3248,10 @@
   <!-- ==================== STAFF SCREEN (CHARACTER SHOWCASE + BOTTOM 1/3 STAT BOARD) ==================== -->
   <section class="sub-screen" id="staff-screen" aria-label="Staff Roster" aria-hidden="true">
     <div class="staff-art-stage" id="staffArtStage">
-      <img class="staff-art-img" id="staffArtImg" alt="Staff Character Artwork" />
+      <div class="staff-art-motion" id="staffArtMotion">
+        <img class="staff-art-img" id="staffArtImg" alt="Staff Character Artwork" />
+        <div class="chiffon-art-glow" id="chiffonArtGlow" aria-hidden="true"></div>
+      </div>
       <div class="staff-art-vignette"></div>
     </div>
     <canvas class="sub-screen-canvas" id="staffCanvas" aria-hidden="true"></canvas>
@@ -3032,6 +3268,22 @@
     </div>
 
     <aside class="staff-roster-rail" id="staffRosterRail" aria-label="Owned Staff"></aside>
+
+    <div class="chiffon-speech-bubble" id="chiffonSpeechBubble" aria-live="polite">
+      <div class="chiffon-speech-head">
+        <span class="chiffon-speech-star">✦</span>
+        <span class="chiffon-speech-name">Chiffon</span>
+        <span class="chiffon-speech-tag" id="chiffonSpeechTag">Starlight Latte</span>
+      </div>
+      <div class="chiffon-speech-text" id="chiffonSpeechText"></div>
+    </div>
+
+    <div class="chiffon-interact-bar" id="chiffonInteractBar" aria-label="Interact with Chiffon">
+      <button class="chiffon-act-btn" data-chiffon-act="headpat" type="button" title="Pat Chiffon's head">🤍 Headpat</button>
+      <button class="chiffon-act-btn" data-chiffon-act="pour" type="button" title="Watch Chiffon pour Starlight Latte Art">☕ Latte Pour</button>
+      <button class="chiffon-act-btn" data-chiffon-act="bunny" type="button" title="Pet Chiffon's fluffy lop-eared bunny">🐰 Pet Bunny</button>
+      <button class="chiffon-act-btn" data-chiffon-act="starlight" type="button" title="Make a wish on the starry café windows">✨ Starlight</button>
+    </div>
 
     <div class="staff-stat-board" id="staffStatBoard" aria-label="Employee Stats">
       <div class="staff-stat-inner">
@@ -4219,6 +4471,27 @@
         const notes = [523, 659, 784, 1046, 1318, 1568, 2093];
         notes.forEach((f, idx) => {
           this.tone(f, idx < 3 ? 'triangle' : 'sine', 0.26 + idx * 0.03, 0.075, idx * 0.065);
+        });
+      },
+      chiffonHeadpat() {
+        [659, 831, 988, 1318].forEach((f, i) => {
+          this.tone(f, 'sine', 0.2, 0.052, i * 0.055);
+        });
+      },
+      chiffonPour() {
+        this.steam();
+        [523, 659, 784, 988, 1175, 1568].forEach((f, i) => {
+          this.tone(f, i < 2 ? 'triangle' : 'sine', 0.22 + i * 0.02, 0.052, i * 0.052);
+        });
+      },
+      chiffonBunny() {
+        this.tone(784, 'triangle', 0.09, 0.06, 0);
+        this.tone(988, 'triangle', 0.11, 0.06, 0.075);
+        this.tone(1175, 'sine', 0.18, 0.055, 0.145);
+      },
+      chiffonStarlight() {
+        [880, 1109, 1318, 1760, 1976].forEach((f, i) => {
+          this.tone(f, 'sine', 0.28, 0.048, i * 0.068);
         });
       }
     };
@@ -9855,7 +10128,24 @@
         cacheW: 0,
         cacheH: 0,
         devWallBg: null,
-        wallPetals: []
+        wallPetals: [],
+        chiffonMotes: [],
+        chiffonSteam: [],
+        chiffonFx: [],
+        chiffonRibbons: [],
+        chiffonMeteors: [],
+        chiffonRipples: [],
+        chiffonSteamTimer: 0,
+        chiffonMeteorTimer: 2.0,
+        chiffonPtrX: 0,
+        chiffonPtrY: 0,
+        chiffonSmoothX: 0,
+        chiffonSmoothY: 0,
+        chiffonSpeechTimer: 0,
+        chiffonActiveAction: null,
+        chiffonActionTimer: 0,
+        chiffonLineIdx: { headpat: 0, pour: 0, bunny: 0, starlight: 0, welcome: 0 },
+        lastStaffRole: null
       };
 
       // Cherry Blossom Wooden Wall with Hanging Board saying "Coming Soon" (640x360 HD pixel art!)
@@ -10068,12 +10358,795 @@
         g.drawImage(outlined, 0, 0);
       }
 
+      const CHIFFON_NAT_W = 1344;
+      const CHIFFON_NAT_H = 756;
+      const CHIFFON_INTERACT_DATA = {
+        welcome: {
+          tag: 'UR Starlight Barista',
+          lines: [
+            'Welcome back, Master. Would you like a fresh Starlight Latte?',
+            'The evening stars are especially bright tonight... shall we brew something warm?'
+          ]
+        },
+        headpat: {
+          tag: '🤍 Headpat',
+          lines: [
+            "M-Master? Please don't ruffle my braid while I'm pouring...",
+            'Hehe... thank you. That actually helps me focus on the foam.',
+            "My flower hairpin? I pinned it on especially for today's shift~"
+          ]
+        },
+        pour: {
+          tag: '☕ Starlight Latte',
+          lines: [
+            'One Starlight Latte, freshly poured just for you~ ✨',
+            'Watch closely... a tiny constellation appears right in the crema!',
+            'Steamed to 65°C — velvety microfoam makes the stars shine brightest.'
+          ]
+        },
+        bunny: {
+          tag: '🐰 Fluffy Companion',
+          lines: [
+            'Hey! No sneaking bites of the chiffon cake before closing time~',
+            'He loves getting ear scratches while I whisk the milk foam.',
+            'Soft, warm, and fluffy... just like freshly steamed cappuccino foam!'
+          ]
+        },
+        starlight: {
+          tag: '✨ Night Sky Wish',
+          lines: [
+            'Look outside the window... a shooting star over Rabbit House!',
+            'Even on quiet nights, this café feels brightest with everyone here.',
+            "Make a wish, Master — I'll brew a special blend to match it."
+          ]
+        }
+      };
+
+      function getChiffonDrawRect(vw, vh, artOnly) {
+        const natAspect = CHIFFON_NAT_W / CHIFFON_NAT_H;
+        const viewAspect = vw / Math.max(1, vh);
+        let drawW, drawH, offX, offY;
+        if (artOnly) {
+          if (viewAspect > natAspect) {
+            drawH = vh;
+            drawW = vh * natAspect;
+          } else {
+            drawW = vw;
+            drawH = vw / natAspect;
+          }
+          offX = (vw - drawW) * 0.5;
+          offY = (vh - drawH) * 0.5;
+        } else {
+          if (viewAspect > natAspect) {
+            drawW = vw;
+            drawH = vw / natAspect;
+          } else {
+            drawH = vh;
+            drawW = vh * natAspect;
+          }
+          offX = (vw - drawW) * 0.5;
+          offY = (vh - drawH) * 0.16;
+        }
+        return { drawW, drawH, offX, offY };
+      }
+
+      function chiffonImgToCanvas(ix, iy, cw, ch, vw, vh, artOnly) {
+        const { drawW, drawH, offX, offY } = getChiffonDrawRect(vw, vh, artOnly);
+        return {
+          x: ((offX + ix * drawW) / Math.max(1, vw)) * cw,
+          y: ((offY + iy * drawH) / Math.max(1, vh)) * ch
+        };
+      }
+
+      function isChiffonShowcaseActive() {
+        return state.staff.length > 0 && state.selectedStaffRole === 'chiffon'
+          && state.staff.some((s) => s.role === 'chiffon');
+      }
+
+      function initChiffonAmbientMotes(cw, ch) {
+        staffState.chiffonMotes = [];
+        for (let i = 0; i < 34; i++) {
+          const isStar = i % 3 === 0;
+          staffState.chiffonMotes.push({
+            x: Math.random() * cw,
+            y: Math.random() * ch,
+            vx: 6 + Math.random() * 14,
+            vy: -(4 + Math.random() * 12),
+            r: isStar ? (3.5 + Math.random() * 5.2) : (1.8 + Math.random() * 3.6),
+            isStar,
+            phase: Math.random() * Math.PI * 2,
+            twinkleSpd: 1.8 + Math.random() * 2.6,
+            col: i % 4 === 0 ? '#ffe794' : (i % 4 === 1 ? '#b8e3ff' : (i % 4 === 2 ? '#fff8df' : '#ffd1e8'))
+          });
+        }
+      }
+
+      function spawnChiffonMeteor(cw, ch, vw, vh, artOnly, customOrigin = null) {
+        const startIx = customOrigin ? customOrigin.ix : (0.64 + Math.random() * 0.34);
+        const startIy = customOrigin ? customOrigin.iy : (0.04 + Math.random() * 0.24);
+        const pt = chiffonImgToCanvas(startIx, startIy, cw, ch, vw, vh, artOnly);
+        const speed = Math.max(240, cw * 0.32) * (0.85 + Math.random() * 0.4);
+        const angle = Math.PI * (0.72 + Math.random() * 0.14);
+        staffState.chiffonMeteors.push({
+          x: pt.x,
+          y: pt.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          len: 52 + Math.random() * 54,
+          life: 0.72 + Math.random() * 0.36,
+          maxLife: 0.9,
+          col: Math.random() > 0.4 ? '#d9f0ff' : '#ffe99c'
+        });
+      }
+
+      function showChiffonSpeech(actionKey, duration = 3.9) {
+        const pack = CHIFFON_INTERACT_DATA[actionKey] || CHIFFON_INTERACT_DATA.starlight;
+        const idx = (staffState.chiffonLineIdx[actionKey] || 0) % pack.lines.length;
+        staffState.chiffonLineIdx[actionKey] = idx + 1;
+        const line = pack.lines[idx];
+
+        const bubble = document.getElementById('chiffonSpeechBubble');
+        const tagEl = document.getElementById('chiffonSpeechTag');
+        const textEl = document.getElementById('chiffonSpeechText');
+        if (tagEl) tagEl.textContent = pack.tag;
+        if (textEl) textEl.textContent = line;
+        if (bubble) {
+          bubble.classList.remove('show');
+          void bubble.offsetWidth;
+          bubble.classList.add('show');
+        }
+        staffState.chiffonSpeechTimer = duration;
+      }
+
+      function resetChiffonStage(clearSpeech = true) {
+        staffState.chiffonFx = [];
+        staffState.chiffonRibbons = [];
+        staffState.chiffonMeteors = [];
+        staffState.chiffonRipples = [];
+        staffState.chiffonActiveAction = null;
+        staffState.chiffonActionTimer = 0;
+        staffState.chiffonPtrX = 0;
+        staffState.chiffonPtrY = 0;
+        staffState.chiffonSmoothX = 0;
+        staffState.chiffonSmoothY = 0;
+        const motionEl = document.getElementById('staffArtMotion');
+        if (motionEl) motionEl.style.transform = '';
+        const imgEl = document.getElementById('staffArtImg');
+        if (imgEl) {
+          imgEl.classList.remove('chiffon-anim-headpat', 'chiffon-anim-pour', 'chiffon-anim-bunny', 'chiffon-anim-starlight');
+        }
+        const glowEl = document.getElementById('chiffonArtGlow');
+        if (glowEl) {
+          glowEl.classList.remove('glow-headpat', 'glow-pour', 'glow-bunny', 'glow-starlight');
+        }
+        document.querySelectorAll('.chiffon-act-btn').forEach((b) => b.classList.remove('is-active'));
+        if (clearSpeech) {
+          staffState.chiffonSpeechTimer = 0;
+          const bubble = document.getElementById('chiffonSpeechBubble');
+          if (bubble) bubble.classList.remove('show');
+        }
+      }
+
+      function setChiffonParallax(normX, normY) {
+        staffState.chiffonPtrX = Math.max(-1, Math.min(1, normX));
+        staffState.chiffonPtrY = Math.max(-1, Math.min(1, normY));
+      }
+
+      function triggerChiffonInteract(actionKey, clickPoint = null, silentWelcome = false) {
+        if (!isChiffonShowcaseActive()) return;
+        const valid = ['headpat', 'pour', 'bunny', 'starlight', 'welcome'];
+        const act = valid.includes(actionKey) ? actionKey : 'starlight';
+
+        const cvs = document.getElementById('staffCanvas');
+        const vw = Math.max(320, window.innerWidth || 640);
+        const vh = Math.max(240, window.innerHeight || 360);
+        const cw = (cvs && cvs.width > 0) ? cvs.width : Math.min(1440, Math.round(vw));
+        const ch = (cvs && cvs.height > 0) ? cvs.height : Math.min(810, Math.round(vh));
+        const artOnly = !!state.staffArtOnly;
+
+        // Play signature WebAudio chime
+        if (!silentWelcome) {
+          AudioSFX.init();
+          if (act === 'headpat') AudioSFX.chiffonHeadpat();
+          else if (act === 'pour') AudioSFX.chiffonPour();
+          else if (act === 'bunny') AudioSFX.chiffonBunny();
+          else if (act === 'starlight') AudioSFX.chiffonStarlight();
+        }
+
+        // Retrigger smooth CSS portrait motion & screen-blend glow
+        const imgEl = document.getElementById('staffArtImg');
+        const glowEl = document.getElementById('chiffonArtGlow');
+        const cssAct = act === 'welcome' ? 'starlight' : act;
+        if (imgEl) {
+          imgEl.classList.remove('chiffon-anim-headpat', 'chiffon-anim-pour', 'chiffon-anim-bunny', 'chiffon-anim-starlight');
+          void imgEl.offsetWidth;
+          imgEl.classList.add(`chiffon-anim-${cssAct}`);
+        }
+        if (glowEl) {
+          glowEl.classList.remove('glow-headpat', 'glow-pour', 'glow-bunny', 'glow-starlight');
+          void glowEl.offsetWidth;
+          glowEl.classList.add(`glow-${cssAct}`);
+        }
+
+        // Highlight matching button on Chiffon Interact Bar
+        document.querySelectorAll('.chiffon-act-btn').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.chiffonAct === act);
+        });
+        staffState.chiffonActiveAction = act;
+        staffState.chiffonActionTimer = act === 'pour' || act === 'starlight' ? 1.45 : 1.1;
+
+        // Show charming reaction dialogue bubble
+        showChiffonSpeech(act, act === 'welcome' ? 3.5 : 4.2);
+
+        // Tactile click ripple right at user pointer if triggered by direct tap
+        if (clickPoint && typeof clickPoint.nx === 'number' && typeof clickPoint.ny === 'number') {
+          const rx = clickPoint.nx * cw;
+          const ry = clickPoint.ny * ch;
+          staffState.chiffonRipples.push({ x: rx, y: ry, r: 8, maxR: 62, life: 0.55, maxLife: 0.55, col: act === 'headpat' ? '#ffb8da' : (act === 'pour' ? '#ffe28a' : '#a8dcff') });
+          for (let k = 0; k < 6; k++) {
+            const a = (Math.PI * 2 * k) / 6 + Math.random() * 0.4;
+            const sp = 42 + Math.random() * 52;
+            staffState.chiffonFx.push({
+              kind: 'star', x: rx, y: ry,
+              vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 12,
+              g: 18, size: 5 + Math.random() * 4, rot: Math.random() * Math.PI,
+              vrot: (Math.random() - 0.5) * 4, life: 0.65, maxLife: 0.65,
+              col: k % 2 === 0 ? '#fff6cf' : '#b8e3ff'
+            });
+          }
+        }
+
+        // Spawn bespoke artwork-aligned anime VFX bursts!
+        if (act === 'headpat') {
+          const pt = chiffonImgToCanvas(0.53, 0.21, cw, ch, vw, vh, artOnly);
+          for (let i = 0; i < 16; i++) {
+            const ang = -Math.PI * (0.12 + Math.random() * 0.76);
+            const sp = 48 + Math.random() * 98;
+            staffState.chiffonFx.push({
+              kind: 'heart',
+              x: pt.x + (Math.random() - 0.5) * cw * 0.12,
+              y: pt.y + (Math.random() - 0.5) * ch * 0.08,
+              vx: Math.cos(ang) * sp,
+              vy: Math.sin(ang) * sp - 24,
+              g: -12,
+              size: 7 + Math.random() * 7.5,
+              rot: (Math.random() - 0.5) * 0.45,
+              vrot: (Math.random() - 0.5) * 1.4,
+              life: 1.15 + Math.random() * 0.65,
+              maxLife: 1.5,
+              col: i % 3 === 0 ? '#ff9ec8' : (i % 3 === 1 ? '#ffd0e6' : '#a8dfff')
+            });
+          }
+          for (let i = 0; i < 14; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const sp = 35 + Math.random() * 88;
+            staffState.chiffonFx.push({
+              kind: 'star',
+              x: pt.x + (Math.random() - 0.5) * cw * 0.14,
+              y: pt.y + (Math.random() - 0.5) * ch * 0.1,
+              vx: Math.cos(ang) * sp,
+              vy: Math.sin(ang) * sp - 18,
+              g: 10,
+              size: 5 + Math.random() * 6,
+              rot: Math.random() * Math.PI,
+              vrot: (Math.random() - 0.5) * 3.2,
+              life: 0.85 + Math.random() * 0.55,
+              maxLife: 1.2,
+              col: i % 2 === 0 ? '#ffe994' : '#ffffff'
+            });
+          }
+        } else if (act === 'pour') {
+          const cupPt = chiffonImgToCanvas(0.41, 0.63, cw, ch, vw, vh, artOnly);
+          const leftArcEnd = chiffonImgToCanvas(0.11, 0.14, cw, ch, vw, vh, artOnly);
+          const leftCtrl1 = chiffonImgToCanvas(0.28, 0.58, cw, ch, vw, vh, artOnly);
+          const leftCtrl2 = chiffonImgToCanvas(0.06, 0.36, cw, ch, vw, vh, artOnly);
+          const rightArcEnd = chiffonImgToCanvas(0.86, 0.28, cw, ch, vw, vh, artOnly);
+          const rightCtrl1 = chiffonImgToCanvas(0.58, 0.68, cw, ch, vw, vh, artOnly);
+          const rightCtrl2 = chiffonImgToCanvas(0.92, 0.54, cw, ch, vw, vh, artOnly);
+
+          // Twin sweeping Starlight Latte Magic Ribbons matching her illustration!
+          staffState.chiffonRibbons.push(
+            { p0: cupPt, p1: leftCtrl1, p2: leftCtrl2, p3: leftArcEnd, age: 0, dur: 1.38, col: '#ffe494' },
+            { p0: cupPt, p1: rightCtrl1, p2: rightCtrl2, p3: rightArcEnd, age: 0, dur: 1.48, col: '#b8e4ff' }
+          );
+          // Expanding golden crema ripples right at the teacup rim
+          for (let r = 0; r < 3; r++) {
+            staffState.chiffonRipples.push({
+              x: cupPt.x, y: cupPt.y, r: 8 + r * 8, maxR: 78 + r * 26,
+              life: 0.85 + r * 0.16, maxLife: 0.85 + r * 0.16,
+              col: r % 2 === 0 ? '#ffe594' : '#fff7dc'
+            });
+          }
+          // Sparkling starlight crema burst & tumbling roasted coffee beans
+          for (let i = 0; i < 26; i++) {
+            const ang = -Math.PI * (0.05 + Math.random() * 0.9);
+            const sp = 55 + Math.random() * 145;
+            staffState.chiffonFx.push({
+              kind: 'star',
+              x: cupPt.x + (Math.random() - 0.5) * 26,
+              y: cupPt.y + (Math.random() - 0.5) * 14,
+              vx: Math.cos(ang) * sp,
+              vy: Math.sin(ang) * sp - 28,
+              g: 24,
+              size: 5 + Math.random() * 8.5,
+              rot: Math.random() * Math.PI,
+              vrot: (Math.random() - 0.5) * 4.5,
+              life: 0.95 + Math.random() * 0.7,
+              maxLife: 1.45,
+              col: i % 3 === 0 ? '#ffe588' : (i % 3 === 1 ? '#fff7d6' : '#a8dcff')
+            });
+          }
+          for (let i = 0; i < 8; i++) {
+            const ang = -Math.PI * (0.18 + Math.random() * 0.64);
+            const sp = 68 + Math.random() * 82;
+            staffState.chiffonFx.push({
+              kind: 'bean',
+              x: cupPt.x + (Math.random() - 0.5) * 20,
+              y: cupPt.y - 6,
+              vx: Math.cos(ang) * sp,
+              vy: Math.sin(ang) * sp - 36,
+              g: 135,
+              size: 7.5 + Math.random() * 3.5,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 6.5,
+              life: 1.05 + Math.random() * 0.45,
+              maxLife: 1.35,
+              col: '#733e22'
+            });
+          }
+          // Rich warm milk-foam steam curls
+          for (let i = 0; i < 12; i++) {
+            staffState.chiffonSteam.push({
+              x: cupPt.x + (Math.random() - 0.5) * 24,
+              y: cupPt.y - Math.random() * 12,
+              vx: (Math.random() - 0.5) * 22,
+              vy: -(34 + Math.random() * 38),
+              r: 10 + Math.random() * 14,
+              phase: Math.random() * Math.PI * 2,
+              life: 1.35 + Math.random() * 0.75,
+              maxLife: 1.85
+            });
+          }
+        } else if (act === 'bunny') {
+          const bunPt = chiffonImgToCanvas(0.22, 0.64, cw, ch, vw, vh, artOnly);
+          for (let i = 0; i < 9; i++) {
+            const ang = -Math.PI * (0.18 + Math.random() * 0.64);
+            const sp = 42 + Math.random() * 78;
+            staffState.chiffonFx.push({
+              kind: 'note',
+              doubleNote: i % 2 === 0,
+              x: bunPt.x + (Math.random() - 0.5) * cw * 0.08,
+              y: bunPt.y + (Math.random() - 0.5) * ch * 0.05,
+              vx: Math.cos(ang) * sp,
+              vy: Math.sin(ang) * sp - 36,
+              g: 14,
+              size: 16 + Math.random() * 8,
+              rot: (Math.random() - 0.5) * 0.35,
+              vrot: (Math.random() - 0.5) * 1.1,
+              life: 1.15 + Math.random() * 0.55,
+              maxLife: 1.5,
+              col: i % 2 === 0 ? '#a8e2ff' : '#ffe594'
+            });
+          }
+          for (let i = 0; i < 12; i++) {
+            const ang = -Math.PI * (0.1 + Math.random() * 0.8);
+            const sp = 45 + Math.random() * 90;
+            staffState.chiffonFx.push({
+              kind: i % 2 === 0 ? 'heart' : 'star',
+              x: bunPt.x + (Math.random() - 0.5) * cw * 0.09,
+              y: bunPt.y + (Math.random() - 0.5) * ch * 0.06,
+              vx: Math.cos(ang) * sp,
+              vy: Math.sin(ang) * sp - 22,
+              g: -6,
+              size: 6.5 + Math.random() * 6,
+              rot: (Math.random() - 0.5) * 0.5,
+              vrot: (Math.random() - 0.5) * 2.5,
+              life: 1.0 + Math.random() * 0.55,
+              maxLife: 1.4,
+              col: i % 3 === 0 ? '#9edcff' : (i % 3 === 1 ? '#fff4d4' : '#ffb8d8')
+            });
+          }
+          staffState.chiffonRipples.push({
+            x: bunPt.x, y: bunPt.y, r: 10, maxR: 74, life: 0.68, maxLife: 0.68, col: '#9ee0ff'
+          });
+        } else {
+          // 'starlight' or 'welcome' — Shooting Star Shower across the arched starry windows!
+          const count = act === 'welcome' ? 3 : 6;
+          for (let i = 0; i < count; i++) {
+            spawnChiffonMeteor(cw, ch, vw, vh, artOnly, {
+              ix: 0.62 + (i / Math.max(1, count)) * 0.35 + (Math.random() - 0.5) * 0.06,
+              iy: 0.05 + Math.random() * 0.28
+            });
+          }
+          const winPt = chiffonImgToCanvas(0.78, 0.28, cw, ch, vw, vh, artOnly);
+          const starCount = act === 'welcome' ? 14 : 26;
+          for (let i = 0; i < starCount; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const sp = 35 + Math.random() * 115;
+            staffState.chiffonFx.push({
+              kind: 'star',
+              x: winPt.x + (Math.random() - 0.5) * cw * 0.24,
+              y: winPt.y + (Math.random() - 0.5) * ch * 0.24,
+              vx: Math.cos(ang) * sp - 14,
+              vy: Math.sin(ang) * sp + 8,
+              g: 6,
+              size: 5 + Math.random() * 8.5,
+              rot: Math.random() * Math.PI,
+              vrot: (Math.random() - 0.5) * 3.8,
+              life: 1.0 + Math.random() * 0.75,
+              maxLife: 1.55,
+              col: i % 3 === 0 ? '#ffe794' : (i % 3 === 1 ? '#b2e2ff' : '#ffffff')
+            });
+          }
+        }
+      }
+
+      function handleChiffonStagePointer(clientX, clientY) {
+        if (!isChiffonShowcaseActive() || state.staffArtOnly) return false;
+        const stage = document.getElementById('staffArtStage');
+        if (!stage) return false;
+        const rect = stage.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return false;
+        const sx = clientX - rect.left;
+        const sy = clientY - rect.top;
+        const { drawW, drawH, offX, offY } = getChiffonDrawRect(rect.width, rect.height, false);
+        const ix = (sx - offX) / Math.max(1, drawW);
+        const iy = (sy - offY) / Math.max(1, drawH);
+
+        let action = 'starlight';
+        if (ix >= 0.42 && ix <= 0.65 && iy >= 0.04 && iy <= 0.43) {
+          action = 'headpat';
+        } else if (ix >= 0.31 && ix <= 0.49 && iy >= 0.37 && iy <= 0.78) {
+          action = 'pour';
+        } else if (ix >= 0.10 && ix <= 0.34 && iy >= 0.50 && iy <= 0.95) {
+          action = 'bunny';
+        }
+        triggerChiffonInteract(action, { nx: sx / rect.width, ny: sy / rect.height }, false);
+        return true;
+      }
+
+      function drawFourPointStar(g, x, y, r, rot, col, alpha) {
+        g.save();
+        g.globalAlpha = Math.max(0, Math.min(1, alpha));
+        g.translate(x, y);
+        g.rotate(rot);
+        g.fillStyle = col;
+        g.beginPath();
+        const inner = r * 0.24;
+        for (let i = 0; i < 8; i++) {
+          const rad = i % 2 === 0 ? r : inner;
+          const a = (i * Math.PI) / 4;
+          const px0 = Math.cos(a) * rad;
+          const py0 = Math.sin(a) * rad;
+          if (i === 0) g.moveTo(px0, py0);
+          else g.lineTo(px0, py0);
+        }
+        g.closePath();
+        g.fill();
+        // Bright celestial core glint
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.arc(0, 0, Math.max(1, r * 0.22), 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+      }
+
+      function drawSmoothHeart(g, x, y, sz, rot, col, alpha) {
+        g.save();
+        g.globalAlpha = Math.max(0, Math.min(1, alpha));
+        g.translate(x, y);
+        g.rotate(rot);
+        g.fillStyle = col;
+        g.beginPath();
+        g.moveTo(0, sz * 0.38);
+        g.bezierCurveTo(-sz * 0.6, -sz * 0.12, -sz * 0.85, -sz * 0.68, -sz * 0.38, -sz * 0.82);
+        g.bezierCurveTo(-sz * 0.1, -sz * 0.9, 0, -sz * 0.52, 0, -sz * 0.36);
+        g.bezierCurveTo(0, -sz * 0.52, sz * 0.1, -sz * 0.9, sz * 0.38, -sz * 0.82);
+        g.bezierCurveTo(sz * 0.85, -sz * 0.68, sz * 0.6, -sz * 0.12, 0, sz * 0.38);
+        g.closePath();
+        g.fill();
+        g.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        g.beginPath();
+        g.ellipse(-sz * 0.26, -sz * 0.48, sz * 0.14, sz * 0.08, -0.5, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+      }
+
+      function drawCoffeeBean(g, x, y, sz, rot, alpha) {
+        g.save();
+        g.globalAlpha = Math.max(0, Math.min(1, alpha));
+        g.translate(x, y);
+        g.rotate(rot);
+        g.fillStyle = '#4a2312';
+        g.beginPath();
+        g.ellipse(0, 0, sz * 0.95, sz * 0.66, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#804424';
+        g.beginPath();
+        g.ellipse(-sz * 0.08, -sz * 0.06, sz * 0.72, sz * 0.45, 0, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = '#291107';
+        g.lineWidth = Math.max(1.2, sz * 0.16);
+        g.beginPath();
+        g.moveTo(-sz * 0.68, 0);
+        g.quadraticCurveTo(0, -sz * 0.24, sz * 0.68, 0);
+        g.stroke();
+        g.fillStyle = 'rgba(255, 236, 184, 0.45)';
+        g.beginPath();
+        g.ellipse(-sz * 0.22, -sz * 0.24, sz * 0.24, sz * 0.1, -0.25, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+      }
+
+      function drawLatteSwirlRibbon(g, rib) {
+        const prog = Math.min(1, rib.age / rib.dur);
+        const headT = Math.min(1, prog * 1.45);
+        const tailT = Math.max(0, (prog - 0.22) * 1.28);
+        if (tailT >= headT) return;
+        const alpha = prog < 0.72 ? 1 : Math.max(0, (1 - prog) / 0.28);
+        const evalPt = (t) => {
+          const mt = 1 - t;
+          const x = mt * mt * mt * rib.p0.x + 3 * mt * mt * t * rib.p1.x + 3 * mt * t * t * rib.p2.x + t * t * t * rib.p3.x;
+          const y = mt * mt * mt * rib.p0.y + 3 * mt * mt * t * rib.p1.y + 3 * mt * t * t * rib.p2.y + t * t * t * rib.p3.y;
+          return { x, y };
+        };
+        const steps = 28;
+        g.save();
+        g.lineCap = 'round';
+        g.lineJoin = 'round';
+        // Outer luminous starlight aura
+        g.strokeStyle = rib.col;
+        g.globalAlpha = alpha * 0.38;
+        g.lineWidth = 14;
+        g.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = tailT + ((headT - tailT) * i) / steps;
+          const p = evalPt(t);
+          if (i === 0) g.moveTo(p.x, p.y);
+          else g.lineTo(p.x, p.y);
+        }
+        g.stroke();
+        // Mid golden-cream ribbon
+        g.globalAlpha = alpha * 0.72;
+        g.lineWidth = 5.5;
+        g.stroke();
+        // Silky white starlight core
+        g.strokeStyle = '#ffffff';
+        g.globalAlpha = alpha * 0.92;
+        g.lineWidth = 2.2;
+        g.stroke();
+        // Glowing 4-point star at leading tip
+        const tip = evalPt(headT);
+        drawFourPointStar(g, tip.x, tip.y, 11 * alpha + 3, rib.age * 4, '#fff8db', alpha);
+        g.restore();
+      }
+
       function renderStaffScreen(dt) {
         const cvs = document.getElementById('staffCanvas');
         if (!cvs) return;
         const vw = Math.max(320, window.innerWidth || 640);
         const vh = Math.max(240, window.innerHeight || 360);
+        const isChiffon = isChiffonShowcaseActive();
+        staffState.time += dt;
 
+        // Track switching into/out of Chiffon cleanly
+        if (staffState.lastStaffRole !== state.selectedStaffRole) {
+          staffState.lastStaffRole = state.selectedStaffRole;
+          if (!isChiffon) resetChiffonStage(true);
+        }
+
+        // --- CHIFFON LIVE HD ANIME INTERACTIVE STAGE ---
+        if (isChiffon) {
+          const targetW = Math.min(1440, Math.round(vw));
+          const targetH = Math.max(240, Math.round(targetW * (vh / vw)));
+          if (cvs.width !== targetW || cvs.height !== targetH) {
+            cvs.width = targetW;
+            cvs.height = targetH;
+            initChiffonAmbientMotes(targetW, targetH);
+          }
+          if (staffState.chiffonMotes.length === 0) {
+            initChiffonAmbientMotes(targetW, targetH);
+          }
+          cvs.style.imageRendering = 'auto';
+
+          // Smooth living breathing + subtle mouse parallax on #staffArtMotion
+          const artOnly = !!state.staffArtOnly;
+          const lerpAmt = Math.min(1, dt > 0 ? dt * 5.8 : 1);
+          const goalPx = artOnly ? 0 : staffState.chiffonPtrX;
+          const goalPy = artOnly ? 0 : staffState.chiffonPtrY;
+          staffState.chiffonSmoothX += (goalPx - staffState.chiffonSmoothX) * lerpAmt;
+          staffState.chiffonSmoothY += (goalPy - staffState.chiffonSmoothY) * lerpAmt;
+
+          const motionEl = document.getElementById('staffArtMotion');
+          if (motionEl) {
+            const breathe = (artOnly ? 1.004 : 1.032) + Math.sin(staffState.time * 1.55) * (artOnly ? 0.004 : 0.007);
+            const driftY = Math.sin(staffState.time * 1.15) * (artOnly ? 1.5 : 2.6);
+            const paraX = artOnly ? 0 : (-staffState.chiffonSmoothX * 11);
+            const paraY = artOnly ? 0 : (-staffState.chiffonSmoothY * 6.5);
+            motionEl.style.transform = `translate3d(${paraX.toFixed(2)}px, ${(paraY + driftY).toFixed(2)}px, 0) scale(${breathe.toFixed(4)})`;
+          }
+
+          // Update active reaction button highlight & speech bubble timer
+          if (staffState.chiffonActionTimer > 0) {
+            staffState.chiffonActionTimer = Math.max(0, staffState.chiffonActionTimer - dt);
+            if (staffState.chiffonActionTimer <= 0) {
+              staffState.chiffonActiveAction = null;
+              document.querySelectorAll('.chiffon-act-btn').forEach((b) => b.classList.remove('is-active'));
+            }
+          }
+          if (staffState.chiffonSpeechTimer > 0) {
+            staffState.chiffonSpeechTimer = Math.max(0, staffState.chiffonSpeechTimer - dt);
+            if (staffState.chiffonSpeechTimer <= 0) {
+              const bubble = document.getElementById('chiffonSpeechBubble');
+              if (bubble) bubble.classList.remove('show');
+            }
+          }
+
+          const g = cvs.getContext('2d');
+          g.imageSmoothingEnabled = true;
+          g.clearRect(0, 0, targetW, targetH);
+
+          // 1. Continuous gentle milk-foam steam curls rising from Chiffon's porcelain teacup
+          staffState.chiffonSteamTimer += dt;
+          if (staffState.chiffonSteamTimer >= 0.34) {
+            staffState.chiffonSteamTimer = 0;
+            const cupPt = chiffonImgToCanvas(0.41, 0.62, targetW, targetH, vw, vh, artOnly);
+            staffState.chiffonSteam.push({
+              x: cupPt.x + (Math.random() - 0.5) * 18,
+              y: cupPt.y,
+              vx: (Math.random() - 0.5) * 12,
+              vy: -(22 + Math.random() * 18),
+              r: 9 + Math.random() * 11,
+              phase: Math.random() * Math.PI * 2,
+              life: 1.9 + Math.random() * 0.7,
+              maxLife: 2.3
+            });
+          }
+          staffState.chiffonSteam = staffState.chiffonSteam.filter((st) => {
+            st.life -= dt;
+            if (st.life <= 0) return false;
+            st.x += (st.vx + Math.sin(staffState.time * 2.4 + st.phase) * 10) * dt;
+            st.y += st.vy * dt;
+            st.r += dt * 7.5;
+            const t = 1 - (st.life / st.maxLife);
+            const alpha = Math.sin(t * Math.PI) * 0.22;
+            const grad = g.createRadialGradient(st.x, st.y, 1, st.x, st.y, st.r);
+            grad.addColorStop(0, `rgba(255, 250, 236, ${alpha.toFixed(3)})`);
+            grad.addColorStop(1, 'rgba(255, 245, 220, 0)');
+            g.fillStyle = grad;
+            g.beginPath();
+            g.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            g.fill();
+            return true;
+          });
+
+          // 2. Ambient drifting starlight motes & twinkling 4-point celestial sparkles
+          const moteParaX = staffState.chiffonSmoothX * 16;
+          const moteParaY = staffState.chiffonSmoothY * 10;
+          staffState.chiffonMotes.forEach((m) => {
+            m.x += (m.vx + Math.sin(staffState.time * 0.9 + m.phase) * 5) * dt;
+            m.y += m.vy * dt;
+            if (m.x > targetW + 24) m.x = -18;
+            if (m.y < -24) { m.y = targetH + 18; m.x = Math.random() * targetW; }
+            const mx = m.x + moteParaX;
+            const my = m.y + moteParaY;
+            const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(staffState.time * m.twinkleSpd + m.phase));
+            if (m.isStar) {
+              drawFourPointStar(g, mx, my, m.r * (0.8 + tw * 0.45), staffState.time * 0.45 + m.phase, m.col, tw * 0.78);
+            } else {
+              g.save();
+              g.globalAlpha = tw * 0.52;
+              g.fillStyle = m.col;
+              g.beginPath();
+              g.arc(mx, my, m.r, 0, Math.PI * 2);
+              g.fill();
+              g.restore();
+            }
+          });
+
+          // 3. Occasional automatic shooting star across the starry arched windows
+          staffState.chiffonMeteorTimer -= dt;
+          if (staffState.chiffonMeteorTimer <= 0) {
+            staffState.chiffonMeteorTimer = 4.8 + Math.random() * 3.8;
+            spawnChiffonMeteor(targetW, targetH, vw, vh, artOnly);
+          }
+          staffState.chiffonMeteors = staffState.chiffonMeteors.filter((me) => {
+            me.life -= dt;
+            if (me.life <= 0) return false;
+            me.x += me.vx * dt;
+            me.y += me.vy * dt;
+            const alpha = Math.min(1, me.life / (me.maxLife * 0.45));
+            const norm = Math.hypot(me.vx, me.vy) || 1;
+            const tx = me.x - (me.vx / norm) * me.len;
+            const ty = me.y - (me.vy / norm) * me.len;
+            g.save();
+            const grad = g.createLinearGradient(me.x, me.y, tx, ty);
+            grad.addColorStop(0, `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
+            grad.addColorStop(0.3, me.col);
+            grad.addColorStop(1, 'rgba(160, 215, 255, 0)');
+            g.globalAlpha = alpha;
+            g.strokeStyle = grad;
+            g.lineWidth = 2.6;
+            g.lineCap = 'round';
+            g.beginPath();
+            g.moveTo(me.x, me.y);
+            g.lineTo(tx, ty);
+            g.stroke();
+            drawFourPointStar(g, me.x, me.y, 7.5 * alpha + 2, staffState.time * 6, '#ffffff', alpha);
+            g.restore();
+            return true;
+          });
+
+          // 4. Sweeping Luminous Starlight Latte Ribbons (Latte Pour special!)
+          staffState.chiffonRibbons = staffState.chiffonRibbons.filter((rib) => {
+            rib.age += dt;
+            if (rib.age >= rib.dur) return false;
+            drawLatteSwirlRibbon(g, rib);
+            return true;
+          });
+
+          // 5. Tactile Click Ripples & Teacup Crema Rings
+          staffState.chiffonRipples = staffState.chiffonRipples.filter((rip) => {
+            rip.life -= dt;
+            if (rip.life <= 0) return false;
+            const t = 1 - (rip.life / rip.maxLife);
+            const curR = rip.r + (rip.maxR - rip.r) * (1 - Math.pow(1 - t, 3));
+            const alpha = (1 - t) * 0.8;
+            g.save();
+            g.globalAlpha = alpha;
+            g.strokeStyle = rip.col;
+            g.lineWidth = 2.4 * (1 - t * 0.5);
+            g.beginPath();
+            g.arc(rip.x, rip.y, curR, 0, Math.PI * 2);
+            g.stroke();
+            g.globalAlpha = alpha * 0.45;
+            g.lineWidth = 1.2;
+            g.beginPath();
+            g.arc(rip.x, rip.y, curR * 0.72, 0, Math.PI * 2);
+            g.stroke();
+            g.restore();
+            return true;
+          });
+
+          // 6. Interactive Burst Particles (Hearts, 4-Point Stars, Coffee Beans, Musical Notes)
+          staffState.chiffonFx = staffState.chiffonFx.filter((p) => {
+            p.life -= dt;
+            if (p.life <= 0) return false;
+            p.vy += (p.g || 0) * dt;
+            p.vx *= Math.pow(0.96, dt * 60);
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rot += (p.vrot || 0) * dt;
+            const ratio = Math.max(0, Math.min(1, p.life / p.maxLife));
+            const alpha = ratio > 0.78 ? ((1 - ratio) / 0.22) : Math.min(1, ratio * 1.45);
+
+            if (p.kind === 'heart') {
+              drawSmoothHeart(g, p.x, p.y, p.size, p.rot, p.col, alpha);
+            } else if (p.kind === 'bean') {
+              drawCoffeeBean(g, p.x, p.y, p.size, p.rot, alpha);
+            } else if (p.kind === 'note') {
+              g.save();
+              g.globalAlpha = alpha;
+              g.translate(p.x, p.y);
+              g.rotate(p.rot);
+              g.font = `900 ${Math.round(p.size)}px system-ui, sans-serif`;
+              g.textAlign = 'center';
+              g.textBaseline = 'middle';
+              g.fillStyle = 'rgba(12, 22, 52, 0.7)';
+              g.fillText(p.doubleNote ? '♫' : '♪', 1.5, 2);
+              g.fillStyle = p.col;
+              g.fillText(p.doubleNote ? '♫' : '♪', 0, 0);
+              g.restore();
+            } else {
+              drawFourPointStar(g, p.x, p.y, p.size, p.rot, p.col, alpha);
+            }
+            return true;
+          });
+          return;
+        }
+
+        // --- DEFAULT PIXEL-ART STAFF SHOWCASE / EMPTY DEV SAKURA WALL ---
+        cvs.style.imageRendering = 'pixelated';
         const logicalH = 360;
         const logicalW = Math.max(520, Math.min(760, Math.round(logicalH * (vw / vh))));
         if (cvs.width !== logicalW || cvs.height !== logicalH) {
@@ -10096,23 +11169,20 @@
             });
           }
         }
-        staffState.time += dt;
         const g = cvs.getContext('2d');
         g.imageSmoothingEnabled = false;
         g.clearRect(0, 0, logicalW, logicalH);
 
-        // If no staff recruited yet, show the warm cherry blossom wooden wall behind the empty prompt
         if (state.staff.length === 0) {
           g.drawImage(staffState.devWallBg, 0, 0);
         }
 
-        // Gentle tumbling cherry petals & warm golden glints drifting over the showcase
         staffState.wallPetals.forEach((p, idx) => {
           p.x += (p.vx + Math.sin(staffState.time * 1.4 + p.phase) * 7) * dt;
           p.y += p.vy * dt;
           if (p.y > logicalH + 6) { p.y = -5; p.x = Math.random() * (logicalW + 60); }
           if (p.x < -8) { p.x = logicalW + 6; p.y = Math.random() * (logicalH * 0.7); }
-          if (state.staff.length > 0 && idx % 2 === 1) return; // keep art showcase airy & uncluttered!
+          if (state.staff.length > 0 && idx % 2 === 1) return;
           const sx = Math.round(p.x), sy = Math.round(p.y);
           const flip = Math.sin(staffState.time * 2.5 + p.phase) > 0;
           px(g, sx, sy, flip ? 3 : 2, flip ? 2 : 3, p.col);
@@ -11387,6 +12457,10 @@
         handleOutsidePointer,
         walkOutsideTo,
         resetOutsidePlayer,
+        triggerChiffonInteract,
+        handleChiffonStagePointer,
+        setChiffonParallax,
+        resetChiffonStage,
         triggerShopHappy,
         invalidateCaches
       };
@@ -11397,6 +12471,11 @@
       state.staffArtOnly = !!(enabled && hasStaff);
       const staffEl = document.getElementById('staff-screen');
       if (staffEl) staffEl.classList.toggle('art-only', state.staffArtOnly);
+      const artImg = document.getElementById('staffArtImg');
+      const spec = STAFF_CATALOG[state.selectedStaffRole];
+      if (artImg && spec) {
+        artImg.style.objectPosition = state.staffArtOnly ? 'center center' : (spec.artPos || 'center 18%');
+      }
     }
 
     function renderStaffScreenUI() {
@@ -11416,6 +12495,8 @@
 
       if (owned.length === 0) {
         setStaffArtOnly(false);
+        if (staffEl) staffEl.classList.remove('is-chiffon');
+        PixelStudio.resetChiffonStage(true);
         if (artStage) artStage.style.display = 'none';
         if (rail) rail.style.display = 'none';
         if (statBoard) statBoard.style.display = 'none';
@@ -11436,6 +12517,10 @@
       const activeMember = owned.find((s) => s.role === state.selectedStaffRole) || owned[0];
       const spec = STAFF_CATALOG[activeMember.role];
       if (!spec) return;
+
+      const isChiffon = spec.role === 'chiffon';
+      if (staffEl) staffEl.classList.toggle('is-chiffon', isChiffon);
+      if (!isChiffon) PixelStudio.resetChiffonStage(true);
 
       // Update full-screen themed character illustration
       if (artStage && spec.themeBg) artStage.style.background = spec.themeBg;
@@ -11471,6 +12556,10 @@
               AudioSFX.clink();
               state.selectedStaffRole = m.role;
               renderStaffScreenUI();
+              if (m.role === 'chiffon') {
+                PixelStudio.renderStaffScreen(0);
+                PixelStudio.triggerChiffonInteract('welcome', null, true);
+              }
             }
           });
           rail.appendChild(btn);
@@ -12294,6 +13383,9 @@
       renderStaffScreenUI();
       updateHUD();
       PixelStudio.renderStaffScreen(0);
+      if (state.selectedStaffRole === 'chiffon' && state.staff.some((s) => s.role === 'chiffon')) {
+        PixelStudio.triggerChiffonInteract('welcome', null, true);
+      }
     }
 
     function openGachaScreen() {
@@ -12360,6 +13452,7 @@
       GachaSystem.closeResultOverlay();
       GachaSystem.closeRatesModal();
       setStaffArtOnly(false);
+      PixelStudio.resetChiffonStage(true);
       state.activeScreen = 'cafe';
       if (prevScreen === 'outside') {
         state.owner.x = DOOR_POS.x;
@@ -13569,7 +14662,29 @@
       AudioSFX.clink();
       setStaffArtOnly(true);
     });
-    document.getElementById('staff-screen').addEventListener('click', () => {
+    document.getElementById('staffArtStage').addEventListener('click', (e) => {
+      if (state.activeScreen !== 'staff' || state.staffArtOnly) return;
+      if (PixelStudio.handleChiffonStagePointer(e.clientX, e.clientY)) {
+        e.stopPropagation();
+      }
+    });
+    document.getElementById('chiffonInteractBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chiffon-act-btn');
+      if (!btn || state.activeScreen !== 'staff' || state.staffArtOnly) return;
+      e.stopPropagation();
+      PixelStudio.triggerChiffonInteract(btn.dataset.chiffonAct || 'starlight');
+    });
+    const staffScreenEl = document.getElementById('staff-screen');
+    staffScreenEl.addEventListener('pointermove', (e) => {
+      if (state.activeScreen !== 'staff' || state.selectedStaffRole !== 'chiffon') return;
+      const vw = Math.max(1, window.innerWidth);
+      const vh = Math.max(1, window.innerHeight);
+      PixelStudio.setChiffonParallax((e.clientX / vw - 0.5) * 2, (e.clientY / vh - 0.5) * 2);
+    });
+    staffScreenEl.addEventListener('pointerleave', () => {
+      PixelStudio.setChiffonParallax(0, 0);
+    });
+    staffScreenEl.addEventListener('click', () => {
       if (state.activeScreen === 'staff' && state.staffArtOnly) {
         AudioSFX.clink();
         setStaffArtOnly(false);
