@@ -476,7 +476,7 @@
       box-shadow: inset 0 1px 0 #95e0a8, 0 3px 0 var(--walnut-ink);
     }
 
-    /* ==================== OUTSIDE STREET & GAS STATION SCREEN ==================== */
+    /* ==================== OUTSIDE STREET & TRAIN STATION SCREEN ==================== */
     #outside-screen {
       background: linear-gradient(180deg, #1b2838 0%, #203223 100%);
       align-items: center;
@@ -3164,13 +3164,13 @@
     </div>
   </section>
 
-  <!-- ==================== OUTSIDE STREET & GAS STATION SCREEN ==================== -->
-  <section class="sub-screen" id="outside-screen" aria-label="Outside Street & Gas Station" aria-hidden="true">
-    <canvas id="outsideCanvas" width="1280" height="720" aria-label="Outside Street Leading to Gas Station"></canvas>
+  <!-- ==================== OUTSIDE STREET & TRAIN STATION SCREEN ==================== -->
+  <section class="sub-screen" id="outside-screen" aria-label="Outside Street & Train Station" aria-hidden="true">
+    <canvas id="outsideCanvas" width="1280" height="720" aria-label="Outside Street Leading to Train Station"></canvas>
 
     <div class="outside-topbar">
       <button class="screen-back-btn" id="closeOutsideBtn" type="button">← Back to Café</button>
-      <div class="outside-title-pill">🛣️ Café Street • Road to Gas Station</div>
+      <div class="outside-title-pill">🚉 Café Street • Road to Train Station</div>
       <button class="cafe-btn" id="outsideMoodBtn" type="button" title="Toggle Lighting (L)">☀️ <span id="outsideMoodLabel">Morning</span></button>
     </div>
 
@@ -10103,7 +10103,7 @@
       }
 
       // -----------------------------------------------------------------------
-      // OUTSIDE STREET & GAS STATION (WALKABLE 64-BIT HD PIXEL SCENE)
+      // OUTSIDE STREET & TRAIN STATION (WALKABLE 64-BIT HD PIXEL SCENE)
       // -----------------------------------------------------------------------
       const OUTSIDE_W = LW; // 640 logical
       const OUTSIDE_H = LH; // 360 logical
@@ -10166,7 +10166,7 @@
         if (outsideState.ropeToastCooldown <= 0) {
           outsideState.ropeToastCooldown = 1.6;
           AudioSFX.clink();
-          showToast('🚧 Gas Station — Still in Development!', true);
+          showToast('🚧 Train Station — Still in Development!', true);
         }
       }
 
@@ -10192,7 +10192,7 @@
           return;
         }
 
-        // Clicking Barrier Rope, Signboard or Gas Station -> walk up & inspect / bump rope
+        // Clicking Barrier Rope, Signboard or Train Station -> walk up & inspect / bump rope
         if (lx >= OUTSIDE_ROPE_X - 10) {
           if (outsideState.x >= OUTSIDE_MAX_PLAYER_X - 18) {
             outsideState.facing = 'right';
@@ -10261,7 +10261,7 @@
           const h1 = 152 - Math.round(Math.sin(x * 0.014) * 14 + Math.cos(x * 0.026) * 8);
           r(x, h1, 4, 182 - h1, hillFar);
         }
-        // Distant village cottages along middle horizon (between café and gas station)
+        // Distant village cottages along middle horizon (between café and train station)
         const townCol = isEve ? '#222b47' : (isGold ? '#8c6154' : '#a89989');
         const roofCol = isEve ? '#2b2038' : (isGold ? '#803d3c' : '#9c4e43');
         [[224, 134, 24, 24], [252, 140, 22, 18], [292, 130, 26, 28], [326, 138, 24, 20], [362, 134, 28, 24], [396, 140, 24, 18]].forEach(([tx, ty, tw, th]) => {
@@ -10291,7 +10291,7 @@
           }
         }
 
-        // Wooden roadside fence between Café and Gas Station
+        // Wooden roadside fence between Café and Train Station
         const fenceCol = isEve ? '#4a3225' : '#855739';
         const fenceHi = isEve ? '#634332' : '#ab754f';
         r(212, 198, 224, 3, OUTLINE);
@@ -10354,7 +10354,7 @@
         drawSakuraTree(16, 154, 62);
         drawSakuraTree(274, 158, 56);
 
-        // 4. Sidewalk, Asphalt Road Leading to Gas Station & Foreground Curb
+        // 4. Sidewalk, Asphalt Road Leading to Train Station & Foreground Curb
         // North stone sidewalk
         r(0, 216, 444, 18, '#b8aa95');
         r(0, 216, 444, 2, '#dfd3be');
@@ -10363,15 +10363,15 @@
           r(sx, 217, 1, 16, '#877a6a');
         }
 
-        // Gas Station Concrete Forecourt Apron (x = 442..640)
-        const apronBase = isEve ? '#5e616e' : '#a9abb5';
-        const apronHi = isEve ? '#737787' : '#c6c9d4';
-        const apronLine = isEve ? '#434652' : '#7b7e8a';
+        // Train Station Stone Plaza Forecourt (x = 442..640)
+        const apronBase = isEve ? '#5c606e' : '#b5ad9e';
+        const apronHi = isEve ? '#727687' : '#d4cbb8';
+        const apronLine = isEve ? '#414552' : '#857d70';
         r(442, 216, 198, 106, apronBase);
         r(442, 216, 198, 3, apronHi);
         r(442, 216, 3, 106, apronLine);
-        for (let cx = 468; cx < 640; cx += 34) r(cx, 218, 1, 104, apronLine);
-        for (let cy = 248; cy < 322; cy += 36) r(444, cy, 196, 1, apronLine);
+        for (let cx = 466; cx < 640; cx += 28) r(cx, 218, 1, 104, apronLine);
+        for (let cy = 246; cy < 322; cy += 28) r(444, cy, 196, 1, apronLine);
 
         // Asphalt Road (x = 0..444, y = 234..322)
         const roadBase = isEve ? '#2b2e3a' : '#404452';
@@ -10387,7 +10387,7 @@
         // Crisp white road edges
         r(0, 240, 442, 2, isEve ? '#a7b0c4' : '#ebeef5');
         r(0, 314, 442, 2, isEve ? '#a7b0c4' : '#ebeef5');
-        // Bold golden-yellow dashed centerline leading right to the Gas Station!
+        // Bold golden-yellow dashed centerline leading right to the Train Station!
         for (let dx = 12; dx < 424; dx += 36) {
           r(dx, 276, 22, 4, isEve ? '#c99f3c' : '#ffd859');
         }
@@ -10496,107 +10496,195 @@
           r(lx - 2, 119, 5, 3, '#1e2029');
         });
 
-        // 7. RETRO GAS STATION (Right: x = 446..636)
-        // 7a. Tall Roadside Price Pylon Sign (x = 446, y = 76..216)
-        r(444, 122, 5, 94, OUTLINE);
-        r(445, 123, 3, 92, '#7d8394');
-        r(432, 74, 30, 50, OUTLINE);
-        r(434, 76, 26, 46, '#c9383e');
-        r(436, 78, 22, 14, '#fff7e6');
-        // Mini pixel fuel pump icon in pylon header
-        r(443, 81, 6, 8, '#c9383e');
-        r(444, 82, 4, 3, '#8ce9ff');
-        r(449, 83, 2, 5, '#2b2e3a');
-        // Price display strips
-        r(436, 95, 22, 10, '#1e222e');
-        r(438, 98, 18, 4, isEve ? '#7ef7a8' : '#ffd86b');
-        r(436, 108, 22, 10, '#1e222e');
-        r(438, 111, 16, 4, isEve ? '#7ef7a8' : '#ffd86b');
-
-        // 7b. Convenience Mart Storefront behind pumps (x = 492..632, y = 140..218)
-        r(491, 139, 142, 80, OUTLINE);
-        r(492, 140, 140, 78, isEve ? '#8d8784' : '#ebe1d3');
-        r(492, 140, 140, 10, '#c9383e');
-        r(492, 147, 140, 3, '#f7ead4');
-        // Brick base
-        r(492, 200, 140, 18, isEve ? '#593330' : '#9c4c40');
-        // Storefront glass windows with lit shelves inside
-        r(518, 158, 52, 40, OUTLINE);
-        r(519, 159, 50, 38, isEve ? '#ffd980' : '#bde4fa');
-        // Mini shelves visible through shop window
-        r(522, 172, 44, 2, '#694433');
-        r(522, 184, 44, 2, '#694433');
-        ['#d94a52', '#4da364', '#f0b848', '#4d88d9', '#e87fa8'].forEach((sc, i) => {
-          r(524 + i * 8, 167, 5, 5, sc);
-          r(524 + i * 8, 179, 5, 5, sc);
-        });
-        // Glass double shop doors
-        r(576, 158, 34, 60, OUTLINE);
-        r(578, 160, 30, 56, '#435266');
-        r(580, 162, 12, 40, isEve ? '#ffe79e' : '#cfeafa');
-        r(594, 162, 12, 40, isEve ? '#ffe79e' : '#cfeafa');
-        // Pixel drink vending machine on left corner of store
-        r(496, 176, 18, 40, OUTLINE);
-        r(497, 177, 16, 38, '#d43f48');
-        r(499, 180, 12, 18, isEve ? '#e8f9ff' : '#d6f0ff');
-        r(501, 183, 3, 5, '#47a86b'); r(506, 183, 3, 5, '#f0b53e');
-        r(501, 190, 3, 5, '#4c8be0'); r(506, 190, 3, 5, '#e8668b');
-        r(499, 202, 12, 7, '#222633');
-
-        // 7c. Overhead Gas Station Canopy & Support Columns (x = 460..630, y = 102..132)
-        // Columns down to concrete apron
-        [474, 604].forEach((colX) => {
-          r(colX - 1, 130, 12, 118, OUTLINE);
-          r(colX, 131, 10, 116, '#dde0ea');
-          r(colX + 6, 131, 4, 116, '#9da2b3');
-          r(colX, 218, 10, 29, '#c9383e');
-        });
-        // Flat retro canopy roof fascia
-        r(458, 101, 174, 32, OUTLINE);
-        r(460, 103, 170, 12, '#c9383e');
-        r(460, 115, 170, 7, '#fff6e3');
-        r(460, 122, 170, 6, '#c9383e');
-        r(460, 128, 170, 4, '#5a5f70'); // canopy underside soffit
-        // Lit recessed canopy lights
-        [488, 524, 560, 596].forEach((clx) => {
-          r(clx, 129, 14, 3, isEve ? '#fff9cc' : '#f2f5fa');
-        });
-        // Rooftop "GAS" sign emblem box
-        r(502, 78, 86, 25, OUTLINE);
-        r(504, 80, 82, 21, '#fff6e3');
-        r(506, 82, 78, 17, '#c9383e');
-
-        // 7d. Pump Island & Two Detailed Retro Fuel Pumps (x = 488..592, y = 204..250)
-        r(486, 240, 106, 12, OUTLINE);
-        r(487, 241, 104, 10, '#cfd2dc');
-        for (let sx = 489; sx < 588; sx += 12) {
-          r(sx, 247, 6, 4, '#e6b835');
-          r(sx + 6, 247, 6, 4, '#252730');
+        // 7. EUROPEAN CLOCK-TOWER TRAIN STATION & RETRO TRAIN (Right: x = 436..640)
+        // 7a. Classic Railway Signal Post & Crossing Crossbuck (x = 442, y = 78..216)
+        r(440, 102, 5, 114, OUTLINE);
+        for (let sy = 104; sy < 214; sy += 8) {
+          r(441, sy, 3, 4, '#f0ece1');
+          r(441, sy + 4, 3, 4, '#242630');
         }
-        const drawGasPump = (px0) => {
-          r(px0 - 1, 204, 24, 39, OUTLINE);
-          r(px0, 205, 22, 37, '#c9383e');
-          r(px0 + 2, 207, 18, 12, '#fff5e0');
-          // Illuminated price/gallons readout
-          r(px0 + 4, 209, 14, 8, '#1e2430');
-          r(px0 + 6, 211, 10, 2, '#7ef7a8');
-          r(px0 + 6, 214, 7, 2, '#ffe478');
-          // White mid-panel accent
-          r(px0 + 3, 222, 16, 12, '#f5ebd6');
-          r(px0 + 7, 225, 8, 6, '#c9383e');
-          // Black fuel hose & silver nozzle on side
-          r(px0 + 22, 211, 4, 20, '#1e2029');
-          r(px0 + 24, 228, 3, 6, '#1e2029');
-          r(px0 + 22, 210, 3, 5, '#cfd6e3');
-        };
-        drawGasPump(502);
-        drawGasPump(554);
+        // Dual railway signal lamp box at top of mast
+        r(435, 76, 15, 28, OUTLINE);
+        r(436, 77, 13, 26, '#232630');
+        r(439, 80, 7, 7, '#591a20');
+        r(440, 81, 5, 5, '#e8434e'); // red upper signal lens
+        r(439, 91, 7, 7, '#16452c');
+        r(440, 92, 5, 5, '#52e088'); // green lower signal lens
+        // Iconic white & crimson railway crossbuck "X" emblem
+        for (let k = -8; k <= 8; k++) {
+          r(442 + k - 1, 120 + k - 1, 3, 3, OUTLINE);
+          r(442 + k - 1, 120 - k - 1, 3, 3, OUTLINE);
+        }
+        for (let k = -7; k <= 7; k++) {
+          r(442 + k, 120 + k, 2, 2, Math.abs(k) > 4 ? '#c9383e' : '#fff8eb');
+          r(442 + k, 120 - k, 2, 2, Math.abs(k) > 4 ? '#c9383e' : '#fff8eb');
+        }
+
+        // 7b. Attached Platform Canopy, Steel Railway Tracks & Parked Retro Train (x = 568..640)
+        // Gravel ballast & steel railway tracks (y = 222..246)
+        r(566, 222, 74, 24, isEve ? '#3a3840' : '#6e6862');
+        r(566, 222, 74, 2, isEve ? '#4e4b57' : '#8c857d');
+        for (let tx = 568; tx < 640; tx += 9) {
+          // Wooden railway sleepers (crossties)
+          r(tx, 225, 5, 17, '#3d2618');
+          r(tx + 1, 226, 3, 15, '#573723');
+        }
+        // Gleaming twin steel rails
+        r(566, 228, 74, 3, '#363b47');
+        r(566, 228, 74, 2, isEve ? '#8d99b0' : '#dce4f2');
+        r(566, 237, 74, 3, '#363b47');
+        r(566, 237, 74, 2, isEve ? '#8d99b0' : '#dce4f2');
+
+        // Elevated Stone Station Platform & Yellow Safety Line behind tracks (y = 208..222)
+        r(568, 208, 72, 14, OUTLINE);
+        r(569, 209, 71, 12, isEve ? '#585c6b' : '#ada698');
+        r(569, 217, 71, 3, '#f2c144'); // tactile yellow platform safety strip
+
+        // Classic Retro Pixel Commuter Train Car parked at platform (x = 574..640, y = 152..228)
+        // Roof pantograph frame & vent
+        r(598, 142, 22, 2, '#303440');
+        r(603, 144, 2, 9, '#303440');
+        r(613, 144, 2, 9, '#303440');
+        r(584, 148, 56, 5, OUTLINE);
+        r(585, 149, 55, 4, '#7d8394');
+        // Train body shell (streamlined retro cream & heritage emerald green with crimson stripe!)
+        r(573, 152, 67, 67, OUTLINE);
+        r(574, 153, 66, 36, isEve ? '#b8b09c' : '#f7edd5'); // warm cream upper body
+        r(574, 189, 66, 6, '#c43740');                       // classic crimson beltline
+        r(574, 195, 66, 23, isEve ? '#1f4a34' : '#2f6e4c');  // heritage forest-green lower body
+        // Rounded nose contour highlight
+        r(575, 154, 4, 34, isEve ? '#cfc7b2' : '#fffaf0');
+        r(575, 195, 4, 22, isEve ? '#2b6145' : '#408f64');
+        // Front cab windshield & panoramic glowing passenger windows
+        r(577, 161, 14, 22, OUTLINE);
+        r(578, 162, 12, 20, isEve ? '#ffe082' : '#a9ddf7');
+        r(579, 163, 10, 7, isEve ? '#fff3bd' : '#dbf3ff');
+        [597, 619].forEach((wx) => {
+          r(wx, 161, 18, 22, OUTLINE);
+          r(wx + 1, 162, 16, 20, isEve ? '#ffe082' : '#bde6fa');
+          r(wx + 2, 163, 14, 7, isEve ? '#fff4c4' : '#e3f5ff');
+        });
+        // Glowing brass-rimmed front train headlight + red marker lamp
+        r(572, 196, 8, 8, OUTLINE);
+        r(573, 197, 6, 6, '#d4a342');
+        r(574, 198, 4, 4, '#fff8c4');
+        r(575, 207, 4, 4, '#e0414a');
+        // Underbody bogie frame & steel wheels resting on rails
+        r(573, 218, 67, 5, '#1d1f26');
+        [585, 603, 623].forEach((whX) => {
+          r(whX - 5, 219, 10, 9, OUTLINE);
+          r(whX - 4, 220, 8, 7, '#4e5463');
+          r(whX - 2, 222, 4, 3, '#a7b0c2');
+        });
+
+        // Covered Platform Canopy Roof above the Train (x = 568..640, y = 124..144)
+        r(568, 124, 72, 16, OUTLINE);
+        r(569, 125, 71, 8, isEve ? '#22354f' : '#35547a');
+        r(569, 133, 71, 4, '#f5ebd4');
+        r(569, 137, 71, 2, '#22354f');
+        // Hanging platform globe lamps
+        [588, 624].forEach((plx) => {
+          r(plx, 140, 2, 4, '#242733');
+          r(plx - 2, 144, 6, 5, isEve ? '#ffe994' : '#eef5fa');
+        });
+
+        // 7c. Main European Clock-Tower Train Station Building (x = 454..572, y = 42..220)
+        // Main Cream Stucco & Warm Brick Station Hall Body (y = 134..218)
+        r(455, 133, 118, 86, OUTLINE);
+        r(456, 134, 116, 84, isEve ? '#a69a88' : '#f2e6d0');
+        // Brick corner pilasters & warm red-brick lower dado
+        r(456, 196, 116, 22, isEve ? '#592e2b' : '#9c483d');
+        r(456, 134, 8, 84, isEve ? '#592e2b' : '#9c483d');
+        r(564, 134, 8, 84, isEve ? '#592e2b' : '#9c483d');
+        r(456, 195, 116, 3, '#dfd3bd'); // stone trim ledge
+
+        // Pitched Heritage Slate-Blue Station Roof (x = 448..578, y = 94..136)
+        for (let ry = 0; ry < 40; ry += 2) {
+          const inset = Math.max(0, Math.round((38 - ry) * 0.42));
+          r(448 + inset, 95 + ry, 130 - inset * 2, 3, '#1a273b');
+          r(450 + inset, 96 + ry, 126 - inset * 2, 2, ry % 6 === 0 ? '#2b4363' : '#3d5e87');
+        }
+        r(448, 133, 130, 4, '#f5ead2'); // crisp white roof eaves trim
+
+        // Central Clock Tower Gable & Gold Finial Spire (x = 492..536, y = 40..102)
+        // Spire finial
+        r(513, 38, 2, 12, '#e5b75a');
+        r(511, 46, 6, 4, '#f5d273');
+        // Steep slate spire roof
+        for (let sy = 0; sy < 24; sy += 2) {
+          const hw = Math.round(4 + sy * 0.85);
+          r(514 - hw - 1, 49 + sy, hw * 2 + 2, 3, '#1a273b');
+          r(514 - hw, 50 + sy, hw * 2, 2, sy % 4 === 0 ? '#2b4363' : '#436694');
+        }
+        // Brick & Cream Clock Tower Chamber
+        r(494, 71, 40, 32, OUTLINE);
+        r(495, 72, 38, 30, isEve ? '#8f8578' : '#f2e6d0');
+        r(495, 72, 4, 30, isEve ? '#592e2b' : '#9c483d');
+        r(529, 72, 4, 30, isEve ? '#592e2b' : '#9c483d');
+        // Iconic Circular Gold-Rimmed Station Clock Face (centered at 514, 87)
+        drawPixelDisc(514, 87, 12, OUTLINE);
+        drawPixelDisc(514, 87, 11, '#d9a844');
+        drawPixelDisc(514, 87, 9, '#fff9eb');
+        // 12, 3, 6, 9 o'clock markers
+        r(513, 79, 2, 2, '#3b2416');
+        r(513, 93, 2, 2, '#3b2416');
+        r(506, 86, 2, 2, '#3b2416');
+        r(520, 86, 2, 2, '#3b2416');
+
+        // Deep Navy & Brass "STATION" Nameplate Plaque (x = 468..560, y = 112..132)
+        r(467, 111, 94, 22, OUTLINE);
+        r(468, 112, 92, 20, '#d4a342');
+        r(470, 114, 88, 16, '#1c3252');
+
+        // Center Arched Glass Station Entrance Double Doors (x = 498..532, y = 154..218)
+        drawPixelDisc(515, 162, 16, OUTLINE);
+        drawPixelDisc(515, 162, 14, '#3d2418');
+        drawPixelDisc(515, 162, 11, isEve ? '#ffe28a' : '#bfe3f7');
+        r(498, 162, 34, 56, OUTLINE);
+        r(499, 163, 32, 55, '#472a1c');
+        r(502, 166, 12, 42, isEve ? '#ffe28a' : '#c9e8fa');
+        r(516, 166, 12, 42, isEve ? '#ffe28a' : '#c9e8fa');
+        r(512, 192, 2, 5, '#e5b75a'); // brass handles
+        r(516, 192, 2, 5, '#e5b75a');
+        // Stone entrance threshold step
+        r(495, 217, 40, 5, OUTLINE);
+        r(496, 218, 38, 3, '#d9cfc0');
+
+        // Left Ticket Booth Window with Green-Striped Mini Awning (x = 466..493, y = 158..194)
+        r(466, 162, 27, 30, OUTLINE);
+        r(467, 163, 25, 28, '#3d2418');
+        r(469, 165, 21, 24, isEve ? '#ffdf85' : '#cbe8fa');
+        r(469, 179, 21, 2, '#5c3824'); // ticket counter sill
+        // Mini green-and-cream ticket booth canopy
+        r(464, 155, 31, 8, OUTLINE);
+        for (let ax = 0; ax < 29; ax += 6) {
+          r(465 + ax, 156, 6, 6, (ax / 6) % 2 === 0 ? '#2f6e4c' : '#f7edd5');
+        }
+        // Tiny blue departure timetable poster next to ticket window
+        r(470, 200, 18, 13, OUTLINE);
+        r(471, 201, 16, 11, '#26446b');
+        r(473, 203, 12, 2, '#ffe48a');
+        r(473, 207, 10, 1, '#e8f4ff');
+        r(473, 209, 12, 1, '#e8f4ff');
+
+        // Right Waiting Hall Window & Cozy Wooden Station Bench (x = 537..563)
+        r(537, 160, 26, 32, OUTLINE);
+        r(538, 161, 24, 30, '#3d2418');
+        r(540, 163, 20, 26, isEve ? '#ffdf85' : '#cbe8fa');
+        r(549, 163, 2, 26, '#3d2418');
+        r(540, 175, 20, 2, '#3d2418');
+        // Wooden passenger bench outside waiting hall
+        r(536, 204, 28, 8, OUTLINE);
+        r(537, 205, 26, 3, '#8a5533');
+        r(537, 209, 26, 2, '#6e4124');
+        r(539, 212, 3, 6, '#2e1d14');
+        r(558, 212, 3, 6, '#2e1d14');
 
         g.restore();
 
-        // Crisp Native-HD Pixel Lettering on Café Plaque & Gas Station Roof Sign!
+        // Crisp Native-HD Pixel Lettering on Café Plaque & Train Station Nameplate!
         drawPixelText(g, 'RABBIT HOUSE', 120 * HD, 120 * HD, 2, '#4a2315', '#fff8e6', 1);
-        drawPixelText(g, 'GAS', 545 * HD, 84 * HD, 4, '#fff8e6', '#5e141a', 2);
+        drawPixelText(g, 'STATION', 514 * HD, 117 * HD, 2, '#fff8e6', '#0d192b', 2);
 
         outsideState.bgCache[moodKey] = c.canvas;
         return c.canvas;
@@ -10727,7 +10815,25 @@
           return true;
         });
 
-        // Evening / Golden Hour warm light pools (streetlamps + gas station canopy)
+        // Live Ticking Antique Station Clock Hands (at 514, 87) & Pulsing Railway Signal Lamp
+        const stMinAng = (outsideState.time * 0.4) - Math.PI / 2;
+        const stHrAng = (outsideState.time * 0.04) - Math.PI / 2;
+        g.strokeStyle = OUTLINE;
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.moveTo(514, 87);
+        g.lineTo(514 + Math.cos(stMinAng) * 6.5, 87 + Math.sin(stMinAng) * 6.5);
+        g.moveTo(514, 87);
+        g.lineTo(514 + Math.cos(stHrAng) * 4.5, 87 + Math.sin(stHrAng) * 4.5);
+        g.stroke();
+        px(g, 513, 86, 2, 2, '#b88232');
+
+        // Gentle pulsing green/red railway signal indicator
+        const sigBlink = Math.sin(outsideState.time * 3.2) > 0;
+        px(g, 440, 81, 5, 5, sigBlink ? '#ff5964' : '#6e1e26');
+        px(g, 440, 92, 5, 5, sigBlink ? '#1d5436' : '#6bf29c');
+
+        // Evening / Golden Hour warm light pools (streetlamps + train station + train headlight)
         if (isEve || isGold) {
           g.save();
           const a = isEve ? 0.22 : 0.11;
@@ -10738,12 +10844,18 @@
             g.fillStyle = rad;
             g.beginPath(); g.arc(lx, 152, 54, 0, Math.PI * 2); g.fill();
           });
-          // Gas station canopy glow
-          const gasGlow = g.createRadialGradient(544, 150, 14, 544, 188, 96);
-          gasGlow.addColorStop(0, `rgba(255, 245, 196, ${isEve ? 0.24 : 0.1})`);
-          gasGlow.addColorStop(1, 'rgba(255, 235, 175, 0)');
-          g.fillStyle = gasGlow;
-          g.beginPath(); g.arc(544, 188, 96, 0, Math.PI * 2); g.fill();
+          // Train station entrance & platform glow
+          const stationGlow = g.createRadialGradient(524, 178, 12, 524, 192, 96);
+          stationGlow.addColorStop(0, `rgba(255, 236, 172, ${isEve ? 0.24 : 0.1})`);
+          stationGlow.addColorStop(1, 'rgba(255, 225, 150, 0)');
+          g.fillStyle = stationGlow;
+          g.beginPath(); g.arc(524, 192, 96, 0, Math.PI * 2); g.fill();
+          // Warm train headlight beam
+          const headGlow = g.createRadialGradient(572, 200, 3, 560, 202, 42);
+          headGlow.addColorStop(0, `rgba(255, 246, 184, ${isEve ? 0.34 : 0.14})`);
+          headGlow.addColorStop(1, 'rgba(255, 240, 160, 0)');
+          g.fillStyle = headGlow;
+          g.beginPath(); g.arc(560, 202, 42, 0, Math.PI * 2); g.fill();
           g.restore();
         }
 
