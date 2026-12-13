@@ -476,7 +476,7 @@
       box-shadow: inset 0 1px 0 #95e0a8, 0 3px 0 var(--walnut-ink);
     }
 
-    /* ==================== OUTSIDE STREET & TRAIN STATION SCREEN ==================== */
+    /* ==================== OUTSIDE STREET • MARKET & TRAIN STATION SCREEN ==================== */
     #outside-screen {
       background: linear-gradient(180deg, #1b2838 0%, #203223 100%);
       align-items: center;
@@ -529,6 +529,49 @@
       letter-spacing: 0.03em;
       text-shadow: 1px 1px 0 var(--walnut-ink);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+    }
+
+    .outside-edge-nav {
+      position: fixed;
+      top: 74%;
+      transform: translateY(-50%);
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(34, 20, 14, 0.88);
+      border: 2px solid var(--brass);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-shadow: 1px 1px 0 var(--walnut-ink);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.52);
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .outside-edge-nav.left {
+      left: 14px;
+    }
+
+    .outside-edge-nav.right {
+      right: 14px;
+    }
+
+    .outside-edge-nav:hover {
+      background: rgba(66, 39, 24, 0.96);
+      border-color: #ffe28a;
+      transform: translateY(-50%) scale(1.04);
+    }
+
+    .outside-edge-nav.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-50%) scale(0.92);
     }
 
     .outside-hint-bar {
@@ -3164,18 +3207,21 @@
     </div>
   </section>
 
-  <!-- ==================== OUTSIDE STREET & TRAIN STATION SCREEN ==================== -->
-  <section class="sub-screen" id="outside-screen" aria-label="Outside Street & Train Station" aria-hidden="true">
-    <canvas id="outsideCanvas" width="1280" height="720" aria-label="Outside Street Leading to Train Station"></canvas>
+  <!-- ==================== OUTSIDE STREET • MARKET & TRAIN STATION SCREEN ==================== -->
+  <section class="sub-screen" id="outside-screen" aria-label="Outside Street: Market & Train Station" aria-hidden="true">
+    <canvas id="outsideCanvas" width="1280" height="720" aria-label="Outside Street Leading to Town Market and Train Station"></canvas>
 
     <div class="outside-topbar">
       <button class="screen-back-btn" id="closeOutsideBtn" type="button">← Back to Café</button>
-      <div class="outside-title-pill">🚉 Café Street • Road to Train Station</div>
+      <div class="outside-title-pill">🏘️ Café Street • Market &amp; Train Station</div>
       <button class="cafe-btn" id="outsideMoodBtn" type="button" title="Toggle Lighting (L)">☀️ <span id="outsideMoodLabel">Morning</span></button>
     </div>
 
+    <button class="outside-edge-nav left" id="outsideGoMarketBtn" type="button" title="Walk West to Town Market">◀ 🧺 Market</button>
+    <button class="outside-edge-nav right" id="outsideGoStationBtn" type="button" title="Walk East to Train Station">🚉 Train Station ▶</button>
+
     <div class="outside-hint-bar">
-      Walk with WASD / Arrows or Click the road • Click Rabbit House door to return • <kbd>L</kbd> Lighting • <kbd>ESC</kbd> Back
+      Walk Left to Market or Right to Train Station (WASD / Arrows / Click) • Click Rabbit House door to return • <kbd>L</kbd> Lighting • <kbd>ESC</kbd> Back
     </div>
   </section>
 
@@ -10103,37 +10149,51 @@
       }
 
       // -----------------------------------------------------------------------
-      // OUTSIDE STREET & TRAIN STATION (WALKABLE 64-BIT HD PIXEL SCENE)
+      // OUTSIDE STREET • TOWN MARKET, RABBIT HOUSE CAFÉ & TRAIN STATION
+      // (WALKABLE SCROLLING 64-BIT HD PIXEL SCENE)
       // -----------------------------------------------------------------------
-      const OUTSIDE_W = LW; // 640 logical
-      const OUTSIDE_H = LH; // 360 logical
-      const OUTSIDE_ROPE_X = 408;
-      const OUTSIDE_MAX_PLAYER_X = 388;
+      const OUTSIDE_W = LW; // 640 viewport logical
+      const OUTSIDE_H = LH; // 360 viewport logical
+      const OUTSIDE_WORLD_W = 1060; // Full walkable street width: Market (left) <-> Café (center) <-> Train Station (right)
+      const OUTSIDE_MAX_CAM_X = OUTSIDE_WORLD_W - OUTSIDE_W; // 420
+      const CAFE_DX = 424; // Centers Rabbit House Café at x = 450..630 (door x = 540)
+      const ST_DX = 420;   // Places Train Station cleanly at x = 862..1060 (exact pixel framing at camX = 420)
+
+      const OUTSIDE_LEFT_ROPE_X = 272;
+      const OUTSIDE_MIN_PLAYER_X = 292;
+      const OUTSIDE_LEFT_SIGN_X = 134;
+
+      const OUTSIDE_RIGHT_ROPE_X = 408 + ST_DX; // 828
+      const OUTSIDE_MAX_PLAYER_X = 388 + ST_DX; // 808
+      const OUTSIDE_RIGHT_SIGN_X = 424 + ST_DX; // 844
 
       const outsideState = {
         time: 0,
         bgCache: {},
-        x: 118,
+        x: 116 + CAFE_DX, // 540 (front door of Rabbit House Café)
         y: 254,
+        camX: 220,
         facing: 'right',
         walkCycle: 0,
         stepDustTimer: 0,
         targetX: null,
         targetY: null,
         goingToCafeDoor: false,
-        goingToRope: false,
-        ropeBounce: 0,
+        goingToRope: null, // null | 'left' | 'right'
+        leftRopeBounce: 0,
+        rightRopeBounce: 0,
         ropeToastCooldown: 0,
-        signBubbleTimer: 0,
+        leftBubbleTimer: 0,
+        rightBubbleTimer: 0,
         doorGrace: 0,
-        clouds: Array.from({ length: 5 }, (_, i) => ({
-          x: 40 + i * 135,
-          y: 24 + (i % 3) * 18,
+        clouds: Array.from({ length: 8 }, (_, i) => ({
+          x: 30 + i * 138,
+          y: 22 + (i % 3) * 18,
           w: 44 + (i % 2) * 18,
-          spd: 5 + (i % 3) * 2.5
+          spd: 5 + (i % 3) * 2.4
         })),
-        petals: Array.from({ length: 18 }, (_, i) => ({
-          x: Math.random() * OUTSIDE_W,
+        petals: Array.from({ length: 28 }, (_, i) => ({
+          x: Math.random() * OUTSIDE_WORLD_W,
           y: 60 + Math.random() * 240,
           vx: 8 + Math.random() * 10,
           vy: 10 + Math.random() * 9,
@@ -10146,27 +10206,64 @@
       };
 
       function resetOutsidePlayer() {
-        outsideState.x = 118;
+        outsideState.x = 116 + CAFE_DX;
         outsideState.y = 254;
+        outsideState.camX = Math.max(0, Math.min(OUTSIDE_MAX_CAM_X, outsideState.x - OUTSIDE_W * 0.5));
         outsideState.facing = 'right';
         outsideState.walkCycle = 0;
         outsideState.targetX = null;
         outsideState.targetY = null;
         outsideState.goingToCafeDoor = false;
-        outsideState.goingToRope = false;
-        outsideState.ropeBounce = 0;
-        outsideState.signBubbleTimer = 0;
+        outsideState.goingToRope = null;
+        outsideState.leftRopeBounce = 0;
+        outsideState.rightRopeBounce = 0;
+        outsideState.leftBubbleTimer = 0;
+        outsideState.rightBubbleTimer = 0;
         outsideState.doorGrace = 0.45;
         outsideState.dust = [];
       }
 
-      function triggerOutsideRopeBump() {
-        outsideState.ropeBounce = 1.0;
-        outsideState.signBubbleTimer = 2.8;
+      function triggerOutsideRopeBump(side = 'right') {
+        if (side === 'left') {
+          outsideState.leftRopeBounce = 1.0;
+          outsideState.leftBubbleTimer = 2.8;
+        } else {
+          outsideState.rightRopeBounce = 1.0;
+          outsideState.rightBubbleTimer = 2.8;
+        }
         if (outsideState.ropeToastCooldown <= 0) {
           outsideState.ropeToastCooldown = 1.6;
           AudioSFX.clink();
-          showToast('🚧 Train Station — Still in Development!', true);
+          showToast(
+            side === 'left'
+              ? '🚧 Town Market — Still in Development!'
+              : '🚧 Train Station — Still in Development!',
+            true
+          );
+        }
+      }
+
+      function walkOutsideTo(dest) {
+        AudioSFX.init();
+        outsideState.goingToCafeDoor = false;
+        if (dest === 'market') {
+          if (outsideState.x <= OUTSIDE_MIN_PLAYER_X + 18) {
+            outsideState.facing = 'left';
+            triggerOutsideRopeBump('left');
+            return;
+          }
+          outsideState.targetX = OUTSIDE_MIN_PLAYER_X;
+          outsideState.targetY = 268;
+          outsideState.goingToRope = 'left';
+        } else if (dest === 'station') {
+          if (outsideState.x >= OUTSIDE_MAX_PLAYER_X - 18) {
+            outsideState.facing = 'right';
+            triggerOutsideRopeBump('right');
+            return;
+          }
+          outsideState.targetX = OUTSIDE_MAX_PLAYER_X;
+          outsideState.targetY = 268;
+          outsideState.goingToRope = 'right';
         }
       }
 
@@ -10175,42 +10272,58 @@
         if (!cvs) return;
         const rect = cvs.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) return;
-        const lx = ((clientX - rect.left) / rect.width) * OUTSIDE_W;
+        const sx = ((clientX - rect.left) / rect.width) * OUTSIDE_W;
+        const lx = sx + outsideState.camX;
         const ly = ((clientY - rect.top) / rect.height) * OUTSIDE_H;
         AudioSFX.init();
 
         // Clicking Rabbit House Café front door -> walk in / return to café
-        if (lx >= 84 && lx <= 148 && ly >= 146 && ly <= 232) {
-          if (Math.hypot(outsideState.x - 116, outsideState.y - 228) <= 36) {
+        const doorCenterX = 116 + CAFE_DX;
+        if (lx >= 84 + CAFE_DX && lx <= 148 + CAFE_DX && ly >= 146 && ly <= 232) {
+          if (Math.hypot(outsideState.x - doorCenterX, outsideState.y - 228) <= 36) {
             closeSubScreens(true);
             return;
           }
-          outsideState.targetX = 116;
+          outsideState.targetX = doorCenterX;
           outsideState.targetY = 226;
           outsideState.goingToCafeDoor = true;
-          outsideState.goingToRope = false;
+          outsideState.goingToRope = null;
           return;
         }
 
-        // Clicking Barrier Rope, Signboard or Train Station -> walk up & inspect / bump rope
-        if (lx >= OUTSIDE_ROPE_X - 10) {
+        // Clicking Left Barrier Rope, Signboard or Town Market -> walk left & inspect / bump rope
+        if (lx <= OUTSIDE_LEFT_ROPE_X + 10) {
+          if (outsideState.x <= OUTSIDE_MIN_PLAYER_X + 18) {
+            outsideState.facing = 'left';
+            triggerOutsideRopeBump('left');
+            return;
+          }
+          outsideState.targetX = OUTSIDE_MIN_PLAYER_X;
+          outsideState.targetY = Math.max(232, Math.min(308, ly));
+          outsideState.goingToCafeDoor = false;
+          outsideState.goingToRope = 'left';
+          return;
+        }
+
+        // Clicking Right Barrier Rope, Signboard or Train Station -> walk right & inspect / bump rope
+        if (lx >= OUTSIDE_RIGHT_ROPE_X - 10) {
           if (outsideState.x >= OUTSIDE_MAX_PLAYER_X - 18) {
             outsideState.facing = 'right';
-            triggerOutsideRopeBump();
+            triggerOutsideRopeBump('right');
             return;
           }
           outsideState.targetX = OUTSIDE_MAX_PLAYER_X;
           outsideState.targetY = Math.max(232, Math.min(308, ly));
           outsideState.goingToCafeDoor = false;
-          outsideState.goingToRope = true;
+          outsideState.goingToRope = 'right';
           return;
         }
 
         // Click anywhere else on sidewalk/road -> walk smoothly to point
-        outsideState.targetX = Math.max(42, Math.min(OUTSIDE_MAX_PLAYER_X, lx));
+        outsideState.targetX = Math.max(OUTSIDE_MIN_PLAYER_X, Math.min(OUTSIDE_MAX_PLAYER_X, lx));
         outsideState.targetY = Math.max(224, Math.min(314, ly));
         outsideState.goingToCafeDoor = false;
-        outsideState.goingToRope = false;
+        outsideState.goingToRope = null;
       }
 
       function getOutsideBackdrop(moodKey) {
@@ -10218,32 +10331,32 @@
         const m = MOODS[moodKey] || MOODS.morning;
         const isEve = !!m.stars;
         const isGold = moodKey === 'golden';
-        const c = makeCanvas(OUTSIDE_W * HD, OUTSIDE_H * HD);
+        const c = makeCanvas(OUTSIDE_WORLD_W * HD, OUTSIDE_H * HD);
         const g = c.ctx;
         g.imageSmoothingEnabled = false;
         g.save();
         g.scale(HD, HD);
         const r = (x, y, w, h, col) => px(g, x, y, w, h, col);
 
-        // 1. Sky gradient (mood-reactive)
+        // 1. Sky gradient across full street (mood-reactive)
         const skyBands = isEve
           ? ['#0f142e', '#171f45', '#222d5c', '#2f3a6e', '#3e477d']
           : (isGold
             ? ['#5e4575', '#9c586d', '#d4795d', '#f0a865', '#fae09b']
             : ['#4c9be3', '#6db5f0', '#96cef7', '#c4e6fc', '#edf3db']);
         const bandH = Math.ceil(176 / skyBands.length);
-        skyBands.forEach((col, i) => r(0, i * bandH, OUTSIDE_W, bandH + 1, col));
+        skyBands.forEach((col, i) => r(0, i * bandH, OUTSIDE_WORLD_W, bandH + 1, col));
 
-        // Sun / Crescent Moon
+        // Sun / Crescent Moon centered gracefully over Café Street
         if (isEve) {
-          r(310, 32, 16, 16, '#fff3bf');
-          r(312, 30, 12, 20, '#fff3bf');
-          r(308, 34, 20, 12, '#fff3bf');
-          r(316, 30, 14, 14, skyBands[1]);
-          r(318, 28, 12, 14, skyBands[1]);
+          r(532, 32, 16, 16, '#fff3bf');
+          r(534, 30, 12, 20, '#fff3bf');
+          r(530, 34, 20, 12, '#fff3bf');
+          r(538, 30, 14, 14, skyBands[1]);
+          r(540, 28, 12, 14, skyBands[1]);
         } else {
-          const sunX = isGold ? 320 : 304;
-          const sunY = isGold ? 114 : 46;
+          const sunX = isGold ? 548 : 540;
+          const sunY = isGold ? 112 : 46;
           g.save();
           g.fillStyle = isGold ? 'rgba(255, 198, 108, 0.22)' : 'rgba(255, 248, 200, 0.22)';
           g.beginPath(); g.arc(sunX, sunY, 34, 0, Math.PI * 2); g.fill();
@@ -10254,55 +10367,63 @@
           g.restore();
         }
 
-        // 2. Distant rolling hills & cozy European village silhouette
+        // 2. Distant rolling hills & cozy European village silhouettes
         const hillFar = isEve ? '#1b2645' : (isGold ? '#7a595c' : '#6aa37b');
         const hillNear = isEve ? '#1f3338' : (isGold ? '#5a6345' : '#53945d');
-        for (let x = 0; x < OUTSIDE_W; x += 4) {
+        for (let x = 0; x < OUTSIDE_WORLD_W; x += 4) {
           const h1 = 152 - Math.round(Math.sin(x * 0.014) * 14 + Math.cos(x * 0.026) * 8);
           r(x, h1, 4, 182 - h1, hillFar);
         }
-        // Distant village cottages along middle horizon (between café and train station)
+        // Distant village cottages along both left (Market->Café) and right (Café->Station) horizons
         const townCol = isEve ? '#222b47' : (isGold ? '#8c6154' : '#a89989');
         const roofCol = isEve ? '#2b2038' : (isGold ? '#803d3c' : '#9c4e43');
-        [[224, 134, 24, 24], [252, 140, 22, 18], [292, 130, 26, 28], [326, 138, 24, 20], [362, 134, 28, 24], [396, 140, 24, 18]].forEach(([tx, ty, tw, th]) => {
+        [
+          [268, 136, 24, 22], [302, 132, 26, 26], [342, 138, 22, 20], [380, 130, 26, 28], [414, 138, 24, 20],
+          [224 + ST_DX, 134, 24, 24], [252 + ST_DX, 140, 22, 18], [292 + ST_DX, 130, 26, 28],
+          [326 + ST_DX, 138, 24, 20], [362 + ST_DX, 134, 28, 24], [396 + ST_DX, 140, 24, 18]
+        ].forEach(([tx, ty, tw, th]) => {
           r(tx, ty, tw, th, townCol);
           r(tx - 2, ty - 6, tw + 4, 7, roofCol);
           r(tx + 2, ty - 10, tw - 4, 4, roofCol);
-          // Warm tiny windows
           r(tx + 5, ty + 5, 4, 5, isEve ? '#ffd978' : '#e8dcc8');
           r(tx + tw - 9, ty + 5, 4, 5, isEve ? '#ffd978' : '#e8dcc8');
         });
-        for (let x = 0; x < OUTSIDE_W; x += 4) {
+        for (let x = 0; x < OUTSIDE_WORLD_W; x += 4) {
           const h2 = 166 - Math.round(Math.sin(x * 0.022 + 1.4) * 9 + Math.cos(x * 0.011) * 5);
           r(x, h2, 4, 184 - h2, hillNear);
         }
 
-        // 3. Lush Grass Verge (y = 176..218)
+        // 3. Lush Grass Verge across full street (y = 176..218)
         const grassTop = isEve ? '#234232' : (isGold ? '#6b8544' : '#58a354');
         const grassMid = isEve ? '#1c3629' : (isGold ? '#567038' : '#478c47');
         const grassDark = isEve ? '#152920' : (isGold ? '#43592c' : '#37733a');
-        r(0, 176, OUTSIDE_W, 42, grassMid);
-        r(0, 176, OUTSIDE_W, 8, grassTop);
-        r(0, 206, OUTSIDE_W, 12, grassDark);
-        for (let gx = 8; gx < OUTSIDE_W; gx += 18) {
+        r(0, 176, OUTSIDE_WORLD_W, 42, grassMid);
+        r(0, 176, OUTSIDE_WORLD_W, 8, grassTop);
+        r(0, 206, OUTSIDE_WORLD_W, 12, grassDark);
+        for (let gx = 8; gx < OUTSIDE_WORLD_W; gx += 18) {
           r(gx, 184 + (gx % 7), 4, 2, grassTop);
-          if (gx > 214 && gx < 436) {
+          if ((gx > 256 && gx < 442) || (gx > 636 && gx < 854)) {
             r(gx + 5, 202 + (gx % 5), 2, 2, gx % 36 === 0 ? '#ffe87a' : '#ff9ec4');
           }
         }
 
-        // Wooden roadside fence between Café and Train Station
+        // Wooden roadside fences on BOTH sides of Rabbit House Café
         const fenceCol = isEve ? '#4a3225' : '#855739';
         const fenceHi = isEve ? '#634332' : '#ab754f';
-        r(212, 198, 224, 3, OUTLINE);
-        r(212, 199, 224, 2, fenceCol);
-        r(212, 207, 224, 3, OUTLINE);
-        r(212, 208, 224, 2, fenceCol);
-        for (let fx = 216; fx <= 432; fx += 24) {
-          r(fx - 1, 192, 6, 24, OUTLINE);
-          r(fx, 193, 4, 22, fenceCol);
-          r(fx, 193, 2, 22, fenceHi);
-        }
+        const drawFenceSpan = (xStart, xEnd) => {
+          const w = xEnd - xStart;
+          r(xStart, 198, w, 3, OUTLINE);
+          r(xStart, 199, w, 2, fenceCol);
+          r(xStart, 207, w, 3, OUTLINE);
+          r(xStart, 208, w, 2, fenceCol);
+          for (let fx = xStart + 4; fx <= xEnd - 4; fx += 24) {
+            r(fx - 1, 192, 6, 24, OUTLINE);
+            r(fx, 193, 4, 22, fenceCol);
+            r(fx, 193, 2, 22, fenceHi);
+          }
+        };
+        drawFenceSpan(258, 444);
+        drawFenceSpan(212 + ST_DX, 436 + ST_DX);
 
         // Blooming Sakura Trees (organic layered pixel blossom canopies!)
         const drawPixelDisc = (cx, cy, rad, col) => {
@@ -10333,17 +10454,12 @@
           const palHi = isEve ? '#ad6b91' : '#ffc7e1';
           const palTop = isEve ? '#c98cad' : '#ffe8f4';
 
-          // Pass 1: Unified organic outer pixel silhouette (no harsh internal seams!)
           puffs.forEach(([ox, oy, rad]) => drawPixelDisc(tx + ox, ty + oy, rad + 1, palOut));
-          // Pass 2: Deep rose underside shadow
           puffs.forEach(([ox, oy, rad]) => drawPixelDisc(tx + ox, ty + oy, rad, palDeep));
-          // Pass 3: Main sakura pink volume shifted upward
           puffs.forEach(([ox, oy, rad]) => drawPixelDisc(tx + ox, ty + oy - 2, Math.max(4, rad - 2), palMid));
-          // Pass 4: Sunlit pastel-pink upper clusters
           [[-14, -23, 10], [11, -23, 10], [0, -29, 11], [-20, -14, 7], [18, -14, 7]].forEach(([ox, oy, rad]) => {
             drawPixelDisc(tx + ox, ty + oy, rad, palHi);
           });
-          // Pass 5: Bright petal-cream highlights & dainty blossom speckles
           [[-11, -26, 5], [7, -27, 5], [-2, -33, 6], [16, -18, 4]].forEach(([ox, oy, rad]) => {
             drawPixelDisc(tx + ox, ty + oy, rad, palTop);
           });
@@ -10351,60 +10467,271 @@
             r(tx + ox, ty + oy, 2, 2, palTop);
           });
         };
-        drawSakuraTree(16, 154, 62);
-        drawSakuraTree(274, 158, 56);
+        // Sakura trees framing Market edge, left promenade, and right promenade
+        drawSakuraTree(18, 134, 74);
+        drawSakuraTree(354, 158, 56);
+        drawSakuraTree(274 + ST_DX, 158, 56);
 
-        // 4. Sidewalk, Asphalt Road Leading to Train Station & Foreground Curb
-        // North stone sidewalk
-        r(0, 216, 444, 18, '#b8aa95');
-        r(0, 216, 444, 2, '#dfd3be');
-        r(0, 232, 444, 2, '#6e6357');
-        for (let sx = 0; sx < 444; sx += 24) {
+        // 4. Market Cobblestone Plaza, Sidewalk, Asphalt Road & Train Station Stone Plaza
+        // 4a. Town Market Warm European Cobblestone Plaza (Left: x = 0..254, y = 216..322)
+        const cobBase = isEve ? '#4e5263' : (isGold ? '#b89678' : '#bfb099');
+        const cobHi = isEve ? '#63687d' : (isGold ? '#d4b392' : '#d9cbb4');
+        const cobAlt = isEve ? '#434657' : (isGold ? '#a68265' : '#b09f87');
+        const cobLine = isEve ? '#2f3240' : (isGold ? '#7a5c46' : '#877865');
+        r(0, 216, 254, 106, cobBase);
+        r(0, 216, 254, 3, cobHi);
+        for (let row = 0; row < 7; row++) {
+          const cy = 220 + row * 14;
+          r(0, cy + 13, 252, 1, cobLine);
+          const off = (row % 2) * 12;
+          for (let cx = -12 + off; cx < 252; cx += 24) {
+            if (cx >= 0 && cx < 248) {
+              if ((cx + row * 7) % 48 === 0) r(cx + 1, cy + 1, 22, 12, cobAlt);
+              else if ((cx + row * 13) % 72 === 0) r(cx + 1, cy + 1, 22, 11, cobHi);
+              r(cx, cy, 1, 14, cobLine);
+            }
+          }
+        }
+        // Cobblestone plaza right curb border (x = 251..254)
+        r(251, 216, 3, 106, cobLine);
+        r(250, 216, 1, 106, cobHi);
+
+        // 4b. North Stone Sidewalk (x = 254..862, y = 216..234)
+        const roadStart = 254;
+        const roadEnd = 442 + ST_DX; // 862
+        const roadW = roadEnd - roadStart;
+        r(roadStart, 216, roadW, 18, '#b8aa95');
+        r(roadStart, 216, roadW, 2, '#dfd3be');
+        r(roadStart, 232, roadW, 2, '#6e6357');
+        for (let sx = roadStart; sx < roadEnd; sx += 24) {
           r(sx, 217, 1, 16, '#877a6a');
         }
 
-        // Train Station Stone Plaza Forecourt (x = 442..640)
+        // 4c. Train Station Stone Plaza Forecourt (Right: x = 862..1060)
         const apronBase = isEve ? '#5c606e' : '#b5ad9e';
         const apronHi = isEve ? '#727687' : '#d4cbb8';
         const apronLine = isEve ? '#414552' : '#857d70';
-        r(442, 216, 198, 106, apronBase);
-        r(442, 216, 198, 3, apronHi);
-        r(442, 216, 3, 106, apronLine);
-        for (let cx = 466; cx < 640; cx += 28) r(cx, 218, 1, 104, apronLine);
-        for (let cy = 246; cy < 322; cy += 28) r(444, cy, 196, 1, apronLine);
+        r(442 + ST_DX, 216, 198, 106, apronBase);
+        r(442 + ST_DX, 216, 198, 3, apronHi);
+        r(442 + ST_DX, 216, 3, 106, apronLine);
+        for (let cx = 466 + ST_DX; cx < OUTSIDE_WORLD_W; cx += 28) r(cx, 218, 1, 104, apronLine);
+        for (let cy = 246; cy < 322; cy += 28) r(444 + ST_DX, cy, 196, 1, apronLine);
 
-        // Asphalt Road (x = 0..444, y = 234..322)
+        // 4d. Asphalt Road connecting Market <-> Rabbit House Café <-> Train Station (x = 254..862)
         const roadBase = isEve ? '#2b2e3a' : '#404452';
         const roadDark = isEve ? '#222530' : '#353845';
         const roadSpec = isEve ? '#393d4d' : '#535869';
-        r(0, 234, 444, 88, roadBase);
-        r(0, 234, 444, 4, roadDark);
-        r(0, 318, 444, 4, roadDark);
-        for (let rx = 6; rx < 440; rx += 17) {
+        r(roadStart, 234, roadW, 88, roadBase);
+        r(roadStart, 234, roadW, 4, roadDark);
+        r(roadStart, 318, roadW, 4, roadDark);
+        for (let rx = roadStart + 6; rx < roadEnd - 4; rx += 17) {
           r(rx, 246 + ((rx * 7) % 62), 3, 1, roadSpec);
           r(rx + 6, 242 + ((rx * 13) % 68), 2, 1, roadDark);
         }
         // Crisp white road edges
-        r(0, 240, 442, 2, isEve ? '#a7b0c4' : '#ebeef5');
-        r(0, 314, 442, 2, isEve ? '#a7b0c4' : '#ebeef5');
-        // Bold golden-yellow dashed centerline leading right to the Train Station!
-        for (let dx = 12; dx < 424; dx += 36) {
+        r(roadStart, 240, roadW - 2, 2, isEve ? '#a7b0c4' : '#ebeef5');
+        r(roadStart, 314, roadW - 2, 2, isEve ? '#a7b0c4' : '#ebeef5');
+        // Bold golden-yellow dashed centerline leading both to Market and to Train Station!
+        for (let dx = roadStart + 16; dx < roadEnd - 20; dx += 36) {
           r(dx, 276, 22, 4, isEve ? '#c99f3c' : '#ffd859');
         }
 
-        // Foreground Stone Curb & Grass Border (y = 322..360)
-        r(0, 322, OUTSIDE_W, 7, '#a89c88');
-        r(0, 322, OUTSIDE_W, 2, '#d4c8b2');
-        r(0, 328, OUTSIDE_W, 2, '#574e43');
-        r(0, 330, OUTSIDE_W, 30, grassDark);
-        r(0, 330, OUTSIDE_W, 8, grassMid);
-        for (let fx = 14; fx < OUTSIDE_W; fx += 28) {
+        // Foreground Stone Curb & Grass Border across entire street (y = 322..360)
+        r(0, 322, OUTSIDE_WORLD_W, 7, '#a89c88');
+        r(0, 322, OUTSIDE_WORLD_W, 2, '#d4c8b2');
+        r(0, 328, OUTSIDE_WORLD_W, 2, '#574e43');
+        r(0, 330, OUTSIDE_WORLD_W, 30, grassDark);
+        r(0, 330, OUTSIDE_WORLD_W, 8, grassMid);
+        for (let fx = 14; fx < OUTSIDE_WORLD_W; fx += 28) {
           r(fx, 338 + (fx % 9), 10, 6, grassTop);
           if (fx % 56 === 14) r(fx + 3, 336, 3, 3, '#ffe478');
         }
 
-        // 5. RABBIT HOUSE CAFÉ EXTERIOR (Left: x = 24..206)
-        const cw = 180, cx0 = 26;
+        // 5. COZY EUROPEAN OPEN-AIR TOWN MARKET (Left: x = 4..248, y = 52..220)
+        // 5a. Central Artisan Market Pavilion & Timber Hall (x = 76..176, y = 52..218)
+        // Cream plaster & walnut back wall of central bakery/roaster pavilion
+        r(81, 122, 90, 96, OUTLINE);
+        r(82, 123, 88, 94, isEve ? '#7d6e5c' : '#e6d3b5');
+        r(82, 123, 88, 66, isEve ? '#4d3a2c' : '#6b472f'); // warm cozy interior backdrop
+        // Interior warm wood shelves with artisan loaves, woven baskets & coffee tins
+        [142, 159, 174].forEach((sy) => {
+          r(88, sy, 76, 3, '#3d2214');
+          r(88, sy - 1, 76, 1, '#9c6842');
+        });
+        // Bakery loaves & spice jars on upper shelves
+        [92, 108, 124, 140, 152].forEach((bx, idx) => {
+          r(bx, 134, 10, 7, idx % 2 === 0 ? '#d98f3f' : '#c96838');
+          r(bx + 1, 135, 8, 2, '#f7c572');
+          r(bx + 2, 150, 7, 8, idx % 3 === 0 ? '#d6454d' : (idx % 3 === 1 ? '#4ca36d' : '#e6b24c'));
+          r(bx + 3, 148, 5, 2, '#fff5db');
+        });
+        // Warm glow tint inside pavilion during evening/golden hour
+        if (isEve || isGold) {
+          g.fillStyle = isEve ? 'rgba(255, 224, 136, 0.28)' : 'rgba(255, 224, 136, 0.14)';
+          g.fillRect(86, 126, 80, 62);
+        }
+        // Sturdy carved walnut pavilion columns
+        r(80, 123, 8, 95, OUTLINE);
+        r(81, 124, 6, 93, '#57311e');
+        r(82, 124, 2, 93, '#824d31');
+        r(164, 123, 8, 95, OUTLINE);
+        r(165, 124, 6, 93, '#57311e');
+        r(166, 124, 2, 93, '#824d31');
+        // Hanging warm market globe lanterns under pavilion beam
+        [98, 126, 154].forEach((lx) => {
+          r(lx, 124, 2, 5, '#2b1a12');
+          r(lx - 3, 129, 8, 8, OUTLINE);
+          r(lx - 2, 130, 6, 6, isEve ? '#ffe78f' : (isGold ? '#ffebad' : '#fff7dc'));
+          r(lx - 1, 131, 3, 2, '#ffffff');
+        });
+        // Foreground wooden bakery counter + glass pastry showcase + coffee bean sacks
+        r(86, 186, 80, 32, OUTLINE);
+        r(87, 187, 78, 30, '#6b3e24');
+        r(87, 187, 78, 4, '#a66d42'); // warm counter top
+        for (let px0 = 96; px0 < 164; px0 += 10) r(px0, 192, 1, 24, '#472716');
+        // Glass pastry showcase on left side of counter (golden croissants & tarts!)
+        r(90, 171, 48, 17, OUTLINE);
+        r(91, 172, 46, 15, isEve ? '#d9c598' : '#d6eefc');
+        r(93, 174, 42, 4, 'rgba(255, 255, 255, 0.55)');
+        // Croissants & pastries inside case
+        r(95, 180, 10, 5, '#d98a36'); r(97, 179, 6, 2, '#fad282');
+        r(108, 180, 10, 5, '#c96f32'); r(110, 179, 6, 2, '#f5ba6e');
+        r(122, 179, 11, 6, '#e85b6a'); r(124, 178, 7, 2, '#fff0c4');
+        // Two plump burlap coffee bean sacks stacked on right side of counter/floor
+        r(143, 192, 16, 24, OUTLINE);
+        r(144, 193, 14, 22, '#c49d6a');
+        r(146, 195, 10, 18, '#d9b584');
+        r(148, 201, 6, 5, '#593320'); // little coffee bean emblem
+        r(152, 200, 14, 18, OUTLINE);
+        r(153, 201, 12, 16, '#b58d5b');
+        r(155, 203, 8, 12, '#cfa978');
+
+        // Pitched Terracotta Shingled Market Hall Roof & Gold Finial (x = 70..182, y = 54..108)
+        r(125, 52, 2, 14, '#e5b75a');
+        r(123, 60, 6, 4, '#f5d273');
+        for (let ry = 0; ry < 40; ry += 2) {
+          const inset = Math.max(0, Math.round((38 - ry) * 0.65));
+          r(70 + inset, 66 + ry, 112 - inset * 2, 3, '#2b150e');
+          r(72 + inset, 67 + ry, 108 - inset * 2, 2, ry % 6 === 0 ? '#9c402c' : '#bf573b');
+        }
+        r(70, 104, 112, 4, '#f5ead2'); // crisp cream eaves trim
+
+        // Deep Emerald & Brass "MARKET" Nameplate Plaque (x = 80..172, y = 104..124)
+        r(79, 103, 94, 22, OUTLINE);
+        r(80, 104, 92, 20, '#d9a844');
+        r(82, 106, 88, 16, '#1f4d36');
+
+        // 5b. Left Market Stall — Fresh Orchard Fruit & Produce (x = 4..76, y = 136..218)
+        // Rear shade cloth & timber posts
+        r(8, 148, 64, 70, OUTLINE);
+        r(9, 149, 62, 68, isEve ? '#574a3e' : '#8c694a');
+        r(9, 149, 4, 68, '#4a2918');
+        r(67, 149, 4, 68, '#4a2918');
+        // Wooden stall counter front
+        r(8, 186, 64, 32, OUTLINE);
+        r(9, 187, 62, 30, '#784628');
+        r(9, 187, 62, 3, '#b07448');
+        for (let fx = 16; fx < 68; fx += 8) r(fx, 191, 1, 25, '#4d2b18');
+        // Three wooden produce crates overflowing with bright pixel fruit & veg
+        const drawCrate = (kx, ky, c1, c2, hi) => {
+          r(kx, ky, 19, 16, OUTLINE);
+          r(kx + 1, ky + 1, 17, 14, '#8f5932');
+          r(kx + 2, ky + 6, 15, 8, '#6e4122');
+          // Fruit pile mound
+          r(kx + 2, ky - 4, 15, 9, OUTLINE);
+          r(kx + 3, ky - 3, 13, 7, c1);
+          r(kx + 4, ky - 4, 11, 4, c2);
+          r(kx + 5, ky - 3, 3, 2, hi);
+          r(kx + 11, ky - 2, 3, 2, hi);
+        };
+        drawCrate(11, 175, '#c72c36', '#e8434e', '#ff9ea3'); // shiny red apples
+        drawCrate(31, 175, '#d9781e', '#f59c2f', '#ffe08a'); // sweet golden oranges
+        drawCrate(51, 175, '#3b8744', '#56ab59', '#99e695'); // fresh orchard greens
+        // Purple grapes & tiny price chalkboard hanging inside stall
+        r(22, 156, 26, 12, OUTLINE);
+        r(23, 157, 24, 10, '#262b33');
+        r(26, 160, 14, 2, '#f5ead4');
+        r(26, 164, 18, 1, '#ffd859');
+        // Crimson & Cream Striped Scalloped Stall Awning
+        r(3, 136, 74, 16, OUTLINE);
+        for (let ax = 0; ax < 72; ax += 12) {
+          const stripe = (ax / 12) % 2 === 0;
+          r(4 + ax, 137, 12, 14, stripe ? '#b8323c' : '#faeed7');
+          r(4 + ax, 149, 12, 3, stripe ? '#7a1c24' : '#d6c1a3');
+        }
+
+        // 5c. Right Market Stall — Flower Bouquets & Artisan Jam Pantry (x = 176..246, y = 136..218)
+        r(180, 148, 62, 70, OUTLINE);
+        r(181, 149, 60, 68, isEve ? '#574a3e' : '#856549');
+        r(181, 149, 4, 68, '#4a2918');
+        r(237, 149, 4, 68, '#4a2918');
+        // Back shelf of colorful berry & honey jam jars
+        r(186, 166, 50, 3, '#3d2214');
+        [189, 198, 207, 216, 225].forEach((jx, idx) => {
+          r(jx, 157, 7, 9, OUTLINE);
+          r(jx + 1, 158, 5, 7, idx % 3 === 0 ? '#e04862' : (idx % 3 === 1 ? '#f2b83a' : '#8e57c2'));
+          r(jx + 1, 156, 5, 2, '#fff5db');
+        });
+        // Stall counter front
+        r(180, 186, 62, 32, OUTLINE);
+        r(181, 187, 60, 30, '#784628');
+        r(181, 187, 60, 3, '#b07448');
+        for (let fx = 188; fx < 238; fx += 8) r(fx, 191, 1, 25, '#4d2b18');
+        // Three overflowing pastel flower buckets on counter
+        [
+          [185, '#ff8cb8', '#ffd4e6'],
+          [204, '#ffd24c', '#fff3b0'],
+          [223, '#7bb8f5', '#d6ecff']
+        ].forEach(([bx, fCol, fHi]) => {
+          // Wooden bucket
+          r(bx, 178, 15, 11, OUTLINE);
+          r(bx + 1, 179, 13, 9, '#6e4930');
+          r(bx + 1, 182, 13, 2, '#3a3d4a');
+          // Foliage & blossoms
+          r(bx - 1, 171, 17, 8, '#387842');
+          r(bx + 1, 168, 5, 5, fCol); r(bx + 2, 169, 2, 2, fHi);
+          r(bx + 8, 167, 5, 5, fCol); r(bx + 9, 168, 2, 2, fHi);
+          r(bx + 4, 172, 6, 4, fCol); r(bx + 6, 172, 2, 2, fHi);
+        });
+        // Sage-Green & Butter-Cream Striped Scalloped Stall Awning
+        r(175, 136, 72, 16, OUTLINE);
+        for (let ax = 0; ax < 70; ax += 10) {
+          const stripe = (ax / 10) % 2 === 0;
+          r(176 + ax, 137, 10, 14, stripe ? '#327551' : '#fcf1d9');
+          r(176 + ax, 149, 10, 3, stripe ? '#1f4d35' : '#d6c1a3');
+        }
+
+        // 5d. Festive Triangular Market Bunting Flags draped cleanly over both side stalls
+        const buntCols = ['#e84a54', '#ffd859', '#6bc5f8', '#ff9ec4', '#5dd185'];
+        [[6, 78], [172, 244]].forEach(([spanStart, spanEnd], spanIdx) => {
+          const spanLen = spanEnd - spanStart;
+          for (let bx = spanStart; bx < spanEnd; bx += 12) {
+            const sag = Math.round(Math.sin(((bx - spanStart) / spanLen) * Math.PI) * 5);
+            const by = 127 + sag;
+            r(bx, by, 12, 1, '#33241d');
+            const bCol = buntCols[((bx / 12 | 0) + spanIdx * 2) % buntCols.length];
+            r(bx + 2, by + 1, 8, 3, bCol);
+            r(bx + 3, by + 4, 6, 2, bCol);
+            r(bx + 5, by + 6, 2, 2, bCol);
+          }
+        });
+
+        // Cute Wooden Street Direction Signpost between Market & Rabbit House Café (x = 396)
+        r(394, 176, 5, 42, OUTLINE);
+        r(395, 177, 3, 40, '#6e4226');
+        // Left-pointing arrow plank (to Market)
+        r(378, 181, 20, 8, OUTLINE);
+        r(379, 182, 18, 6, '#e6c896');
+        r(376, 183, 3, 4, OUTLINE);
+        r(377, 184, 2, 2, '#e6c896');
+        // Right-pointing arrow plank (to Café / Station)
+        r(395, 191, 20, 8, OUTLINE);
+        r(396, 192, 18, 6, '#e6c896');
+        r(414, 193, 3, 4, OUTLINE);
+        r(414, 194, 2, 2, '#e6c896');
+
+        // 6. RABBIT HOUSE CAFÉ EXTERIOR (Center: x = 450..630)
+        const cw = 180, cx0 = 26 + CAFE_DX;
         // Main cream plaster half-timbered body
         r(cx0 - 1, 128, cw + 2, 95, OUTLINE);
         r(cx0, 129, cw, 93, isEve ? '#a69884' : '#f2e4cc');
@@ -10423,16 +10750,16 @@
           r(cx0 - 8 + inset, 71 + ry, cw + 16 - inset * 2, 2, ry % 6 === 0 ? '#733728' : '#8f4734');
         }
         // Brick Chimney (right roof slope)
-        r(166, 48, 20, 36, OUTLINE);
-        r(168, 50, 16, 34, '#8f3f32');
-        r(164, 46, 24, 5, OUTLINE);
-        r(165, 47, 22, 3, '#6e2e24');
+        r(166 + CAFE_DX, 48, 20, 36, OUTLINE);
+        r(168 + CAFE_DX, 50, 16, 34, '#8f3f32');
+        r(164 + CAFE_DX, 46, 24, 5, OUTLINE);
+        r(165 + CAFE_DX, 47, 22, 3, '#6e2e24');
         // Upper dormer window
-        r(101, 82, 30, 28, OUTLINE);
-        r(103, 84, 26, 24, '#3d2214');
-        r(106, 87, 20, 18, isEve ? '#ffd878' : '#bce0f7');
-        r(115, 87, 2, 18, '#3d2214');
-        r(106, 95, 20, 2, '#3d2214');
+        r(101 + CAFE_DX, 82, 30, 28, OUTLINE);
+        r(103 + CAFE_DX, 84, 26, 24, '#3d2214');
+        r(106 + CAFE_DX, 87, 20, 18, isEve ? '#ffd878' : '#bce0f7');
+        r(115 + CAFE_DX, 87, 2, 18, '#3d2214');
+        r(106 + CAFE_DX, 95, 20, 2, '#3d2214');
 
         // Burgundy & Cream Striped Scalloped Café Awning
         r(cx0 - 4, 136, cw + 8, 16, OUTLINE);
@@ -10448,11 +10775,9 @@
           r(wx, 163, 40, 32, '#422618');
           r(wx + 3, 166, 34, 26, isEve ? '#ffdc82' : (isGold ? '#ffe3a8' : '#c9e8fa'));
           if (isEve || isGold) r(wx + 5, 168, 30, 10, '#fff2bd');
-          // Cream lace curtains + mullions
           r(wx + 3, 182, 34, 10, 'rgba(255, 248, 234, 0.72)');
           r(wx + 19, 166, 2, 26, '#422618');
           r(wx + 3, 178, 34, 2, '#422618');
-          // Flower box under window
           r(wx - 2, 195, 44, 9, OUTLINE);
           r(wx - 1, 196, 42, 7, '#6e3b24');
           for (let fx = wx + 2; fx < wx + 38; fx += 6) {
@@ -10460,34 +10785,32 @@
             r(fx + 1, 190, 3, 3, fx % 12 === 0 ? '#ff8fb8' : '#ffe378');
           }
         };
-        drawCafeWin(36);
-        drawCafeWin(154);
+        drawCafeWin(36 + CAFE_DX);
+        drawCafeWin(154 + CAFE_DX);
 
-        // Center Mahogany Rabbit House Entrance Door (x = 96..136, y = 160..222)
-        r(95, 159, 42, 63, OUTLINE);
-        r(97, 161, 38, 61, '#3d2214');
-        r(100, 164, 32, 58, '#5c3420');
-        r(104, 168, 24, 22, OUTLINE);
-        r(105, 169, 22, 20, isEve ? '#ffe18f' : '#f2ebd6');
-        r(115, 169, 2, 20, '#472818');
-        r(105, 178, 22, 2, '#472818');
-        r(104, 195, 24, 21, '#452616');
-        r(126, 192, 4, 3, '#f0c45d'); // brass handle
-        // Warm welcome doormat outside door
-        r(99, 221, 34, 6, OUTLINE);
-        r(100, 222, 32, 4, '#9c5b34');
+        // Center Mahogany Rabbit House Entrance Door (x = 520..560, y = 160..222)
+        r(95 + CAFE_DX, 159, 42, 63, OUTLINE);
+        r(97 + CAFE_DX, 161, 38, 61, '#3d2214');
+        r(100 + CAFE_DX, 164, 32, 58, '#5c3420');
+        r(104 + CAFE_DX, 168, 24, 22, OUTLINE);
+        r(105 + CAFE_DX, 169, 22, 20, isEve ? '#ffe18f' : '#f2ebd6');
+        r(115 + CAFE_DX, 169, 2, 20, '#472818');
+        r(105 + CAFE_DX, 178, 22, 2, '#472818');
+        r(104 + CAFE_DX, 195, 24, 21, '#452616');
+        r(126 + CAFE_DX, 192, 4, 3, '#f0c45d');
+        r(99 + CAFE_DX, 221, 34, 6, OUTLINE);
+        r(100 + CAFE_DX, 222, 32, 4, '#9c5b34');
 
         // Iconic "RABBIT HOUSE" Sign Plaque above awning
-        r(70, 114, 92, 20, OUTLINE);
-        r(71, 115, 90, 18, '#4a2918');
-        r(73, 117, 86, 14, '#f5e6c8');
-        // Tiny white bunny ears badge on left of sign
-        r(77, 122, 6, 5, '#5c3420');
-        r(77, 119, 2, 3, '#5c3420');
-        r(81, 119, 2, 3, '#5c3420');
+        r(70 + CAFE_DX, 114, 92, 20, OUTLINE);
+        r(71 + CAFE_DX, 115, 90, 18, '#4a2918');
+        r(73 + CAFE_DX, 117, 86, 14, '#f5e6c8');
+        r(77 + CAFE_DX, 122, 6, 5, '#5c3420');
+        r(77 + CAFE_DX, 119, 2, 3, '#5c3420');
+        r(81 + CAFE_DX, 119, 2, 3, '#5c3420');
 
-        // 6. VINTAGE ROADSIDE STREETLAMPS (x = 222 & x = 342)
-        [222, 342].forEach((lx) => {
+        // 7. VINTAGE ROADSIDE STREETLAMPS (Left & Right Promenades)
+        [298, 420, 222 + ST_DX, 342 + ST_DX].forEach((lx) => {
           r(lx - 3, 210, 7, 8, '#1e2029');
           r(lx - 1, 134, 3, 78, '#282b36');
           r(lx - 5, 124, 11, 12, OUTLINE);
@@ -10496,195 +10819,165 @@
           r(lx - 2, 119, 5, 3, '#1e2029');
         });
 
-        // 7. EUROPEAN CLOCK-TOWER TRAIN STATION & RETRO TRAIN (Right: x = 436..640)
-        // 7a. Classic Railway Signal Post & Crossing Crossbuck (x = 442, y = 78..216)
-        r(440, 102, 5, 114, OUTLINE);
+        // 8. EUROPEAN CLOCK-TOWER TRAIN STATION & RETRO TRAIN (Right: x = 856..1060)
+        // 8a. Classic Railway Signal Post & Crossing Crossbuck (x = 442 + ST_DX)
+        r(440 + ST_DX, 102, 5, 114, OUTLINE);
         for (let sy = 104; sy < 214; sy += 8) {
-          r(441, sy, 3, 4, '#f0ece1');
-          r(441, sy + 4, 3, 4, '#242630');
+          r(441 + ST_DX, sy, 3, 4, '#f0ece1');
+          r(441 + ST_DX, sy + 4, 3, 4, '#242630');
         }
-        // Dual railway signal lamp box at top of mast
-        r(435, 76, 15, 28, OUTLINE);
-        r(436, 77, 13, 26, '#232630');
-        r(439, 80, 7, 7, '#591a20');
-        r(440, 81, 5, 5, '#e8434e'); // red upper signal lens
-        r(439, 91, 7, 7, '#16452c');
-        r(440, 92, 5, 5, '#52e088'); // green lower signal lens
-        // Iconic white & crimson railway crossbuck "X" emblem
+        r(435 + ST_DX, 76, 15, 28, OUTLINE);
+        r(436 + ST_DX, 77, 13, 26, '#232630');
+        r(439 + ST_DX, 80, 7, 7, '#591a20');
+        r(440 + ST_DX, 81, 5, 5, '#e8434e');
+        r(439 + ST_DX, 91, 7, 7, '#16452c');
+        r(440 + ST_DX, 92, 5, 5, '#52e088');
         for (let k = -8; k <= 8; k++) {
-          r(442 + k - 1, 120 + k - 1, 3, 3, OUTLINE);
-          r(442 + k - 1, 120 - k - 1, 3, 3, OUTLINE);
+          r(442 + ST_DX + k - 1, 120 + k - 1, 3, 3, OUTLINE);
+          r(442 + ST_DX + k - 1, 120 - k - 1, 3, 3, OUTLINE);
         }
         for (let k = -7; k <= 7; k++) {
-          r(442 + k, 120 + k, 2, 2, Math.abs(k) > 4 ? '#c9383e' : '#fff8eb');
-          r(442 + k, 120 - k, 2, 2, Math.abs(k) > 4 ? '#c9383e' : '#fff8eb');
+          r(442 + ST_DX + k, 120 + k, 2, 2, Math.abs(k) > 4 ? '#c9383e' : '#fff8eb');
+          r(442 + ST_DX + k, 120 - k, 2, 2, Math.abs(k) > 4 ? '#c9383e' : '#fff8eb');
         }
 
-        // 7b. Attached Platform Canopy, Steel Railway Tracks & Parked Retro Train (x = 568..640)
-        // Gravel ballast & steel railway tracks (y = 222..246)
-        r(566, 222, 74, 24, isEve ? '#3a3840' : '#6e6862');
-        r(566, 222, 74, 2, isEve ? '#4e4b57' : '#8c857d');
-        for (let tx = 568; tx < 640; tx += 9) {
-          // Wooden railway sleepers (crossties)
+        // 8b. Attached Platform Canopy, Steel Railway Tracks & Parked Retro Train
+        r(566 + ST_DX, 222, 74, 24, isEve ? '#3a3840' : '#6e6862');
+        r(566 + ST_DX, 222, 74, 2, isEve ? '#4e4b57' : '#8c857d');
+        for (let tx = 568 + ST_DX; tx < OUTSIDE_WORLD_W; tx += 9) {
           r(tx, 225, 5, 17, '#3d2618');
           r(tx + 1, 226, 3, 15, '#573723');
         }
-        // Gleaming twin steel rails
-        r(566, 228, 74, 3, '#363b47');
-        r(566, 228, 74, 2, isEve ? '#8d99b0' : '#dce4f2');
-        r(566, 237, 74, 3, '#363b47');
-        r(566, 237, 74, 2, isEve ? '#8d99b0' : '#dce4f2');
+        r(566 + ST_DX, 228, 74, 3, '#363b47');
+        r(566 + ST_DX, 228, 74, 2, isEve ? '#8d99b0' : '#dce4f2');
+        r(566 + ST_DX, 237, 74, 3, '#363b47');
+        r(566 + ST_DX, 237, 74, 2, isEve ? '#8d99b0' : '#dce4f2');
 
-        // Elevated Stone Station Platform & Yellow Safety Line behind tracks (y = 208..222)
-        r(568, 208, 72, 14, OUTLINE);
-        r(569, 209, 71, 12, isEve ? '#585c6b' : '#ada698');
-        r(569, 217, 71, 3, '#f2c144'); // tactile yellow platform safety strip
+        r(568 + ST_DX, 208, 72, 14, OUTLINE);
+        r(569 + ST_DX, 209, 71, 12, isEve ? '#585c6b' : '#ada698');
+        r(569 + ST_DX, 217, 71, 3, '#f2c144');
 
-        // Classic Retro Pixel Commuter Train Car parked at platform (x = 574..640, y = 152..228)
-        // Roof pantograph frame & vent
-        r(598, 142, 22, 2, '#303440');
-        r(603, 144, 2, 9, '#303440');
-        r(613, 144, 2, 9, '#303440');
-        r(584, 148, 56, 5, OUTLINE);
-        r(585, 149, 55, 4, '#7d8394');
-        // Train body shell (streamlined retro cream & heritage emerald green with crimson stripe!)
-        r(573, 152, 67, 67, OUTLINE);
-        r(574, 153, 66, 36, isEve ? '#b8b09c' : '#f7edd5'); // warm cream upper body
-        r(574, 189, 66, 6, '#c43740');                       // classic crimson beltline
-        r(574, 195, 66, 23, isEve ? '#1f4a34' : '#2f6e4c');  // heritage forest-green lower body
-        // Rounded nose contour highlight
-        r(575, 154, 4, 34, isEve ? '#cfc7b2' : '#fffaf0');
-        r(575, 195, 4, 22, isEve ? '#2b6145' : '#408f64');
-        // Front cab windshield & panoramic glowing passenger windows
-        r(577, 161, 14, 22, OUTLINE);
-        r(578, 162, 12, 20, isEve ? '#ffe082' : '#a9ddf7');
-        r(579, 163, 10, 7, isEve ? '#fff3bd' : '#dbf3ff');
+        // Classic Retro Pixel Commuter Train Car parked at platform
+        r(598 + ST_DX, 142, 22, 2, '#303440');
+        r(603 + ST_DX, 144, 2, 9, '#303440');
+        r(613 + ST_DX, 144, 2, 9, '#303440');
+        r(584 + ST_DX, 148, 56, 5, OUTLINE);
+        r(585 + ST_DX, 149, 55, 4, '#7d8394');
+        r(573 + ST_DX, 152, 67, 67, OUTLINE);
+        r(574 + ST_DX, 153, 66, 36, isEve ? '#b8b09c' : '#f7edd5');
+        r(574 + ST_DX, 189, 66, 6, '#c43740');
+        r(574 + ST_DX, 195, 66, 23, isEve ? '#1f4a34' : '#2f6e4c');
+        r(575 + ST_DX, 154, 4, 34, isEve ? '#cfc7b2' : '#fffaf0');
+        r(575 + ST_DX, 195, 4, 22, isEve ? '#2b6145' : '#408f64');
+        r(577 + ST_DX, 161, 14, 22, OUTLINE);
+        r(578 + ST_DX, 162, 12, 20, isEve ? '#ffe082' : '#a9ddf7');
+        r(579 + ST_DX, 163, 10, 7, isEve ? '#fff3bd' : '#dbf3ff');
         [597, 619].forEach((wx) => {
-          r(wx, 161, 18, 22, OUTLINE);
-          r(wx + 1, 162, 16, 20, isEve ? '#ffe082' : '#bde6fa');
-          r(wx + 2, 163, 14, 7, isEve ? '#fff4c4' : '#e3f5ff');
+          r(wx + ST_DX, 161, 18, 22, OUTLINE);
+          r(wx + ST_DX + 1, 162, 16, 20, isEve ? '#ffe082' : '#bde6fa');
+          r(wx + ST_DX + 2, 163, 14, 7, isEve ? '#fff4c4' : '#e3f5ff');
         });
-        // Glowing brass-rimmed front train headlight + red marker lamp
-        r(572, 196, 8, 8, OUTLINE);
-        r(573, 197, 6, 6, '#d4a342');
-        r(574, 198, 4, 4, '#fff8c4');
-        r(575, 207, 4, 4, '#e0414a');
-        // Underbody bogie frame & steel wheels resting on rails
-        r(573, 218, 67, 5, '#1d1f26');
+        r(572 + ST_DX, 196, 8, 8, OUTLINE);
+        r(573 + ST_DX, 197, 6, 6, '#d4a342');
+        r(574 + ST_DX, 198, 4, 4, '#fff8c4');
+        r(575 + ST_DX, 207, 4, 4, '#e0414a');
+        r(573 + ST_DX, 218, 67, 5, '#1d1f26');
         [585, 603, 623].forEach((whX) => {
-          r(whX - 5, 219, 10, 9, OUTLINE);
-          r(whX - 4, 220, 8, 7, '#4e5463');
-          r(whX - 2, 222, 4, 3, '#a7b0c2');
+          r(whX + ST_DX - 5, 219, 10, 9, OUTLINE);
+          r(whX + ST_DX - 4, 220, 8, 7, '#4e5463');
+          r(whX + ST_DX - 2, 222, 4, 3, '#a7b0c2');
         });
 
-        // Covered Platform Canopy Roof above the Train (x = 568..640, y = 124..144)
-        r(568, 124, 72, 16, OUTLINE);
-        r(569, 125, 71, 8, isEve ? '#22354f' : '#35547a');
-        r(569, 133, 71, 4, '#f5ebd4');
-        r(569, 137, 71, 2, '#22354f');
-        // Hanging platform globe lamps
+        r(568 + ST_DX, 124, 72, 16, OUTLINE);
+        r(569 + ST_DX, 125, 71, 8, isEve ? '#22354f' : '#35547a');
+        r(569 + ST_DX, 133, 71, 4, '#f5ebd4');
+        r(569 + ST_DX, 137, 71, 2, '#22354f');
         [588, 624].forEach((plx) => {
-          r(plx, 140, 2, 4, '#242733');
-          r(plx - 2, 144, 6, 5, isEve ? '#ffe994' : '#eef5fa');
+          r(plx + ST_DX, 140, 2, 4, '#242733');
+          r(plx + ST_DX - 2, 144, 6, 5, isEve ? '#ffe994' : '#eef5fa');
         });
 
-        // 7c. Main European Clock-Tower Train Station Building (x = 454..572, y = 42..220)
-        // Main Cream Stucco & Warm Brick Station Hall Body (y = 134..218)
-        r(455, 133, 118, 86, OUTLINE);
-        r(456, 134, 116, 84, isEve ? '#a69a88' : '#f2e6d0');
-        // Brick corner pilasters & warm red-brick lower dado
-        r(456, 196, 116, 22, isEve ? '#592e2b' : '#9c483d');
-        r(456, 134, 8, 84, isEve ? '#592e2b' : '#9c483d');
-        r(564, 134, 8, 84, isEve ? '#592e2b' : '#9c483d');
-        r(456, 195, 116, 3, '#dfd3bd'); // stone trim ledge
+        // 8c. Main European Clock-Tower Train Station Building
+        r(455 + ST_DX, 133, 118, 86, OUTLINE);
+        r(456 + ST_DX, 134, 116, 84, isEve ? '#a69a88' : '#f2e6d0');
+        r(456 + ST_DX, 196, 116, 22, isEve ? '#592e2b' : '#9c483d');
+        r(456 + ST_DX, 134, 8, 84, isEve ? '#592e2b' : '#9c483d');
+        r(564 + ST_DX, 134, 8, 84, isEve ? '#592e2b' : '#9c483d');
+        r(456 + ST_DX, 195, 116, 3, '#dfd3bd');
 
-        // Pitched Heritage Slate-Blue Station Roof (x = 448..578, y = 94..136)
         for (let ry = 0; ry < 40; ry += 2) {
           const inset = Math.max(0, Math.round((38 - ry) * 0.42));
-          r(448 + inset, 95 + ry, 130 - inset * 2, 3, '#1a273b');
-          r(450 + inset, 96 + ry, 126 - inset * 2, 2, ry % 6 === 0 ? '#2b4363' : '#3d5e87');
+          r(448 + ST_DX + inset, 95 + ry, 130 - inset * 2, 3, '#1a273b');
+          r(450 + ST_DX + inset, 96 + ry, 126 - inset * 2, 2, ry % 6 === 0 ? '#2b4363' : '#3d5e87');
         }
-        r(448, 133, 130, 4, '#f5ead2'); // crisp white roof eaves trim
+        r(448 + ST_DX, 133, 130, 4, '#f5ead2');
 
-        // Central Clock Tower Gable & Gold Finial Spire (x = 492..536, y = 40..102)
-        // Spire finial
-        r(513, 38, 2, 12, '#e5b75a');
-        r(511, 46, 6, 4, '#f5d273');
-        // Steep slate spire roof
+        r(513 + ST_DX, 38, 2, 12, '#e5b75a');
+        r(511 + ST_DX, 46, 6, 4, '#f5d273');
         for (let sy = 0; sy < 24; sy += 2) {
           const hw = Math.round(4 + sy * 0.85);
-          r(514 - hw - 1, 49 + sy, hw * 2 + 2, 3, '#1a273b');
-          r(514 - hw, 50 + sy, hw * 2, 2, sy % 4 === 0 ? '#2b4363' : '#436694');
+          r(514 + ST_DX - hw - 1, 49 + sy, hw * 2 + 2, 3, '#1a273b');
+          r(514 + ST_DX - hw, 50 + sy, hw * 2, 2, sy % 4 === 0 ? '#2b4363' : '#436694');
         }
-        // Brick & Cream Clock Tower Chamber
-        r(494, 71, 40, 32, OUTLINE);
-        r(495, 72, 38, 30, isEve ? '#8f8578' : '#f2e6d0');
-        r(495, 72, 4, 30, isEve ? '#592e2b' : '#9c483d');
-        r(529, 72, 4, 30, isEve ? '#592e2b' : '#9c483d');
-        // Iconic Circular Gold-Rimmed Station Clock Face (centered at 514, 87)
-        drawPixelDisc(514, 87, 12, OUTLINE);
-        drawPixelDisc(514, 87, 11, '#d9a844');
-        drawPixelDisc(514, 87, 9, '#fff9eb');
-        // 12, 3, 6, 9 o'clock markers
-        r(513, 79, 2, 2, '#3b2416');
-        r(513, 93, 2, 2, '#3b2416');
-        r(506, 86, 2, 2, '#3b2416');
-        r(520, 86, 2, 2, '#3b2416');
+        r(494 + ST_DX, 71, 40, 32, OUTLINE);
+        r(495 + ST_DX, 72, 38, 30, isEve ? '#8f8578' : '#f2e6d0');
+        r(495 + ST_DX, 72, 4, 30, isEve ? '#592e2b' : '#9c483d');
+        r(529 + ST_DX, 72, 4, 30, isEve ? '#592e2b' : '#9c483d');
+        drawPixelDisc(514 + ST_DX, 87, 12, OUTLINE);
+        drawPixelDisc(514 + ST_DX, 87, 11, '#d9a844');
+        drawPixelDisc(514 + ST_DX, 87, 9, '#fff9eb');
+        r(513 + ST_DX, 79, 2, 2, '#3b2416');
+        r(513 + ST_DX, 93, 2, 2, '#3b2416');
+        r(506 + ST_DX, 86, 2, 2, '#3b2416');
+        r(520 + ST_DX, 86, 2, 2, '#3b2416');
 
-        // Deep Navy & Brass "STATION" Nameplate Plaque (x = 468..560, y = 112..132)
-        r(467, 111, 94, 22, OUTLINE);
-        r(468, 112, 92, 20, '#d4a342');
-        r(470, 114, 88, 16, '#1c3252');
+        r(467 + ST_DX, 111, 94, 22, OUTLINE);
+        r(468 + ST_DX, 112, 92, 20, '#d4a342');
+        r(470 + ST_DX, 114, 88, 16, '#1c3252');
 
-        // Center Arched Glass Station Entrance Double Doors (x = 498..532, y = 154..218)
-        drawPixelDisc(515, 162, 16, OUTLINE);
-        drawPixelDisc(515, 162, 14, '#3d2418');
-        drawPixelDisc(515, 162, 11, isEve ? '#ffe28a' : '#bfe3f7');
-        r(498, 162, 34, 56, OUTLINE);
-        r(499, 163, 32, 55, '#472a1c');
-        r(502, 166, 12, 42, isEve ? '#ffe28a' : '#c9e8fa');
-        r(516, 166, 12, 42, isEve ? '#ffe28a' : '#c9e8fa');
-        r(512, 192, 2, 5, '#e5b75a'); // brass handles
-        r(516, 192, 2, 5, '#e5b75a');
-        // Stone entrance threshold step
-        r(495, 217, 40, 5, OUTLINE);
-        r(496, 218, 38, 3, '#d9cfc0');
+        drawPixelDisc(515 + ST_DX, 162, 16, OUTLINE);
+        drawPixelDisc(515 + ST_DX, 162, 14, '#3d2418');
+        drawPixelDisc(515 + ST_DX, 162, 11, isEve ? '#ffe28a' : '#bfe3f7');
+        r(498 + ST_DX, 162, 34, 56, OUTLINE);
+        r(499 + ST_DX, 163, 32, 55, '#472a1c');
+        r(502 + ST_DX, 166, 12, 42, isEve ? '#ffe28a' : '#c9e8fa');
+        r(516 + ST_DX, 166, 12, 42, isEve ? '#ffe28a' : '#c9e8fa');
+        r(512 + ST_DX, 192, 2, 5, '#e5b75a');
+        r(516 + ST_DX, 192, 2, 5, '#e5b75a');
+        r(495 + ST_DX, 217, 40, 5, OUTLINE);
+        r(496 + ST_DX, 218, 38, 3, '#d9cfc0');
 
-        // Left Ticket Booth Window with Green-Striped Mini Awning (x = 466..493, y = 158..194)
-        r(466, 162, 27, 30, OUTLINE);
-        r(467, 163, 25, 28, '#3d2418');
-        r(469, 165, 21, 24, isEve ? '#ffdf85' : '#cbe8fa');
-        r(469, 179, 21, 2, '#5c3824'); // ticket counter sill
-        // Mini green-and-cream ticket booth canopy
-        r(464, 155, 31, 8, OUTLINE);
+        r(466 + ST_DX, 162, 27, 30, OUTLINE);
+        r(467 + ST_DX, 163, 25, 28, '#3d2418');
+        r(469 + ST_DX, 165, 21, 24, isEve ? '#ffdf85' : '#cbe8fa');
+        r(469 + ST_DX, 179, 21, 2, '#5c3824');
+        r(464 + ST_DX, 155, 31, 8, OUTLINE);
         for (let ax = 0; ax < 29; ax += 6) {
-          r(465 + ax, 156, 6, 6, (ax / 6) % 2 === 0 ? '#2f6e4c' : '#f7edd5');
+          r(465 + ST_DX + ax, 156, 6, 6, (ax / 6) % 2 === 0 ? '#2f6e4c' : '#f7edd5');
         }
-        // Tiny blue departure timetable poster next to ticket window
-        r(470, 200, 18, 13, OUTLINE);
-        r(471, 201, 16, 11, '#26446b');
-        r(473, 203, 12, 2, '#ffe48a');
-        r(473, 207, 10, 1, '#e8f4ff');
-        r(473, 209, 12, 1, '#e8f4ff');
+        r(470 + ST_DX, 200, 18, 13, OUTLINE);
+        r(471 + ST_DX, 201, 16, 11, '#26446b');
+        r(473 + ST_DX, 203, 12, 2, '#ffe48a');
+        r(473 + ST_DX, 207, 10, 1, '#e8f4ff');
+        r(473 + ST_DX, 209, 12, 1, '#e8f4ff');
 
-        // Right Waiting Hall Window & Cozy Wooden Station Bench (x = 537..563)
-        r(537, 160, 26, 32, OUTLINE);
-        r(538, 161, 24, 30, '#3d2418');
-        r(540, 163, 20, 26, isEve ? '#ffdf85' : '#cbe8fa');
-        r(549, 163, 2, 26, '#3d2418');
-        r(540, 175, 20, 2, '#3d2418');
-        // Wooden passenger bench outside waiting hall
-        r(536, 204, 28, 8, OUTLINE);
-        r(537, 205, 26, 3, '#8a5533');
-        r(537, 209, 26, 2, '#6e4124');
-        r(539, 212, 3, 6, '#2e1d14');
-        r(558, 212, 3, 6, '#2e1d14');
+        r(537 + ST_DX, 160, 26, 32, OUTLINE);
+        r(538 + ST_DX, 161, 24, 30, '#3d2418');
+        r(540 + ST_DX, 163, 20, 26, isEve ? '#ffdf85' : '#cbe8fa');
+        r(549 + ST_DX, 163, 2, 26, '#3d2418');
+        r(540 + ST_DX, 175, 20, 2, '#3d2418');
+        r(536 + ST_DX, 204, 28, 8, OUTLINE);
+        r(537 + ST_DX, 205, 26, 3, '#8a5533');
+        r(537 + ST_DX, 209, 26, 2, '#6e4124');
+        r(539 + ST_DX, 212, 3, 6, '#2e1d14');
+        r(558 + ST_DX, 212, 3, 6, '#2e1d14');
 
         g.restore();
 
-        // Crisp Native-HD Pixel Lettering on Café Plaque & Train Station Nameplate!
-        drawPixelText(g, 'RABBIT HOUSE', 120 * HD, 120 * HD, 2, '#4a2315', '#fff8e6', 1);
-        drawPixelText(g, 'STATION', 514 * HD, 117 * HD, 2, '#fff8e6', '#0d192b', 2);
+        // Crisp Native-HD Pixel Lettering on Market Plaque, Café Plaque & Train Station Nameplate!
+        drawPixelText(g, 'MARKET', 126 * HD, 109 * HD, 2, '#fff8e6', '#0e2418', 2);
+        drawPixelText(g, 'RABBIT HOUSE', (120 + CAFE_DX) * HD, 120 * HD, 2, '#4a2315', '#fff8e6', 1);
+        drawPixelText(g, 'STATION', (514 + ST_DX) * HD, 117 * HD, 2, '#fff8e6', '#0d192b', 2);
 
         outsideState.bgCache[moodKey] = c.canvas;
         return c.canvas;
@@ -10698,20 +10991,21 @@
         outsideState.time += dt;
 
         if (outsideState.doorGrace > 0) outsideState.doorGrace = Math.max(0, outsideState.doorGrace - dt);
-        if (outsideState.ropeBounce > 0) outsideState.ropeBounce = Math.max(0, outsideState.ropeBounce - dt * 1.9);
+        if (outsideState.leftRopeBounce > 0) outsideState.leftRopeBounce = Math.max(0, outsideState.leftRopeBounce - dt * 1.9);
+        if (outsideState.rightRopeBounce > 0) outsideState.rightRopeBounce = Math.max(0, outsideState.rightRopeBounce - dt * 1.9);
         if (outsideState.ropeToastCooldown > 0) outsideState.ropeToastCooldown = Math.max(0, outsideState.ropeToastCooldown - dt);
-        if (outsideState.signBubbleTimer > 0) outsideState.signBubbleTimer = Math.max(0, outsideState.signBubbleTimer - dt);
+        if (outsideState.leftBubbleTimer > 0) outsideState.leftBubbleTimer = Math.max(0, outsideState.leftBubbleTimer - dt);
+        if (outsideState.rightBubbleTimer > 0) outsideState.rightBubbleTimer = Math.max(0, outsideState.rightBubbleTimer - dt);
 
         // --- 1. Update Owner Movement Outside (WASD / Arrows / Click-to-Walk) ---
         let mx = (state.input.right ? 1 : 0) - (state.input.left ? 1 : 0);
         let my = (state.input.down ? 1 : 0) - (state.input.up ? 1 : 0);
         const keyLen = Math.hypot(mx, my);
         if (keyLen > 0) {
-          // Manual keyboard/D-pad overrides click target
           outsideState.targetX = null;
           outsideState.targetY = null;
           outsideState.goingToCafeDoor = false;
-          outsideState.goingToRope = false;
+          outsideState.goingToRope = null;
           mx /= keyLen; my /= keyLen;
         } else if (outsideState.targetX !== null && outsideState.targetY !== null) {
           const dx = outsideState.targetX - outsideState.x;
@@ -10728,9 +11022,10 @@
               return;
             }
             if (outsideState.goingToRope) {
-              outsideState.goingToRope = false;
-              outsideState.facing = 'right';
-              triggerOutsideRopeBump();
+              const side = outsideState.goingToRope;
+              outsideState.goingToRope = null;
+              outsideState.facing = side === 'left' ? 'left' : 'right';
+              triggerOutsideRopeBump(side);
             }
           } else {
             mx = dx / dist;
@@ -10740,14 +11035,17 @@
 
         const moving = Math.hypot(mx, my) > 0.01;
         if (moving) {
-          const spd = state.input.shift ? 185 : 118;
+          const spd = state.input.shift ? 210 : 138;
           let nx = outsideState.x + mx * spd * dt;
           let ny = outsideState.y + my * spd * dt;
-          if (nx > OUTSIDE_MAX_PLAYER_X) {
+          if (nx < OUTSIDE_MIN_PLAYER_X) {
+            nx = OUTSIDE_MIN_PLAYER_X;
+            if (mx < -0.2) triggerOutsideRopeBump('left');
+          } else if (nx > OUTSIDE_MAX_PLAYER_X) {
             nx = OUTSIDE_MAX_PLAYER_X;
-            if (mx > 0.2) triggerOutsideRopeBump();
+            if (mx > 0.2) triggerOutsideRopeBump('right');
           }
-          outsideState.x = Math.max(40, Math.min(OUTSIDE_MAX_PLAYER_X, nx));
+          outsideState.x = Math.max(OUTSIDE_MIN_PLAYER_X, Math.min(OUTSIDE_MAX_PLAYER_X, nx));
           outsideState.y = Math.max(224, Math.min(314, ny));
           outsideState.walkCycle += dt * (state.input.shift ? 15 : 10);
           outsideState.facing = Math.abs(mx) > Math.abs(my) ? (mx > 0 ? 'right' : 'left') : (my > 0 ? 'down' : 'up');
@@ -10761,7 +11059,7 @@
           }
 
           // Walk straight back into Rabbit House front door when pressing Up at doorway
-          if (outsideState.doorGrace <= 0 && state.input.up && outsideState.y <= 228 && outsideState.x >= 96 && outsideState.x <= 138) {
+          if (outsideState.doorGrace <= 0 && state.input.up && outsideState.y <= 228 && outsideState.x >= 96 + CAFE_DX && outsideState.x <= 138 + CAFE_DX) {
             closeSubScreens(true);
             return;
           }
@@ -10769,19 +11067,33 @@
           outsideState.walkCycle = 0;
         }
 
-        // --- 2. Draw Cached HD Backdrop ---
+        // Smooth camera tracking across Market <-> Café <-> Train Station
+        const desiredCamX = Math.max(0, Math.min(OUTSIDE_MAX_CAM_X, outsideState.x - OUTSIDE_W * 0.5));
+        outsideState.camX += (desiredCamX - outsideState.camX) * Math.min(1, dt > 0 ? dt * 7.5 : 1);
+        const camXHD = Math.round(outsideState.camX * HD);
+
+        // Update edge quick-walk pill visibility
+        const goMarketBtn = document.getElementById('outsideGoMarketBtn');
+        const goStationBtn = document.getElementById('outsideGoStationBtn');
+        if (goMarketBtn) goMarketBtn.classList.toggle('is-hidden', outsideState.camX <= 18);
+        if (goStationBtn) goStationBtn.classList.toggle('is-hidden', outsideState.camX >= OUTSIDE_MAX_CAM_X - 18);
+
+        // --- 2. Draw Cached HD Backdrop Slice ---
         const moodKey = MOODS[state.mood] ? state.mood : 'morning';
         const isEve = !!MOODS[moodKey].stars;
         const isGold = moodKey === 'golden';
         g.setTransform(1, 0, 0, 1, 0, 0);
-        g.drawImage(getOutsideBackdrop(moodKey), 0, 0);
+        g.drawImage(
+          getOutsideBackdrop(moodKey),
+          camXHD, 0, OUTSIDE_W * HD, OUTSIDE_H * HD,
+          0, 0, OUTSIDE_W * HD, OUTSIDE_H * HD
+        );
 
-        // --- 3. Animated Sky Elements (Clouds / Stars / Chimney Smoke) in Logical Space ---
-        g.setTransform(HD, 0, 0, HD, 0, 0);
+        // --- 3. Animated Sky Elements & World Effects in World-Logical Space ---
+        g.setTransform(HD, 0, 0, HD, -camXHD, 0);
         if (isEve) {
-          // Twinkling evening stars
-          for (let si = 0; si < 26; si++) {
-            const sx = (si * 97 + 23) % OUTSIDE_W;
+          for (let si = 0; si < 42; si++) {
+            const sx = (si * 107 + 23) % OUTSIDE_WORLD_W;
             const sy = 10 + ((si * 41) % 92);
             const tw = 0.45 + 0.55 * Math.sin(outsideState.time * 2.8 + si * 1.3);
             g.fillStyle = `rgba(255, 248, 208, ${tw.toFixed(2)})`;
@@ -10792,7 +11104,7 @@
           const cloudShade = isGold ? '#f0b695' : '#d6eaf8';
           outsideState.clouds.forEach((cl) => {
             cl.x += cl.spd * dt;
-            if (cl.x > OUTSIDE_W + 40) cl.x = -cl.w - 20;
+            if (cl.x > OUTSIDE_WORLD_W + 40) cl.x = -cl.w - 20;
             const cx = Math.round(cl.x), cy = Math.round(cl.y);
             px(g, cx, cy + 5, cl.w, 8, cloudShade);
             px(g, cx + 2, cy + 3, cl.w - 4, 7, cloudCol);
@@ -10804,7 +11116,7 @@
         outsideState.smokeTimer += dt;
         if (outsideState.smokeTimer >= 0.45) {
           outsideState.smokeTimer = 0;
-          outsideState.smoke.push({ x: 176 + (Math.random() - 0.5) * 4, y: 45, vy: -10 - Math.random() * 5, vx: 4 + Math.random() * 4, life: 1.8 });
+          outsideState.smoke.push({ x: 176 + CAFE_DX + (Math.random() - 0.5) * 4, y: 45, vy: -10 - Math.random() * 5, vx: 4 + Math.random() * 4, life: 1.8 });
         }
         outsideState.smoke = outsideState.smoke.filter((sm) => {
           sm.x += sm.vx * dt; sm.y += sm.vy * dt; sm.life -= dt;
@@ -10815,29 +11127,49 @@
           return true;
         });
 
-        // Live Ticking Antique Station Clock Hands (at 514, 87) & Pulsing Railway Signal Lamp
+        // Twinkling Market string fairy lights along both side-stall bunting spans
+        [[6, 78], [172, 244]].forEach(([spanStart, spanEnd]) => {
+          const spanLen = spanEnd - spanStart;
+          for (let fx = spanStart + 6; fx < spanEnd; fx += 16) {
+            const sag = Math.round(Math.sin(((fx - spanStart) / spanLen) * Math.PI) * 5);
+            const pulse = 0.55 + 0.45 * Math.sin(outsideState.time * 4.2 + fx * 0.25);
+            g.fillStyle = isEve || isGold
+              ? `rgba(255, 240, 165, ${pulse.toFixed(2)})`
+              : `rgba(255, 250, 212, ${(pulse * 0.55).toFixed(2)})`;
+            g.fillRect(fx, 126 + sag, 2, 2);
+          }
+        });
+
+        // Live Ticking Antique Station Clock Hands (at 514 + ST_DX, 87) & Pulsing Railway Signal
+        const clockX = 514 + ST_DX;
         const stMinAng = (outsideState.time * 0.4) - Math.PI / 2;
         const stHrAng = (outsideState.time * 0.04) - Math.PI / 2;
         g.strokeStyle = OUTLINE;
         g.lineWidth = 1.4;
         g.beginPath();
-        g.moveTo(514, 87);
-        g.lineTo(514 + Math.cos(stMinAng) * 6.5, 87 + Math.sin(stMinAng) * 6.5);
-        g.moveTo(514, 87);
-        g.lineTo(514 + Math.cos(stHrAng) * 4.5, 87 + Math.sin(stHrAng) * 4.5);
+        g.moveTo(clockX, 87);
+        g.lineTo(clockX + Math.cos(stMinAng) * 6.5, 87 + Math.sin(stMinAng) * 6.5);
+        g.moveTo(clockX, 87);
+        g.lineTo(clockX + Math.cos(stHrAng) * 4.5, 87 + Math.sin(stHrAng) * 4.5);
         g.stroke();
-        px(g, 513, 86, 2, 2, '#b88232');
+        px(g, clockX - 1, 86, 2, 2, '#b88232');
 
-        // Gentle pulsing green/red railway signal indicator
         const sigBlink = Math.sin(outsideState.time * 3.2) > 0;
-        px(g, 440, 81, 5, 5, sigBlink ? '#ff5964' : '#6e1e26');
-        px(g, 440, 92, 5, 5, sigBlink ? '#1d5436' : '#6bf29c');
+        px(g, 440 + ST_DX, 81, 5, 5, sigBlink ? '#ff5964' : '#6e1e26');
+        px(g, 440 + ST_DX, 92, 5, 5, sigBlink ? '#1d5436' : '#6bf29c');
 
-        // Evening / Golden Hour warm light pools (streetlamps + train station + train headlight)
+        // Evening / Golden Hour warm light pools (Market + Streetlamps + Train Station + Train Headlight)
         if (isEve || isGold) {
           g.save();
           const a = isEve ? 0.22 : 0.11;
-          [222, 342].forEach((lx) => {
+          // Cozy Town Market lantern glow
+          const mktGlow = g.createRadialGradient(126, 164, 14, 126, 178, 108);
+          mktGlow.addColorStop(0, `rgba(255, 228, 142, ${isEve ? 0.26 : 0.12})`);
+          mktGlow.addColorStop(1, 'rgba(255, 210, 120, 0)');
+          g.fillStyle = mktGlow;
+          g.beginPath(); g.arc(126, 178, 108, 0, Math.PI * 2); g.fill();
+
+          [298, 420, 222 + ST_DX, 342 + ST_DX].forEach((lx) => {
             const rad = g.createRadialGradient(lx, 132, 3, lx, 152, 54);
             rad.addColorStop(0, `rgba(255, 224, 130, ${a * 1.4})`);
             rad.addColorStop(1, 'rgba(255, 210, 110, 0)');
@@ -10845,97 +11177,98 @@
             g.beginPath(); g.arc(lx, 152, 54, 0, Math.PI * 2); g.fill();
           });
           // Train station entrance & platform glow
-          const stationGlow = g.createRadialGradient(524, 178, 12, 524, 192, 96);
+          const stationGlow = g.createRadialGradient(524 + ST_DX, 178, 12, 524 + ST_DX, 192, 96);
           stationGlow.addColorStop(0, `rgba(255, 236, 172, ${isEve ? 0.24 : 0.1})`);
           stationGlow.addColorStop(1, 'rgba(255, 225, 150, 0)');
           g.fillStyle = stationGlow;
-          g.beginPath(); g.arc(524, 192, 96, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(524 + ST_DX, 192, 96, 0, Math.PI * 2); g.fill();
           // Warm train headlight beam
-          const headGlow = g.createRadialGradient(572, 200, 3, 560, 202, 42);
+          const headGlow = g.createRadialGradient(572 + ST_DX, 200, 3, 560 + ST_DX, 202, 42);
           headGlow.addColorStop(0, `rgba(255, 246, 184, ${isEve ? 0.34 : 0.14})`);
           headGlow.addColorStop(1, 'rgba(255, 240, 160, 0)');
           g.fillStyle = headGlow;
-          g.beginPath(); g.arc(560, 202, 42, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(560 + ST_DX, 202, 42, 0, Math.PI * 2); g.fill();
           g.restore();
         }
 
-        // --- 4. BARRIER STANCHION POSTS, BRAIDED ROPE & "Still in Development" SIGNBOARD ---
-        const ropeX = OUTSIDE_ROPE_X;
-        const bounceOffset = Math.sin(outsideState.time * 24) * outsideState.ropeBounce * 5.5
-          + Math.sin(outsideState.time * 2.2) * 0.8;
-
-        // Top stanchion post (y = 212..232)
+        // --- 4. BARRIER STANCHION POSTS, BRAIDED ROPES & "Still in Development" SIGNBOARDS (BOTH ENDS) ---
         const drawPost = (postX, baseY) => {
           px(g, postX - 6, baseY - 3, 12, 4, OUTLINE);
           px(g, postX - 5, baseY - 2, 10, 2, '#3a3d4a');
           px(g, postX - 3, baseY - 24, 6, 22, OUTLINE);
           px(g, postX - 2, baseY - 23, 4, 20, '#593320');
           px(g, postX - 1, baseY - 23, 2, 20, '#8f5938');
-          // Brass finial sphere
           px(g, postX - 4, baseY - 29, 8, 6, OUTLINE);
           px(g, postX - 3, baseY - 28, 6, 4, '#f0c45d');
           px(g, postX - 2, baseY - 28, 2, 2, '#fff5bd');
         };
 
-        // Top post drawn behind rope & player
-        drawPost(ropeX, 234);
+        const drawBarrierRope = (ropeX, bounceAmp, dir) => {
+          const bounceOffset = Math.sin(outsideState.time * 24) * bounceAmp * 5.5
+            + Math.sin(outsideState.time * 2.2) * 0.8;
+          drawPost(ropeX, 234);
+          const ropeTopY = 214;
+          const ropeBotY = 304;
+          const ropeSteps = 22;
+          for (let i = 0; i <= ropeSteps; i++) {
+            const t = i / ropeSteps;
+            const sag = Math.sin(t * Math.PI) * (5 + bounceOffset) * dir;
+            const rx = Math.round(ropeX + sag);
+            const ry = Math.round(ropeTopY + t * (ropeBotY - ropeTopY));
+            px(g, rx - 3, ry - 1, 6, 5, OUTLINE);
+            px(g, rx - 2, ry, 4, 3, i % 2 === 0 ? '#cf3842' : '#f2be54');
+            px(g, rx - 1, ry, 2, 1, i % 2 === 0 ? '#ff7c84' : '#fff0b3');
+          }
+          // Fluttering caution ribbon tags
+          [0.28, 0.72].forEach((rt, idx) => {
+            const sag = Math.sin(rt * Math.PI) * (5 + bounceOffset) * dir;
+            const tagBaseX = Math.round(ropeX + sag);
+            const tagY = Math.round(ropeTopY + rt * (ropeBotY - ropeTopY));
+            const flutter = Math.round(Math.sin(outsideState.time * 4.5 + idx * 2) * 2.2);
+            if (dir > 0) {
+              px(g, tagBaseX + 2, tagY, 9, 4, OUTLINE);
+              px(g, tagBaseX + 3, tagY + 1, 7, 2, idx === 0 ? '#ffd859' : '#ff6b74');
+              px(g, tagBaseX + 9, tagY + 1 + (flutter > 0 ? 1 : 0), 4, 2, idx === 0 ? '#ffe994' : '#ff9ca3');
+            } else {
+              px(g, tagBaseX - 11, tagY, 9, 4, OUTLINE);
+              px(g, tagBaseX - 10, tagY + 1, 7, 2, idx === 0 ? '#ffd859' : '#ff6b74');
+              px(g, tagBaseX - 13, tagY + 1 + (flutter > 0 ? 1 : 0), 4, 2, idx === 0 ? '#ffe994' : '#ff9ca3');
+            }
+          });
+        };
 
-        // Thick braided barrier rope stretching cleanly across the entire road (y = 212 -> 306)
-        const ropeTopY = 214;
-        const ropeBotY = 304;
-        const ropeSteps = 22;
-        for (let i = 0; i <= ropeSteps; i++) {
-          const t = i / ropeSteps;
-          const sag = Math.sin(t * Math.PI) * (5 + bounceOffset);
-          const rx = Math.round(ropeX + sag);
-          const ry = Math.round(ropeTopY + t * (ropeBotY - ropeTopY));
-          px(g, rx - 3, ry - 1, 6, 5, OUTLINE);
-          px(g, rx - 2, ry, 4, 3, i % 2 === 0 ? '#cf3842' : '#f2be54');
-          px(g, rx - 1, ry, 2, 1, i % 2 === 0 ? '#ff7c84' : '#fff0b3');
-        }
-        // Two cute fluttering caution ribbon tags tied along the rope
-        [0.28, 0.72].forEach((rt, idx) => {
-          const sag = Math.sin(rt * Math.PI) * (5 + bounceOffset);
-          const tagX = Math.round(ropeX + sag + 2);
-          const tagY = Math.round(ropeTopY + rt * (ropeBotY - ropeTopY));
-          const flutter = Math.round(Math.sin(outsideState.time * 4.5 + idx * 2) * 2.2);
-          px(g, tagX, tagY, 9, 4, OUTLINE);
-          px(g, tagX + 1, tagY + 1, 7, 2, idx === 0 ? '#ffd859' : '#ff6b74');
-          px(g, tagX + 7, tagY + 1 + (flutter > 0 ? 1 : 0), 4, 2, idx === 0 ? '#ffe994' : '#ff9ca3');
-        });
-
-        // Wooden "Still in Development" Notice Signboard right behind the barrier rope (x = 424..544, y = 256..302)
-        const signX = 424;
         const signY = 256;
         const signW = 118;
         const signH = 44;
-        // Ground shadow
-        g.fillStyle = 'rgba(18, 12, 10, 0.34)';
-        g.fillRect(signX + 6, signY + signH + 10, signW - 12, 5);
-        // Sturdy wooden legs
-        px(g, signX + 16, signY + signH - 2, 6, 15, OUTLINE);
-        px(g, signX + 17, signY + signH - 1, 4, 13, '#5c3420');
-        px(g, signX + signW - 22, signY + signH - 2, 6, 15, OUTLINE);
-        px(g, signX + signW - 21, signY + signH - 1, 4, 13, '#5c3420');
-        // Board outer walnut frame
-        px(g, signX - 1, signY - 1, signW + 2, signH + 2, OUTLINE);
-        px(g, signX, signY, signW, signH, '#4f2b19');
-        px(g, signX + 2, signY + 2, signW - 4, signH - 4, '#7a472b');
-        // Yellow-black caution accent strip at top of signboard
-        for (let hx = signX + 4; hx < signX + signW - 6; hx += 10) {
-          px(g, hx, signY + 3, 5, 4, '#f2c144');
-          px(g, hx + 5, signY + 3, 5, 4, '#29211d');
-        }
-        // Cream painted notice face
-        px(g, signX + 4, signY + 8, signW - 8, signH - 12, '#f7ebd2');
-        px(g, signX + 4, signY + 8, signW - 8, 2, '#fff9eb');
-        // Corner brass pins
-        px(g, signX + 6, signY + 10, 2, 2, '#b88232');
-        px(g, signX + signW - 8, signY + 10, 2, 2, '#b88232');
-        px(g, signX + 6, signY + signH - 7, 2, 2, '#b88232');
-        px(g, signX + signW - 8, signY + signH - 7, 2, 2, '#b88232');
+        const drawNoticeSignboard = (signX) => {
+          g.fillStyle = 'rgba(18, 12, 10, 0.34)';
+          g.fillRect(signX + 6, signY + signH + 10, signW - 12, 5);
+          px(g, signX + 16, signY + signH - 2, 6, 15, OUTLINE);
+          px(g, signX + 17, signY + signH - 1, 4, 13, '#5c3420');
+          px(g, signX + signW - 22, signY + signH - 2, 6, 15, OUTLINE);
+          px(g, signX + signW - 21, signY + signH - 1, 4, 13, '#5c3420');
+          px(g, signX - 1, signY - 1, signW + 2, signH + 2, OUTLINE);
+          px(g, signX, signY, signW, signH, '#4f2b19');
+          px(g, signX + 2, signY + 2, signW - 4, signH - 4, '#7a472b');
+          for (let hx = signX + 4; hx < signX + signW - 6; hx += 10) {
+            px(g, hx, signY + 3, 5, 4, '#f2c144');
+            px(g, hx + 5, signY + 3, 5, 4, '#29211d');
+          }
+          px(g, signX + 4, signY + 8, signW - 8, signH - 12, '#f7ebd2');
+          px(g, signX + 4, signY + 8, signW - 8, 2, '#fff9eb');
+          px(g, signX + 6, signY + 10, 2, 2, '#b88232');
+          px(g, signX + signW - 8, signY + 10, 2, 2, '#b88232');
+          px(g, signX + 6, signY + signH - 7, 2, 2, '#b88232');
+          px(g, signX + signW - 8, signY + signH - 7, 2, 2, '#b88232');
+        };
 
-        // --- 5. Sprint Dust + Owner Character (same 64-bit HD sprite as inside Café!) ---
+        // Draw Left (Market) & Right (Train Station) Ropes & Notice Signboards
+        drawBarrierRope(OUTSIDE_LEFT_ROPE_X, outsideState.leftRopeBounce, -1);
+        drawNoticeSignboard(OUTSIDE_LEFT_SIGN_X);
+        drawBarrierRope(OUTSIDE_RIGHT_ROPE_X, outsideState.rightRopeBounce, 1);
+        drawNoticeSignboard(OUTSIDE_RIGHT_SIGN_X);
+
+        // --- 5. Sprint Dust + Owner Character ---
         outsideState.dust = outsideState.dust.filter((dp) => {
           dp.x += dp.vx * dt; dp.y += dp.vy * dt; dp.life -= dt;
           if (dp.life <= 0) return false;
@@ -10944,7 +11277,6 @@
           return true;
         });
 
-        // Click target ripple ring on road if walking to clicked point
         if (outsideState.targetX !== null && outsideState.targetY !== null) {
           const pulse = 5 + Math.sin(outsideState.time * 8) * 1.5;
           g.strokeStyle = 'rgba(255, 236, 160, 0.85)';
@@ -10958,27 +11290,33 @@
         drawHighDetailCharacter(g, outsideState.x, outsideState.y, ownerScale, CHARACTER_PRESETS.owner,
           outsideState.facing, outsideState.walkCycle, { seed: 1 });
 
-        // Bottom foreground stanchion post (y = 326) drawn in front of player feet
-        drawPost(ropeX, 326);
+        // Bottom foreground stanchion posts drawn in front of player feet
+        drawPost(OUTSIDE_LEFT_ROPE_X, 326);
+        drawPost(OUTSIDE_RIGHT_ROPE_X, 326);
 
         // --- 6. Drifting Sakura Petals across the street ---
         outsideState.petals.forEach((p) => {
           p.x += (p.vx + Math.sin(outsideState.time * 1.7 + p.phase) * 6) * dt;
           p.y += p.vy * dt;
-          if (p.y > OUTSIDE_H + 6) { p.y = 40 + Math.random() * 60; p.x = Math.random() * (OUTSIDE_W * 0.7); }
-          if (p.x > OUTSIDE_W + 6) { p.x = -6; }
+          if (p.y > OUTSIDE_H + 6) { p.y = 40 + Math.random() * 60; p.x = Math.random() * OUTSIDE_WORLD_W; }
+          if (p.x > OUTSIDE_WORLD_W + 6) { p.x = -6; }
           px(g, Math.round(p.x), Math.round(p.y), 2, 2, p.col);
         });
 
         // --- 7. Razor-Sharp Native-HD Signboard Text ("Still in Development") & Prompts ---
         g.setTransform(1, 0, 0, 1, 0, 0);
-        const signCenterHD = (signX + signW / 2) * HD;
-        drawPixelText(g, 'Still in', signCenterHD, (signY + 13) * HD, 3, '#4f211a', '#fffbf0', 1);
-        drawPixelText(g, 'Development', signCenterHD, (signY + 26) * HD, 3, '#8c282f', '#fffbf0', 1);
+        const drawSignTextHD = (signX) => {
+          const centerScreenHD = (signX + signW / 2) * HD - camXHD;
+          if (centerScreenHD < -160 || centerScreenHD > OUTSIDE_W * HD + 160) return;
+          drawPixelText(g, 'Still in', centerScreenHD, (signY + 13) * HD, 3, '#4f211a', '#fffbf0', 1);
+          drawPixelText(g, 'Development', centerScreenHD, (signY + 26) * HD, 3, '#8c282f', '#fffbf0', 1);
+        };
+        drawSignTextHD(OUTSIDE_LEFT_SIGN_X);
+        drawSignTextHD(OUTSIDE_RIGHT_SIGN_X);
 
         // Helpful floating prompt above Rabbit House door when player is near
-        if (outsideState.x >= 78 && outsideState.x <= 156 && outsideState.y <= 252) {
-          const pxDoor = 116 * HD;
+        if (outsideState.x >= 78 + CAFE_DX && outsideState.x <= 156 + CAFE_DX && outsideState.y <= 252) {
+          const pxDoor = (116 + CAFE_DX) * HD - camXHD;
           const pyDoor = (144 + Math.sin(outsideState.time * 4) * 3) * HD;
           g.fillStyle = 'rgba(28, 16, 10, 0.9)';
           g.strokeStyle = '#e5b75a';
@@ -10994,10 +11332,12 @@
           g.textBaseline = 'alphabetic';
         }
 
-        // Cute floating notice bubble when player bumps or clicks the rope/sign
-        if (outsideState.signBubbleTimer > 0) {
-          const alpha = Math.min(1, outsideState.signBubbleTimer * 1.4);
-          const bx = signCenterHD;
+        // Cute floating notice bubbles when player bumps or clicks either barrier rope/sign
+        const drawDevBubble = (signX, timer) => {
+          if (timer <= 0) return;
+          const alpha = Math.min(1, timer * 1.4);
+          const rawBx = (signX + signW / 2) * HD - camXHD;
+          const bx = Math.max(146, Math.min(OUTSIDE_W * HD - 146, rawBx));
           const by = (signY - 14 + Math.sin(outsideState.time * 5) * 2) * HD;
           g.save();
           g.globalAlpha = alpha;
@@ -11013,7 +11353,9 @@
           g.textBaseline = 'middle';
           g.fillText('🚧 Still in Development!', bx, by - 4);
           g.restore();
-        }
+        };
+        drawDevBubble(OUTSIDE_LEFT_SIGN_X, outsideState.leftBubbleTimer);
+        drawDevBubble(OUTSIDE_RIGHT_SIGN_X, outsideState.rightBubbleTimer);
       }
 
       function paintAllPixelUIIcons() {
@@ -11043,6 +11385,7 @@
         renderStaffScreen,
         renderOutsideScreen,
         handleOutsidePointer,
+        walkOutsideTo,
         resetOutsidePlayer,
         triggerShopHappy,
         invalidateCaches
@@ -13206,6 +13549,16 @@
     document.getElementById('openOutsideBtn').addEventListener('click', openOutsideScreen);
     document.getElementById('closeOutsideBtn').addEventListener('click', () => closeSubScreens(true));
     document.getElementById('outsideMoodBtn').addEventListener('click', cycleMood);
+    document.getElementById('outsideGoMarketBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (state.activeScreen !== 'outside') return;
+      PixelStudio.walkOutsideTo('market');
+    });
+    document.getElementById('outsideGoStationBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (state.activeScreen !== 'outside') return;
+      PixelStudio.walkOutsideTo('station');
+    });
     document.getElementById('outsideCanvas').addEventListener('pointerdown', (e) => {
       if (state.activeScreen !== 'outside') return;
       PixelStudio.handleOutsidePointer(e.clientX, e.clientY);
